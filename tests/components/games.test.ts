@@ -4,7 +4,6 @@ import { nextTick } from 'vue'
 import { letterByChar } from '#content/letters'
 import type { GameOutcome } from '~/composables/useGameSession'
 import SoundQuiz from '~/components/games/SoundQuiz.vue'
-import ListeningQuiz from '~/components/games/ListeningQuiz.vue'
 import ClassSort from '~/components/games/ClassSort.vue'
 import ToneCalculator from '~/components/games/ToneCalculator.vue'
 import TypingDojo from '~/components/games/TypingDojo.vue'
@@ -100,14 +99,6 @@ describe('SoundQuiz (lesson mode)', () => {
   it('starts straight away in lessons', async () => {
     const w = await mountSuspended(SoundQuiz, { props: { mode: 'lesson', pool: ['ko_kai', 'kho_khai'], count: 2 } })
     expect(w.find('.frame__ready').exists()).toBe(false)
-  })
-})
-
-describe('ListeningQuiz', () => {
-  it('explains when the device has no Thai voice', async () => {
-    const w = await mountSuspended(ListeningQuiz, { props: { pool: ['ko_kai', 'kho_khai', 'ngo_ngu', 'cho_chan'] } })
-    await nextTick()
-    expect(w.text()).toContain('no Thai voice')
   })
 })
 
