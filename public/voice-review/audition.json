@@ -1,0 +1,76 @@
+{
+  "voices": [
+    "Achernar",
+    "Aoede",
+    "Autonoe",
+    "Callirrhoe",
+    "Despina",
+    "Erinome",
+    "Gacrux",
+    "Kore",
+    "Laomedeia",
+    "Leda",
+    "Pulcherrima",
+    "Sulafat",
+    "Vindemiatrix",
+    "Zephyr"
+  ],
+  "items": [
+    {
+      "id": "do_dek",
+      "text": "ดอ เด็ก"
+    },
+    {
+      "id": "cho_ching",
+      "text": "ฉอ ฉิ่ง"
+    },
+    {
+      "id": "pho_phueng",
+      "text": "ผอ ผึ้ง"
+    },
+    {
+      "id": "fo_fa",
+      "text": "ฝอ ฝา"
+    },
+    {
+      "id": "tho_montho",
+      "text": "ฑอ มณโฑ"
+    },
+    {
+      "id": "tho_phuthao",
+      "text": "ฒอ ผู้เฒ่า"
+    },
+    {
+      "id": "lo_chula",
+      "text": "ฬอ จุฬา"
+    },
+    {
+      "id": "o_ang",
+      "text": "ออ อ่าง"
+    },
+    {
+      "id": "sara_aa",
+      "text": "สระอา"
+    },
+    {
+      "id": "sara_ue",
+      "text": "สระอึ"
+    },
+    {
+      "id": "sara_am",
+      "text": "สระอำ"
+    },
+    {
+      "id": "sara_ai_maimuan",
+      "text": "สระใอ ไม้ม้วน"
+    },
+    {
+      "id": "key-mai-ek",
+      "text": "ไม้เอก"
+    },
+    {
+      "id": "key-karan",
+      "text": "การันต์"
+    }
+  ]
+}
