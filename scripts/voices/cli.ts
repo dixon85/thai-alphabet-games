@@ -6,6 +6,7 @@
 //   pnpm voices generate --voice Kore       every clip → public/audio/, and content/recorded.json
 //   pnpm voices generate --only fo_fa,do_dek    regenerate a few (after a respelling)
 //   pnpm voices generate --force            regenerate all
+//   pnpm voices try "สระอา" "สระ อา" [--voices Kore,Aoede]   hear any spellings → voice-try/ (not committed)
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -21,12 +22,13 @@ const ROOT = join(import.meta.dirname, '..', '..')
 const AUDIO_DIR = join(ROOT, 'public', 'audio')
 const REVIEW_DIR = join(ROOT, 'public', 'voice-review')
 const RECORDED_FILE = join(ROOT, 'content', 'recorded.json')
+const TRY_DIR = join(ROOT, 'voice-try')
 
 /** Requests in flight at once: quick, and far below the API's per-minute quota. */
 const PARALLEL = 4
 
 function clipsFor(ids: readonly string[]): Clip[] {
-  return ids.map(id => ({ id, text: spokenText(id) ?? '' })).filter(c => c.text)
+  return ids.map(id => ({ id, text: spokenText(id, 'recording') ?? '' })).filter(c => c.text)
 }
 
 async function inParallel<T>(items: readonly T[], work: (item: T) => Promise<void>): Promise<void> {
@@ -57,6 +59,25 @@ async function audition(chosen: string | undefined) {
   const manifest: AuditionManifest = { voices: voices.map(shortVoiceName), items }
   await writeFile(join(REVIEW_DIR, 'audition.json'), `${JSON.stringify(manifest, null, 2)}\n`)
   console.log(`\n${voices.length} voices × ${items.length} names in public/voice-review. Push, then open /review/clips on the trial site.`)
+}
+
+/**
+ * Reads any texts in one or more voices, to compare spellings before changing content/audio.ts. Each run
+ * replaces voice-try/ (git-ignored): 1-Kore.mp3 is the first text in Kore, and so on.
+ */
+async function tryTexts(texts: readonly string[], voicesArg: string | undefined) {
+  if (!texts.length) throw new Error('Give the texts to try in quotes: pnpm voices try "สระอา" "สระ อา"')
+  const voiceNames = voicesArg ?? recordedClips.voice
+  if (!voiceNames) throw new Error('Name the voices to try: --voices Kore,Aoede')
+  const voices = voiceNames.split(',').map(v => fullVoiceName(v.trim()))
+  await rm(TRY_DIR, { recursive: true, force: true })
+  await mkdir(TRY_DIR, { recursive: true })
+  const jobs = texts.flatMap((text, i) => voices.map(voice => ({ text, voice, file: `${i + 1}-${shortVoiceName(voice)}.mp3` })))
+  await inParallel(jobs, async ({ text, voice, file }) => {
+    await writeFile(join(TRY_DIR, file), await synthesize(text, voice))
+  })
+  console.log(texts.map((t, i) => `  ${i + 1}: ${t}`).join('\n'))
+  console.log(`${jobs.length} files in voice-try/. Open the folder from Windows with: explorer.exe voice-try`)
 }
 
 async function generate(voiceArg: string | undefined, onlyArg: string | undefined, force: boolean) {
@@ -119,7 +140,8 @@ async function main() {
   if (command === 'list') return list()
   if (command === 'audition') return audition(values.voices)
   if (command === 'generate') return generate(values.voice, values.only, values.force)
-  console.log('Usage: pnpm voices list | audition [--voices A,B] | generate [--voice Name] [--only id,id] [--force]')
+  if (command === 'try') return tryTexts(positionals.slice(1), values.voices ?? values.voice)
+  console.log('Usage: pnpm voices list | audition [--voices A,B] | generate [--voice Name] [--only id,id] [--force] | try "text" "text" [--voices A,B]')
   process.exitCode = 1
 }
 

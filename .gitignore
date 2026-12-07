@@ -19,6 +19,9 @@ coverage
 playwright-report
 test-results
 
+# Spellings tried with pnpm voices try
+voice-try
+
 # Env
 .env
 .env.*

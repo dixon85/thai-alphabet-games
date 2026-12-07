@@ -205,8 +205,10 @@ git add public/audio content/recorded.json && git commit -m "Voice clips" && git
 Once pushed, the app plays these clips instead of the device voice, and the review page's section 2 lists them
 all for your friend to check. For each one they mark wrong:
 
-1. Add a respelling for its id to `respellings` in `content/audio.ts`, with a comment saying what the voice did
-   wrong. Or, if a fresh take might be enough, skip this step.
+1. Try spellings until one sounds right: `pnpm voices try "ฝอ ฝา" "ฝอ ฝ๋า" --voices Kore` writes each into
+   `voice-try/` (not committed); open it from Windows with `explorer.exe voice-try`. Then add the one that works
+   for its id to `respellings` in `content/audio.ts`, with a comment saying what the voice did wrong. It changes
+   the clip only; device voices keep the normal text. Or, if a fresh take might be enough, skip this step.
 2. `pnpm voices generate --only fo_fa,do_dek` (the ids are in the notes).
 3. Commit and push. The regenerated clips show as unchecked again on the review page.
 

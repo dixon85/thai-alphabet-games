@@ -29,6 +29,7 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.1.1 Up to date | Nuxt 4.7.1, Vue 3.5.47, @nuxtjs/i18n 10.8.0, vue-router 5.6.1, @nuxt/devtools 4.3.0, TypeScript 6.0.3; versions checked with `pnpm outdated` at the start of every stage | Done |
 | 5.1.2 Keyboard basics and clean output | Bumps on F and J on every keyboard; Find the bumps marks both keys; A colour for each finger fills the home row and shows both hands; ◌ under lone Thai marks in text; no build warnings; WebKit end-to-end fixes; full deploy guide | Done |
 | 5.2 AI voice clips | Generation script (Google Cloud Chirp 3 HD), voice audition, clip review page for the Thai friend; Worker renamed `thai-alphabet-games` | Done |
+| 5.2.1 Clearer review page, sara for AI voices | The first voice in the audition starts open; the empty clip list says the clips come once a voice is chosen. The AI clips read vowel names as สระอา (Chirp 3 HD read สะหระ as sà-hà-rà); `pnpm voices try` compares spellings | Done |
 | 5.3 Progress file | Save and load (combine, then Undo), Send to myself, backup file, save card, Safari reminders, persistent storage | |
 | 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to | |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
@@ -119,7 +120,7 @@ wrangler.jsonc       The Cloudflare Worker (static assets only)
 
 ## Letter sounds
 
-Every letter, vowel and key name has an AI voice clip in `public/audio/<item id>.mp3`, made by `pnpm voices generate` (DEPLOY.md → Voice clips) and listed with its voice in `content/recorded.json`. Items without a clip (words, syllables, sentences, and every name until the clips are made) use the device's own Thai voice. The text both read comes from `spokenText` in `content/audio.ts`; respell an item there if a voice misreads it, then regenerate its clip.
+Every letter, vowel and key name has an AI voice clip in `public/audio/<item id>.mp3`, made by `pnpm voices generate` (DEPLOY.md → Voice clips) and listed with its voice in `content/recorded.json`. Items without a clip (words, syllables, sentences, and every name until the clips are made) use the device's own Thai voice. The text comes from `spokenText` in `content/audio.ts`, which spells some names differently for the two (vowel names are สะหระ อา for device voices and สระอา for the clips). If a clip is misread, compare spellings with `pnpm voices try`, add the one that works to `respellings`, then regenerate the clip.
 
 The Thai friend who checks the clips uses `/review/clips` on the trial site: it plays the voice audition and every clip, takes an OK or Wrong mark and a note for each, and copies the notes into a message. It isn't linked anywhere, and a build for the real domain leaves it out.
 

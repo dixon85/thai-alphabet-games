@@ -35,6 +35,13 @@ describe('spoken names for keys', () => {
     expect(spoken.some(t => t.includes('สระ'))).toBe(false)
   })
 
+  it('writes sara as สระ, joined to the vowel, for the AI recordings, which read สะหระ as sà-hà-rà', () => {
+    expect(spokenText('sara_aa', 'recording')).toBe('สระอา')
+    expect(spokenText('sara_ai_maimuan', 'recording')).toBe('สระใอ ไม้ม้วน')
+    const vowelIds = [...vowelById.keys()].filter(id => vowelById.get(id)!.position.length)
+    expect(vowelIds.every(id => !spokenText(id, 'recording')!.includes('สะหระ'))).toBe(true)
+  })
+
   it('points vowel signs at real vowels and has no duplicate characters', () => {
     for (const k of keyNames) if (!k.thai) expect(vowelById.has(k.id), k.id).toBe(true)
     expect(new Set(keyNames.map(k => k.char)).size).toBe(keyNames.length)

@@ -17,12 +17,12 @@ describe('spoken items', () => {
     const ids = recordableItems()
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).toEqual(expect.arrayContaining([...letters.map(l => l.id), ...vowels.map(v => v.id), 'key-mai-ek', 'key-digit-9']))
-    for (const id of ids) expect(spokenText(id), id).toBeTruthy()
+    for (const id of ids) expect(spokenText(id, 'recording'), id).toBeTruthy()
   })
 
   it('describes items for the review page, with marks on a dotted circle', () => {
     expect(spokenItemInfo('ko_kai')).toMatchObject({ kind: 'letter', written: 'ก', text: 'กอ ไก่' })
-    expect(spokenItemInfo('sara_aa')).toMatchObject({ kind: 'vowel', written: 'อา', text: 'สะหระ อา' })
+    expect(spokenItemInfo('sara_aa')).toMatchObject({ kind: 'vowel', written: 'อา', text: 'สระอา' })
     expect(spokenItemInfo('key-mai-ek')).toMatchObject({ kind: 'key', written: '◌่', text: 'ไม้เอก' })
     expect(spokenItemInfo('key-baht')?.written).toBe('฿')
     expect(spokenItemInfo('nothing')).toBeUndefined()
@@ -47,7 +47,7 @@ describe('recorded clips', () => {
     const known = new Set(recordableItems())
     for (const [id, hash] of Object.entries(recordedClips.clips)) {
       expect(known.has(id), `${id} is not a spoken item`).toBe(true)
-      expect(hash, `${id} was made from older text: regenerate it`).toBe(clipHash(recordedClips.voice!, spokenText(id)!))
+      expect(hash, `${id} was made from older text: regenerate it`).toBe(clipHash(recordedClips.voice!, spokenText(id, 'recording')!))
     }
     if (recordedItems.size) expect(recordedClips.voice).toMatch(/^th-TH-Chirp3-HD-/)
   })

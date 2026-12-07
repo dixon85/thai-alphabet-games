@@ -1276,10 +1276,11 @@
     "clips": {
       "heading": "2. Check every clip",
       "intro": "{count} clips, all read by {voice}.",
-      "none": "There are no clips to check yet.",
+      "none": "Nothing here yet: the clips are made once a voice is chosen.",
       "letter": "Letters",
       "vowel": "Vowels",
-      "key": "Marks, signs and numbers"
+      "key": "Marks, signs and numbers",
+      "afterAudition": "Nothing here yet: the clips are made once a voice is chosen in part 1, above."
     },
     "send": {
       "heading": "3. Send your notes",
@@ -1302,6 +1303,7 @@
       "wrong": "Wrong:",
       "noNote": "(no note)",
       "comment": "Other comments"
-    }
+    },
+    "nothing": "There's nothing to check yet. The voice audition will appear here once Ben has made it."
   }
 }

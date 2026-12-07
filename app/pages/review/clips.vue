@@ -94,10 +94,12 @@ function onClear() {
     </ol>
     <p class="notice">{{ t('clipReview.saved') }}</p>
 
+    <p v-if="!auditionGroups.length && !groups.length" class="notice">{{ t('clipReview.nothing') }}</p>
+
     <section v-if="auditionGroups.length" class="clip-review__part" aria-labelledby="audition-title">
       <h2 id="audition-title">{{ t('clipReview.audition.heading') }}</h2>
       <p>{{ t('clipReview.audition.intro', { count: auditionGroups.length }) }}</p>
-      <details v-for="group in auditionGroups" :key="group.voice" class="clip-review__voice">
+      <details v-for="(group, i) in auditionGroups" :key="group.voice" class="clip-review__voice" :open="i === 0">
         <summary>
           {{ t('clipReview.audition.voice', { voice: group.voice }) }}
           <span v-if="state.favourite === group.voice" class="clip-review__badge">{{ t('clipReview.audition.favouriteBadge') }}</span>
@@ -119,6 +121,7 @@ function onClear() {
         <p>{{ t('clipReview.clips.intro', { count: allClips.length, voice }) }}</p>
         <ClipReviewList v-for="group in groups" :key="group.kind" :list-id="group.kind" :title="t(`clipReview.clips.${group.kind}`)" :clips="group.clips" />
       </template>
+      <p v-else-if="auditionGroups.length">{{ t('clipReview.clips.afterAudition') }}</p>
       <p v-else>{{ t('clipReview.clips.none') }}</p>
     </section>
 
