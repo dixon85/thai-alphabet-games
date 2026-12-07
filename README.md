@@ -28,7 +28,7 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.1 Static site on Cloudflare | pnpm; a static build with a page file for every browser-only route and real 404s; Cloudflare's `_headers` written at build time (CSP from the inline-script hashes, noindex unless on a real domain); `wrangler.jsonc` for Workers Builds; Playwright and GitHub Actions; the working name "Thai Alphabet" | Done |
 | 5.1.1 Up to date | Nuxt 4.7.1, Vue 3.5.47, @nuxtjs/i18n 10.8.0, vue-router 5.6.1, @nuxt/devtools 4.3.0, TypeScript 6.0.3; versions checked with `pnpm outdated` at the start of every stage | Done |
 | 5.1.2 Keyboard basics and clean output | Bumps on F and J on every keyboard; Find the bumps marks both keys; A colour for each finger fills the home row and shows both hands; ◌ under lone Thai marks in text; no build warnings; WebKit end-to-end fixes; full deploy guide | Done |
-| 5.2 AI voice clips | Generation script (Google Cloud Chirp 3 HD), voice audition, clip review page for the Thai friend | |
+| 5.2 AI voice clips | Generation script (Google Cloud Chirp 3 HD), voice audition, clip review page for the Thai friend; Worker renamed `thai-alphabet-games` | Done |
 | 5.3 Progress file | Save and load (combine, then Undo), Send to myself, backup file, save card, Safari reminders, persistent storage | |
 | 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to | |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
@@ -79,6 +79,7 @@ To try the dev server on your phone, start it with `pnpm dev --host` and turn on
 | `pnpm check` | Typecheck, lint and tests together |
 | `pnpm e2e` | End-to-end tests (Playwright) against the built site; run `pnpm generate` first |
 | `pnpm ci:build` | What Workers Builds runs: `check`, then `generate` |
+| `pnpm voices …` | Makes the AI voice clips with Google Cloud (`list`, `audition`, `generate`): DEPLOY.md → Voice clips |
 
 The end-to-end tests need Playwright's browsers once: `pnpm exec playwright install --with-deps` (it asks for your WSL password to install system libraries).
 
@@ -89,9 +90,9 @@ The end-to-end tests need Playwright's browsers once: `pnpm exec playwright inst
 | Kind | Tool | What it covers | Why this tool |
 | --- | --- | --- | --- |
 | Static checks | vue-tsc (`nuxt typecheck`), ESLint | Type errors in every `.ts` and `.vue` file; code rules (including the 300-line script limit) | Catch whole classes of mistakes without running anything |
-| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans, speech text, message rules, build headers | No browser needed, so hundreds of tests run in seconds |
-| Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card and the keyboard, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
-| End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address and after a refresh, 404s, headers, the Content-Security-Policy | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
+| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans, speech text, message rules, build headers; the voice-clip plan, and that every clip matches the app's current text | No browser needed, so hundreds of tests run in seconds |
+| Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card, the keyboard and the clip review list, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
+| End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address (the clip review page included) and after a refresh, 404s, headers, the Content-Security-Policy | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
 
 Stage 6 adds accessibility checks (axe in Playwright), Lighthouse CI, a pseudo-locale test and coverage.
 
@@ -103,8 +104,9 @@ app/                 Nuxt app (pages, components, composables, layouts, utils, S
 shared/              Types and pure functions (tone rules, grading, mastery, site indexing)
 content/             Language-neutral content: letters, vowels, words, curriculum, audio settings
 i18n/locales/en/     All English text: ui.json (interface), content.json (meanings, concepts)
-modules/static-host/ Writes Cloudflare's _headers at build time
-public/              Static files (favicon, robots.txt, later /audio clips)
+modules/static-host/ Writes Cloudflare's _headers at build time; leaves the voice audition out of a public build
+scripts/voices/      pnpm voices: makes the AI voice clips with Google Cloud Text-to-Speech
+public/              Static files: favicon, robots.txt, audio/ (voice clips), voice-review/ (the voice audition)
 tests/unit/          Vitest unit tests (pure logic)
 tests/components/    Vitest component tests (Nuxt environment, happy-dom), including every game
 tests/e2e/           Playwright tests against the built site
@@ -117,7 +119,9 @@ wrangler.jsonc       The Cloudflare Worker (static assets only)
 
 ## Letter sounds
 
-Until the AI voice clips are added (Stage 5.2), letters are read by the device's own Thai voice, which mispronounces some letter names. Clips go in `public/audio/<item id>.mp3`; list each id in `recordedItems` in `content/audio.ts` as its file is added.
+Every letter, vowel and key name has an AI voice clip in `public/audio/<item id>.mp3`, made by `pnpm voices generate` (DEPLOY.md → Voice clips) and listed with its voice in `content/recorded.json`. Items without a clip (words, syllables, sentences, and every name until the clips are made) use the device's own Thai voice. The text both read comes from `spokenText` in `content/audio.ts`; respell an item there if a voice misreads it, then regenerate its clip.
+
+The Thai friend who checks the clips uses `/review/clips` on the trial site: it plays the voice audition and every clip, takes an OK or Wrong mark and a note for each, and copies the notes into a message. It isn't linked anywhere, and a build for the real domain leaves it out.
 
 ## Adding a language later
 

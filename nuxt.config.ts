@@ -5,6 +5,11 @@ import { isIndexableSite } from './shared/utils/siteIndexing'
 // The site's public address, set in the build environment (Workers Builds: NUXT_PUBLIC_SITE_URL). It is used for
 // canonical links, and it decides indexing: only a real domain is indexable, never workers.dev or localhost.
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+const indexable = isIndexableSite(siteUrl)
+
+// Pages for the people checking the app before launch (Stage 5.2: /review/clips, the voice-clip check). They
+// are built for the trial site, previews and local work, and left out of a build for a real domain.
+const reviewRoutes = indexable ? [] : ['/review/clips']
 
 // Lessons, set practice and results render in the browser only (they depend on saved progress). Each one is
 // still generated as its own app-shell file, so every lesson address exists on the static host and an unknown
@@ -15,6 +20,7 @@ const browserOnlyRoutes = [
   '/settings',
   ...allLessons.map(lesson => `/lessons/${lesson.id}`),
   ...units.filter(isGradedUnit).flatMap(unit => [`/lessons/${unit.id}/practice`, `/lessons/${unit.id}/results`]),
+  ...reviewRoutes,
 ]
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -37,7 +43,9 @@ export default defineNuxtConfig({
       },
     },
     // This file imports the curriculum (to list the lesson pages), so the Node context needs the #shared alias.
+    // The voice-clip script (scripts/voices) runs in Node too, so it is type-checked here.
     nodeTsConfig: {
+      include: ['../scripts/**/*'],
       compilerOptions: {
         paths: { '#shared': ['../shared'], '#shared/*': ['../shared/*'] },
       },
@@ -99,7 +107,7 @@ export default defineNuxtConfig({
       siteUrl,
       // Fixed at build time: the generated pages carry their robots meta and Cloudflare's _headers carries
       // X-Robots-Tag, both decided by this flag.
-      indexable: isIndexableSite(siteUrl),
+      indexable,
     },
   },
 
@@ -144,9 +152,18 @@ export default defineNuxtConfig({
     '/games/**': { prerender: true },
     '/settings': { ssr: false },
     '/help/**': { prerender: true },
+    '/review/**': { ssr: false },
   },
 
   hooks: {
+    // A build for a real domain has no review pages at all (reviewRoutes, above), so their addresses get the 404
+    // page. modules/static-host also leaves the voice audition (public/voice-review) out of that build.
+    'pages:extend'(pages) {
+      if (!indexable) return
+      for (let i = pages.length - 1; i >= 0; i--) {
+        if (pages[i]!.path.startsWith('/review')) pages.splice(i, 1)
+      }
+    },
     // Nuxt 4.7.1 still gives Vite its CSS source-map choice as css.devSourcemap, which Vite 8.4 deprecated in
     // favour of dev.sourcemap.css, so every build and dev start warned. Move the value to its new place before
     // Vite reads the config: same behaviour, no warning. Remove once Nuxt sets dev.sourcemap.css itself.

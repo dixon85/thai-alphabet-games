@@ -4,7 +4,7 @@ How the pieces fit:
 
 ```text
 your PC (WSL)  ──git push──▶  GitHub  ──▶  Workers Builds (Cloudflare): type check, lint, unit tests,
-                                 │          generate, deploy  ──▶  https://thai-alphabet.<you>.workers.dev
+                                 │          generate, deploy  ──▶  https://thai-alphabet-games.<you>.workers.dev
                                  └──────▶  GitHub Actions: end-to-end tests in Chromium, Firefox, WebKit
 ```
 
@@ -97,8 +97,8 @@ git push
    subdomain**; later you can change it on the Workers & Pages overview under **Your subdomain**.
 3. Choose something neutral, such as `thai-alphabet-trial`: it is part of the address testers will see.
 
-The site's address will be `https://thai-alphabet.<your-subdomain>.workers.dev`. `thai-alphabet` is the `name`
-in `wrangler.jsonc`.
+The site's address will be `https://thai-alphabet-games.<your-subdomain>.workers.dev`. `thai-alphabet-games` is the
+Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
 
 ## 5. Connect the repository (Workers Builds)
 
@@ -109,27 +109,27 @@ in `wrangler.jsonc`.
 
    | Setting | Value |
    | --- | --- |
-   | Project (Worker) name | `thai-alphabet`: must match `name` in `wrangler.jsonc`, or the build fails |
+   | Project (Worker) name | `thai-alphabet-games`: must match `name` in `wrangler.jsonc`, or the build fails |
    | Production branch | `main` |
    | Build command | `pnpm run ci:build` |
    | Deploy command | leave the default, `npx wrangler deploy` |
    | Builds for non-production branches | on |
    | Preview command (other branches) | leave the default |
    | Root directory | `/` (leave empty) |
-   | Build variable | `NUXT_PUBLIC_SITE_URL` = `https://thai-alphabet.<your-subdomain>.workers.dev` |
+   | Build variable | `NUXT_PUBLIC_SITE_URL` = `https://thai-alphabet-games.<your-subdomain>.workers.dev` |
 
    The variable must be a **build** variable (used while the site is generated), not a runtime variable or
    secret: there is no Worker code to read one.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 256 tests, then generate, about 2 minutes), then the deploy.
+   lint, 275 tests, then generate, about 2 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
 
 ## 6. Check the live site
 
-Open `https://thai-alphabet.<your-subdomain>.workers.dev` on your computer and phone, then:
+Open `https://thai-alphabet-games.<your-subdomain>.workers.dev` on your computer and phone, then:
 
 - open a lesson address directly, for example `/lessons/set-1/ko_kai`, and refresh it;
 - open a made-up address: you should see "We couldn't find that page";
@@ -146,6 +146,7 @@ Open `https://thai-alphabet.<your-subdomain>.workers.dev` on your computer and p
 - **Going back:** **Worker → Deployments**, pick an earlier version, **Rollback**.
 - **A Cloudflare build failed:** open it under **Deployments** to read the log.
   - *The name in your Wrangler configuration file must match…*: the Worker's name and `wrangler.jsonc` differ.
+    Change `name` in `wrangler.jsonc` to the Worker's name and push: the repository's name doesn't matter.
   - Type check, lint or a test failed: run `pnpm check` locally, fix, push.
   - `ERR_PNPM_OUTDATED_LOCKFILE`: run `pnpm install` locally and commit `pnpm-lock.yaml`.
 - **End-to-end tests failed on GitHub:** **Actions → the run → Artifacts → playwright-report**. Unzip it and run
@@ -157,7 +158,66 @@ Send testers the workers.dev address. The trial is `noindex`, so it stays out of
 per address, so when the site moves to its domain, testers bring their progress across with a progress file
 (Stage 5.3).
 
-## 9. At launch (Stage 6.4)
+## 9. Voice clips (Stage 5.2)
+
+The letter, vowel and key names are AI clips from Google Cloud Text-to-Speech (Chirp 3 HD), made on your machine
+by `pnpm voices` and committed like any other file. Google's first 1 million Chirp 3 HD characters each month are
+free; all the clips together are about 1,000 characters and the audition about 1,600, so this costs nothing.
+
+### Google Cloud setup (once)
+
+1. Go to console.cloud.google.com and sign in with your Google account.
+2. **Create a project**: the project picker at the top → **New project**, name `thai-alphabet-games`, **Create**,
+   then select it.
+3. **Billing:** Text-to-Speech only works on a project with billing turned on, even inside the free allowance.
+   **Billing → Link a billing account** (or create one; new accounts get free trial credit). To be safe, add a
+   budget: **Billing → Budgets & alerts → Create budget**, £1, alerts at 50% and 100%.
+4. **Turn the API on:** search for **Cloud Text-to-Speech API** at the top, open it, **Enable**.
+5. **API key:** **APIs & Services → Credentials → Create credentials → API key**. Then edit the key:
+   - **API restrictions → Restrict key**, tick only **Cloud Text-to-Speech API**, **Save**;
+   - leave application restrictions at **None** (the script runs from your PC).
+6. In the project folder in WSL: `cp .env.example .env`, then paste the key after `GOOGLE_TTS_API_KEY=`. `.env`
+   is in `.gitignore`, so the key never reaches GitHub. Never put it anywhere else in the project.
+
+If your organisation's policy blocks API keys, use the gcloud CLI instead: install it, run `gcloud auth login`,
+and put the project id after `GOOGLE_CLOUD_PROJECT=` in `.env` (leave the key empty).
+
+### Choose the voice
+
+```bash
+pnpm voices list        # the female Thai Chirp 3 HD voices
+pnpm voices audition    # 14 tricky names in each voice → public/voice-review/
+git add public/voice-review && git commit -m "Voice audition" && git push
+```
+
+Send your Thai friend `https://thai-alphabet-games.<your-subdomain>.workers.dev/review/clips`. They listen to each
+voice, mark names it gets wrong, choose a favourite and press **Copy my notes**, then send you the notes. To
+audition only some voices: `pnpm voices audition --voices Kore,Aoede`.
+
+### Make every clip
+
+```bash
+pnpm voices generate --voice Kore    # every letter, vowel and key name → public/audio/, content/recorded.json
+pnpm check                           # the tests check every clip matches the app's text
+git add public/audio content/recorded.json && git commit -m "Voice clips" && git push
+```
+
+Once pushed, the app plays these clips instead of the device voice, and the review page's section 2 lists them
+all for your friend to check. For each one they mark wrong:
+
+1. Add a respelling for its id to `respellings` in `content/audio.ts`, with a comment saying what the voice did
+   wrong. Or, if a fresh take might be enough, skip this step.
+2. `pnpm voices generate --only fo_fa,do_dek` (the ids are in the notes).
+3. Commit and push. The regenerated clips show as unchecked again on the review page.
+
+`pnpm voices generate` with no options only makes clips whose text has changed (after editing `content/audio.ts`
+or the letters, say) and deletes clips for items that no longer exist. A `pnpm test` failure in
+`tests/unit/voices.test.ts` names any clip that is out of date.
+
+When the voice is settled, delete the audition (`git rm -r public/voice-review`). A build for the real domain
+leaves out the review page and the audition anyway.
+
+## 10. At launch (Stage 6.4)
 
 1. **Domain:** buy it in Cloudflare (**Domain Registration → Register Domains**, sold at cost), or move its DNS to
    Cloudflare if you buy it elsewhere.

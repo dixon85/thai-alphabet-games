@@ -35,6 +35,7 @@ const pages = [
   { path: '/games/sound-quiz', kind: 'game (prerendered)' },
   { path: '/explore/letters/ko-kai', kind: 'letter explorer (prerendered)' },
   { path: '/about', kind: 'info page (prerendered)' },
+  { path: '/review/clips', kind: 'voice-clip check (trial builds only, browser only)' },
 ]
 
 for (const { path, kind } of pages) {

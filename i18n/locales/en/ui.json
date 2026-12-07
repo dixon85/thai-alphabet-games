@@ -1242,5 +1242,66 @@
         }
       ]
     }
+  },
+  "clipReview": {
+    "crumb": "Voice clips",
+    "title": "Check the voice clips",
+    "description": "A page for checking that each AI voice clip says the Thai letter, vowel or key name correctly.",
+    "heading": "Check the voice clips",
+    "lede": "Thank you for helping. Every clip here is an AI voice reading a Thai letter, vowel or key name. Please listen to each one and tell me whether a Thai speaker would say it that way.",
+    "steps": {
+      "listen": "Play a clip with ▶, or use Play all to hear a whole list.",
+      "mark": "Mark each clip OK or Wrong. For a wrong one, say what you heard or how it should sound.",
+      "send": "When you're done, or want to stop for now, press Copy my notes and paste them into a message to me."
+    },
+    "saved": "Your marks are saved in this browser as you go, so you can stop and come back later on the same device.",
+    "checkedCount": "{checked} of {total} checked",
+    "playAll": "Play all",
+    "stop": "Stop",
+    "onlyUnchecked": "Only show unchecked",
+    "allChecked": "All checked in this list.",
+    "reads": "Reads:",
+    "verdictFor": "Is {name} right?",
+    "ok": "OK",
+    "wrong": "Wrong",
+    "whatsWrong": "What's wrong?",
+    "notePlaceholder": "For example: the tone is wrong, or it says ดอ twice",
+    "audition": {
+      "heading": "1. Choose a voice",
+      "intro": "{count} voices read the same tricky names. Which one sounds most natural and clear? Mark any name a voice gets wrong, and choose your favourite.",
+      "voice": "Voice: {voice}",
+      "favourite": "This is my favourite voice",
+      "favouriteBadge": "Favourite"
+    },
+    "clips": {
+      "heading": "2. Check every clip",
+      "intro": "{count} clips, all read by {voice}.",
+      "none": "There are no clips to check yet.",
+      "letter": "Letters",
+      "vowel": "Vowels",
+      "key": "Marks, signs and numbers"
+    },
+    "send": {
+      "heading": "3. Send your notes",
+      "comment": "Anything else? (optional)",
+      "preview": "Your notes",
+      "copy": "Copy my notes",
+      "copied": "Copied. Paste them into a message to me.",
+      "copyFailed": "Couldn't copy automatically. The notes are selected: copy them with a long press, or Ctrl+C.",
+      "clear": "Clear all my marks",
+      "clearConfirm": "Yes, clear them",
+      "clearWarning": "This removes every mark and note on this device. Press again to confirm."
+    },
+    "notes": {
+      "title": "Voice clip notes, {date}",
+      "audition": "Choosing a voice",
+      "favourite": "Favourite voice",
+      "clips": "Clips (voice: {voice})",
+      "clipsNoVoice": "Clips",
+      "checked": "Checked {checked} of {total}: {ok} OK, {wrong} wrong",
+      "wrong": "Wrong:",
+      "noNote": "(no note)",
+      "comment": "Other comments"
+    }
   }
 }

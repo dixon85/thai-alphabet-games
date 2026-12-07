@@ -9,6 +9,8 @@ import { headersFile, inlineScriptHashes } from './headers'
  * - Collects the hash of every inline script while pages are prerendered and writes Cloudflare's `_headers`
  *   file with the Content-Security-Policy built from them, so the policy always matches this build exactly.
  * - Adds `X-Robots-Tag: noindex` unless the site address is a real domain (shared/utils/siteIndexing.ts).
+ * - On a build for a real domain, leaves out the voice audition (public/voice-review): only the clip review page
+ *   uses it, and that page isn't built there (nuxt.config.ts). Nitro skips ignored files when it copies public/.
  * - Removes Nuxt's `200.html` fallback: every browser-only page is generated as its own file, and anything
  *   else should get the real 404 page (`404.html`, served by Cloudflare with a 404 status).
  *
@@ -19,6 +21,12 @@ export default defineNuxtModule({
   setup(_options, nuxt) {
     if (nuxt.options.dev) return
     const indexable = nuxt.options.runtimeConfig.public.indexable === true
+
+    if (indexable) {
+      nuxt.hook('nitro:config', (config) => {
+        config.ignore = [...(config.ignore ?? []), 'public/voice-review/**']
+      })
+    }
 
     nuxt.hook('nitro:init', (nitro) => {
       const hashes = new Set<string>()

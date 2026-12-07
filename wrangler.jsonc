@@ -3,7 +3,8 @@
 // Workers Builds deploys it on every push to main; other branches get a preview address (DEPLOY.md).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Part of the address: thai-alphabet.<your-subdomain>.workers.dev
+  // The Cloudflare Worker's name: it must match the Worker in the dashboard. Part of the address:
+  // thai-alphabet-games.<your-subdomain>.workers.dev
   "name": "thai-alphabet-games",
   "compatibility_date": "2026-11-29",
   "assets": {
