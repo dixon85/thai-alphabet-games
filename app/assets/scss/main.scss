@@ -1,0 +1,274 @@
+// Global styles. Tokens and mixins are injected into every component automatically (see nuxt.config).
+// Fonts are loaded from node_modules via the css list in nuxt.config (self-hosted, no third-party requests).
+@use 'a11y';
+@use 'games';
+
+// Every text colour is at least 7:1 against --bg and --surface in its theme (AAA 1.4.6; AA needs 4.5:1).
+:root {
+  --bg: #f2f6f5;
+  --surface: #ffffff;
+  --ink: #10241f;
+  --muted: #3a4f4a;
+  --line: #b7c8c3;
+  --accent: #8a3305;
+  --on-accent: #ffffff;
+  --mid: #1a3f99;
+  --high: #8f1d1d;
+  --low: #135c2c;
+  --good: var(--low);
+  --bad: var(--high);
+  --focus: #10241f;
+  // Finger guide tints (keys, hands): the same finger on each hand shares a colour. Text on them stays 7:1.
+  --finger-pinky: #f7e1f1;
+  --finger-ring: #dfe9fb;
+  --finger-middle: #dcf2e1;
+  --finger-index: #fbecd2;
+  // The next key and the finger to use: a deeper shade of the same colour, with dark text (8.5:1 or more)
+  // in both themes, and always a thick outline as well, so it never relies on colour.
+  --finger-pinky-strong: #eba6da;
+  --finger-ring-strong: #a8c5f7;
+  --finger-middle-strong: #9bdcab;
+  --finger-index-strong: #f2c56f;
+  --finger-on-strong: #10241f;
+  --header-h: 64px;
+  color-scheme: light;
+}
+
+@mixin dark-theme {
+  --bg: #0d1715;
+  --surface: #16231f;
+  --ink: #e8f1ee;
+  --muted: #b3c6c1;
+  --line: #3d5751;
+  --accent: #ffb68a;
+  --on-accent: #10241f;
+  --mid: #b4c8ff;
+  --high: #ffb4ab;
+  --low: #94e2ad;
+  --focus: #e8f1ee;
+  --finger-pinky: #3d2238;
+  --finger-ring: #1e2c47;
+  --finger-middle: #1c3a26;
+  --finger-index: #3f3016;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    @include dark-theme;
+  }
+}
+
+:root[data-theme='dark'] {
+  @include dark-theme;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-h) + #{$space-5});
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: $font-body;
+  font-size: $text-base;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: $font-display;
+  line-height: 1.2;
+  text-wrap: balance;
+  margin: 0 0 $space-3;
+}
+
+h1 {
+  font-size: $text-3xl;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: $text-2xl;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: $text-lg;
+  font-weight: 700;
+}
+
+// Paragraphs and ledes run the full width of the page (no line-length limit; a design decision).
+p {
+  margin: 0 0 $space-4;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+[lang='th'] {
+  font-family: $font-body;
+}
+
+.container {
+  width: 100%;
+  max-width: $content-max;
+  margin-inline: auto;
+  padding-inline: $space-4;
+}
+
+.lede {
+  font-size: $text-lg;
+  color: var(--muted);
+}
+
+.notice {
+  @include surface;
+  padding: $space-3 $space-4;
+  border-left: 4px solid var(--accent);
+}
+
+// An icon-only button (the game bar's Pause and ×): a drawn icon (text symbols turn into emoji on some
+// phones), a 44px tap area, a name for screen readers and a tooltip for mouse users.
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  &:hover {
+    background: var(--bg);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  min-height: 44px;
+  padding: $space-2 $space-5;
+  border: 2px solid var(--ink);
+  border-radius: $radius-control;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--bg);
+  }
+
+  &--primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+
+    &:hover {
+      background: var(--accent);
+      filter: brightness(1.08);
+    }
+  }
+
+  // Narrower padding for inline buttons; still 44px tall.
+  &--small {
+    padding-inline: $space-3;
+  }
+
+  // A quiet secondary action (Skip warm-up) that looks like a link but keeps a 44px target.
+  &--link {
+    border-color: transparent;
+    background: none;
+    color: var(--accent);
+    text-decoration: underline;
+    font-weight: 600;
+
+    &:hover {
+      background: none;
+      text-decoration-thickness: 2px;
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// Every page's content sits in one wrapper: an <article> for a self-contained item (a set, a help or info
+// page), a <div> otherwise. Its blocks are spaced by the grid gap, not by their own margins.
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-4;
+  align-content: start;
+
+  > :is(h1, h2, p, header, ul, ol, form) {
+    margin: 0;
+  }
+
+  > header {
+    display: grid;
+    gap: $space-2;
+
+    > * {
+      margin: 0;
+    }
+  }
+}
+
+// Form fields shared by Settings and game options.
+.select,
+.text-input {
+  min-height: 44px;
+  padding: $space-2 $space-3;
+  border: 2px solid var(--line);
+  border-radius: $radius-control;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  max-width: 100%;
+  // As wide as the longest choice, even inside a grid that stretches its items.
+  justify-self: start;
+}

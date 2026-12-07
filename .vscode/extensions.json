@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-vscode-remote.remote-wsl",
+    "Vue.volar",
+    "dbaeumer.vscode-eslint",
+    "lokalise.i18n-ally",
+    "vitest.explorer",
+    "ms-playwright.playwright"
+  ]
+}

@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest'
+import type { Mastery } from '#shared/types/progress'
+import { allLessons, lessonById, unitById } from '#content/curriculum'
+import { applyAnswer, INTERVALS, isWeak, masteryFrom, needScore, typingWeakest, weakest } from '#shared/utils/mastery'
+import { carryOverItems, findKeyDrill, learnedItems, lessonSteps, lookAlikesOf, nextStep, placementQuestions, placementResult, practiceGames, typeableWords, unitStatus, warmupItems, type PathState } from '~/utils/lessonPlan'
+import { quickQuestion, repeatQuestions } from '~/utils/quickQuiz'
+import { seeded } from '~/utils/random'
+
+const DAY = 86_400_000
+const now = 1_800_000_000_000
+
+describe('mastery', () => {
+  it('spaces reviews out as right answers build up, and resets on a mistake', () => {
+    let m = applyAnswer(undefined, true, now)
+    expect(m.dueAt - now).toBe(INTERVALS[0])
+    m = applyAnswer(m, true, now + DAY)
+    expect(m.streak).toBe(2)
+    expect(m.dueAt - (now + DAY)).toBe(INTERVALS[1])
+    const wrong = applyAnswer(m, false, now + 2 * DAY)
+    expect(wrong.streak).toBe(0)
+    expect(wrong.dueAt).toBe(now + 2 * DAY)
+    expect(wrong.strength).toBeLessThan(m.strength)
+  })
+  it('does not schedule weeks ahead from answers crammed into one sitting', () => {
+    let m: Mastery | undefined
+    for (let i = 0; i < 10; i++) m = applyAnswer(m, true, now + i * 1000)
+    expect(m!.streak).toBe(1)
+    expect(m!.dueAt - now).toBeLessThan(DAY)
+  })
+  it('ranks overdue and weak items first, and leaves out unseen ones', () => {
+    const ms: Record<string, Mastery> = masteryFrom([
+      { id: '1', itemId: 'ko_kai', game: 'sound-quiz', context: 'lesson', unitId: null, correct: false, at: now },
+      { id: '2', itemId: 'kho_khai', game: 'sound-quiz', context: 'lesson', unitId: null, correct: true, at: now },
+    ])
+    expect(weakest(ms, now + 60_000, ['ko_kai', 'kho_khai', 'ngo_ngu'])).toEqual(['ko_kai', 'kho_khai'])
+    expect(needScore(ms.ko_kai, now)).toBeGreaterThan(needScore(ms.kho_khai, now))
+    expect(isWeak(ms.ko_kai)).toBe(true)
+    expect(isWeak(ms.kho_khai)).toBe(false)
+  })
+})
+
+describe('lessons', () => {
+  it('has no warm-up before the first letter, and one after it', () => {
+    expect(warmupItems(lessonById.get('set-1/ko_kai')!, {}, now)).toEqual([])
+    expect(warmupItems(lessonById.get('set-1/sara_aa')!, {}, now)).toEqual(['ko_kai'])
+  })
+  it('puts a taught look-alike of the new letter in the warm-up', () => {
+    // ต is in Set 3 after ด; ด and ต are look-alikes.
+    for (let seed = 1; seed < 6; seed++) expect(warmupItems(lessonById.get('set-3/to_tao')!, {}, now, 5, seeded(seed))).toContain('do_dek')
+    expect(lookAlikesOf('sara_aa')).toEqual(['sara_a'])
+  })
+  it('reviews only learned items, and asks fewer questions while few letters are known', () => {
+    const lesson = lessonById.get('set-1/kho_khai')!
+    expect(warmupItems(lesson, {}, now, 5, Math.random, new Set())).toEqual([])
+    expect(warmupItems(lesson, {}, now, 5, Math.random, new Set(['ko_kai']))).toEqual(['ko_kai'])
+    expect(learnedItems({ 'set-1/ko_kai': { accuracy: 1, newItemAccuracy: 1, firstAt: now, at: now } }, { at: now, startUnitId: 'set-3', knownUnitIds: ['set-2'] }).has('cho_ching')).toBe(true)
+    const first = lessonSteps(lessonById.get('set-1/ko_kai')!, { mastery: {}, learned: new Set(), now, listening: false })
+    expect(first.find(s => s.kind === 'game' && s.game === 'sound-quiz')).toMatchObject({ props: { count: 3, direction: 'mixed' } })
+    expect(first.find(s => s.kind === 'game' && s.game === 'class-sort')).toMatchObject({ props: { count: 3 } })
+  })
+  it('plans a letter lesson as warm-up, card, games, find the key, complete', () => {
+    const steps = lessonSteps(lessonById.get('set-1/kho_khai')!, { mastery: {}, now, listening: true })
+    expect(steps.map(s => s.kind === 'game' ? s.game : s.kind)).toEqual(['warmup', 'card', 'sound-quiz', 'listening-quiz', 'class-sort', 'findKey', 'complete'])
+    const quiet = lessonSteps(lessonById.get('set-1/kho_khai')!, { mastery: {}, now, listening: false })
+    expect(quiet.some(s => s.kind === 'game' && s.game === 'listening-quiz')).toBe(false)
+  })
+  it('adds the Tone Calculator only once tone rules are taught, with taught letters only', () => {
+    const early = lessonSteps(lessonById.get('set-5/mo_ma')!, { mastery: {}, now, listening: false })
+    expect(early.some(s => s.kind === 'game' && s.game === 'tone-calculator')).toBe(false)
+    const later = lessonSteps(lessonById.get('set-6/lo_ling')!, { mastery: {}, now, listening: false })
+    const tone = later.find(s => s.kind === 'game' && s.game === 'tone-calculator')
+    expect(tone).toBeDefined()
+    expect((tone as { props: { level: number } }).props.level).toBe(1)
+  })
+  it('gives vowel lessons the vowel games and a short/long check', () => {
+    const steps = lessonSteps(lessonById.get('set-1/sara_a')!, { mastery: {}, now, listening: false })
+    expect(steps.map(s => s.kind === 'game' ? s.game : s.kind)).toEqual(['warmup', 'card', 'vowel-match', 'quiz', 'findKey', 'complete'])
+  })
+  it('gives concept lessons slides and practice', () => {
+    expect(lessonSteps(lessonById.get('concept-1/final_sounds')!, { mastery: {}, now, listening: false }).map(s => s.kind)).toEqual(['warmup', 'slides', 'quiz', 'complete'])
+    expect(lessonSteps(lessonById.get('keyboard/home-position')!, { mastery: {}, now, listening: false }).map(s => s.kind)).toEqual(['slides', 'typing', 'complete'])
+  })
+  it('drills a new key with home-row keys, and only uses words the learner can type', () => {
+    const parts = findKeyDrill(['ก'], 'set-1/ko_kai', seeded(2))
+    expect(parts[0]).toMatchObject({ say: 'keys' })
+    expect(parts[0]!.text).toContain('ก')
+    // Real words (if any) are marked as words, so they're said whole.
+    for (const p of parts.slice(1)) expect(p.say).toBe('words')
+    expect(typeableWords(['ก', 'า', 'ม'])).toEqual(expect.arrayContaining([]))
+    for (const w of typeableWords(['ม', 'า', 'ด', 'ี'])) expect([...w].every(c => 'มาดี'.includes(c))).toBe(true)
+  })
+})
+
+describe('placement', () => {
+  it('asks two letter names, one class and two vowels per set', () => {
+    const qs = placementQuestions(unitById.get('set-1')!, seeded(1))
+    expect(qs).toHaveLength(5)
+    expect(qs.filter(q => q.format === 'vowelSound')).toHaveLength(2)
+    expect(qs.filter(q => q.format === 'letterClass')).toHaveLength(1)
+    expect(new Set(qs.filter(q => q.format !== 'vowelSound').map(q => q.itemId)).size).toBe(3)
+  })
+  it('starts at the first failed set, but never past a concept lesson not done', () => {
+    const passed = new Map([['set-1', true], ['set-2', true], ['set-3', false]])
+    expect(placementResult(passed, new Set(), now)).toMatchObject({ startUnitId: 'set-3', knownUnitIds: ['set-1', 'set-2'] })
+    const far = new Map(['set-1', 'set-2', 'set-3', 'set-4', 'set-5', 'set-6', 'set-7'].map(id => [id, true]))
+    far.set('set-8', false)
+    expect(placementResult(far, new Set(), now).startUnitId).toBe('concept-1')
+  })
+})
+
+describe('what comes next', () => {
+  const state = (over: Partial<PathState> = {}): PathState => ({ lessons: {}, results: [], placement: null, skipKeyboard: false, ...over })
+  const done = (ids: string[]) => Object.fromEntries(ids.map(id => [id, { accuracy: 1, newItemAccuracy: 1, firstAt: now, at: now }]))
+  it('starts with Keyboard basics unless it is skipped', () => {
+    expect(nextStep(state())).toMatchObject({ kind: 'lesson', lesson: { id: 'keyboard/home-position' } })
+    expect(nextStep(state({ skipKeyboard: true }))).toMatchObject({ kind: 'lesson', lesson: { id: 'set-1/ko_kai' } })
+  })
+  it('asks for set practice once a set\'s lessons are done', () => {
+    const set1 = allLessons.filter(l => l.unitId === 'set-1').map(l => l.id)
+    const s = state({ skipKeyboard: true, lessons: done(set1) })
+    expect(unitStatus(unitById.get('set-1')!, s)).toBe('practice')
+    expect(nextStep(s)).toEqual({ kind: 'practice', unitId: 'set-1' })
+  })
+  it('starts at the placement and skips sets checked as known', () => {
+    const s = state({ skipKeyboard: true, placement: { at: now, startUnitId: 'set-3', knownUnitIds: ['set-1', 'set-2'] } })
+    expect(nextStep(s)).toMatchObject({ lesson: { id: 'set-3/do_dek' } })
+    expect(unitStatus(unitById.get('set-1')!, s)).toBe('checked')
+  })
+})
+
+describe('set practice', () => {
+  it('asks each graded item at least three times, with look-alikes, and adds carried-over items', () => {
+    const games = practiceGames(unitById.get('set-2')!, ['ko_kai'], true)
+    const sound = games.find(g => g.game === 'sound-quiz')!
+    expect(sound.props.pool).toEqual(['cho_ching', 'cho_chang', 'so_so', 'yo_ying', 'no_nen', 'ko_kai'])
+    expect(sound.props.count).toBe(18)
+    expect(sound.props.lookAlike).toBe(true)
+    expect(games.map(g => g.game)).toEqual(['sound-quiz', 'listening-quiz', 'class-sort', 'vowel-match', 'typing-dojo', 'memory', 'letter-rain'])
+  })
+  it('carries the weakest items under 70% into the next set', () => {
+    const item = (itemId: string, accuracy: number) => ({ itemId, attempts: 10, correct: accuracy * 10, accuracy, grade: 'C' as const, weakestGame: null })
+    expect(carryOverItems({ id: 'r', unitId: 'set-1', accuracy: 0.75, grade: 'C', recommendation: 'nextWithReview', at: now, items: [item('ko_kai', 0.5), item('kho_khai', 0.9), item('ngo_ngu', 0.6)] })).toEqual(['ko_kai', 'ngo_ngu'])
+  })
+})
+
+describe('typing results', () => {
+  it('ranks letters by recent typing mistakes, from typing games only', () => {
+    const a = (itemId: string, correct: boolean, game = 'typing-dojo') => ({ id: Math.random().toString(), itemId, game, context: 'freestyle', unitId: null, correct, at: now }) as const
+    expect(typingWeakest([a('ko_kai', false), a('ko_kai', true), a('do_dek', false), a('do_dek', false), a('so_suea', true), a('ngo_ngu', false, 'sound-quiz')])).toEqual(['do_dek', 'ko_kai'])
+  })
+})
+
+describe('quick quiz', () => {
+  it('builds each format with the answer among the options', () => {
+    for (const format of ['letterName', 'nameLetter', 'letterClass', 'finalSound'] as const) {
+      const q = quickQuestion('ko_kai', format, [], seeded(4))
+      expect(q.optionIds).toContain(q.answerId)
+    }
+    expect(quickQuestion('sara_aa', 'shortLong').answerId).toBe('long')
+    const v = quickQuestion('sara_aa', 'vowelSound', [], seeded(1))
+    expect(v.optionIds).toContain('sara_a')
+  })
+  it('repeats the lesson\'s own item most in Practise again', () => {
+    const qs = repeatQuestions(['do_dek', 'to_tao'], 6, [], 'letterName', seeded(3))
+    expect(qs.filter(q => q.itemId === 'do_dek')).toHaveLength(3)
+  })
+})

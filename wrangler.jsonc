@@ -1,0 +1,19 @@
+// Cloudflare Worker with static assets only: there is no Worker code, so every request is served straight from
+// the generated files (`pnpm generate` → .output/public), cached at the Cloudflare location nearest the learner.
+// Workers Builds deploys it on every push to main; other branches get a preview address (DEPLOY.md).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Part of the address: thai-alphabet.<your-subdomain>.workers.dev
+  "name": "thai-alphabet",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./.output/public",
+    // /settings serves settings.html; /settings.html redirects to /settings.
+    "html_handling": "auto-trailing-slash",
+    // An address with no file gets 404.html with a 404 status. The app then shows its "page not found" page.
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "send_metrics": false
+}

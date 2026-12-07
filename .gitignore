@@ -1,0 +1,29 @@
+# Nuxt
+.nuxt
+.output
+.data
+.nitro
+.cache
+dist
+
+# Node
+node_modules
+npm-debug.log*
+pnpm-debug.log*
+
+# Cloudflare (wrangler dev)
+.wrangler
+
+# Tests
+coverage
+playwright-report
+test-results
+
+# Env
+.env
+.env.*
+
+# Editor / OS
+.DS_Store
+.idea
+*.log

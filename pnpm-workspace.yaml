@@ -1,0 +1,13 @@
+# pnpm settings for this project (one package, not a monorepo).
+
+# pnpm blocks dependencies' install scripts unless they are approved here, and the install fails if an
+# unapproved one appears (strictDepBuilds). Approve a new one with `pnpm approve-builds`, and only after
+# checking why it needs a script.
+allowBuilds:
+  '@parcel/watcher': true # file watching for the dev server (falls back to building from source)
+  esbuild: true # checks its platform binary is in place
+  workerd: true # Cloudflare's runtime, used by `wrangler dev` to serve the built site locally
+
+# A new release installs only once it is at least a day old, so a hijacked version is usually caught
+# before it reaches this project. pnpm's default since v11; stated here so it is visible.
+minimumReleaseAge: 1440

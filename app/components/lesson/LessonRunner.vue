@@ -1,0 +1,264 @@
+<script setup lang="ts">
+import type { Component } from 'vue'
+import type { LessonRef } from '#shared/types/content'
+import type { Attempt, GameId } from '#shared/types/progress'
+import { unitById } from '#content/curriculum'
+import { letterById } from '#content/letters'
+import { vowelById } from '#content/vowels'
+import { lessonContextKey } from '~/utils/lessonContext'
+import { findKeyDrill, lessonSteps, lookAlikesOf, type LessonStep } from '~/utils/lessonPlan'
+import { quickQuestions, repeatQuestions, type QuickFormat } from '~/utils/quickQuiz'
+import type { GameOutcome } from '~/composables/useGameSession'
+import SoundQuiz from '~/components/games/SoundQuiz.vue'
+import ListeningQuiz from '~/components/games/ListeningQuiz.vue'
+import ClassSort from '~/components/games/ClassSort.vue'
+import ToneCalculator from '~/components/games/ToneCalculator.vue'
+import VowelMatch from '~/components/games/VowelMatch.vue'
+import TypingDojo from '~/components/games/TypingDojo.vue'
+
+// One lesson: warm-up, card (or slides), the lesson games, find the key, lesson complete. Left part-way, it
+// resumes at the same step. Answers are saved after every step and update how well each item is known.
+const props = defineProps<{ lesson: LessonRef }>()
+const { t } = useI18n()
+const localePath = useLocalePath()
+const progress = useProgressStore()
+const settings = useSettingsStore()
+const audio = useAudio()
+const playing = usePlaying()
+const learned = useLearned()
+
+const unit = unitById.get(props.lesson.unitId)!
+const letter = letterById.get(props.lesson.item)
+const vowel = vowelById.get(props.lesson.item)
+const GAMES: Partial<Record<GameId, Component>> = {
+  'sound-quiz': SoundQuiz,
+  'listening-quiz': ListeningQuiz,
+  'class-sort': ClassSort,
+  'tone-calculator': ToneCalculator,
+  'vowel-match': VowelMatch,
+}
+
+const steps = ref<LessonStep[]>([])
+const index = ref(0)
+const startedAt = ref(Date.now())
+/** The current step has finished and waits for Continue (games show their result first). */
+const cardPlayed = ref(false)
+
+// Plan the lesson once the saved progress has loaded (the warm-up depends on it).
+function plan() {
+  const now = Date.now()
+  steps.value = lessonSteps(props.lesson, { mastery: progress.data.mastery, learned: learned.value, now, listening: settings.settings.listeningQuiz })
+  const open = progress.data.openLesson
+  if (open?.lessonId === props.lesson.id) {
+    index.value = Math.min(open.step, steps.value.length - 1)
+    startedAt.value = open.at
+  }
+  else {
+    progress.setOpenLesson({ lessonId: props.lesson.id, step: 0, at: now })
+  }
+}
+const root = ref<HTMLElement | null>(null)
+onMounted(() => {
+  watch(step, s => s && void nextTick(toStage), { once: true })
+  if (progress.loaded) plan()
+  else watch(() => progress.loaded, ok => ok && plan(), { once: true })
+})
+onBeforeUnmount(() => (playing.value = false))
+
+const step = computed(() => steps.value[index.value])
+// The bar: where the learner is ("Set 1 · ข"), and how far through the lesson ("3/7").
+const { unitName, lessonShort } = usePathNames()
+const stepLabel = computed(() => `${unitName(unit)} · ${lessonShort(props.lesson)}`)
+const stepProgress = computed(() => ({
+  short: `${index.value + 1}/${steps.value.length}`,
+  long: t('lesson.step', { n: index.value + 1, total: steps.value.length }),
+}))
+
+function leave() {
+  progress.setOpenLesson({ lessonId: props.lesson.id, step: index.value, at: startedAt.value })
+  void navigateTo(localePath(`/lessons/${unit.id}`))
+}
+provide(lessonContextKey, {
+  step: stepLabel,
+  progress: stepProgress,
+  leaveLabel: computed(() => t('lesson.leave')),
+  leave,
+  // A finished game's results show this in place of Play again.
+  continueLabel: computed(() => t('lesson.continue')),
+  next: () => advance(),
+})
+
+function save(attempts: readonly Attempt[]) {
+  progress.recordAttempts(attempts)
+}
+
+function advance() {
+  index.value += 1
+  progress.setOpenLesson({ lessonId: props.lesson.id, step: index.value, at: startedAt.value })
+  if (step.value?.kind === 'complete') complete()
+  void nextTick(toStage)
+}
+
+// Line each step's box up with the top of the screen, as a game does when it starts (the site header is
+// hidden in a lesson), so a whole step fits on a phone.
+function toStage() {
+  const stage = root.value?.querySelector<HTMLElement>('.game__stage')
+  if (stage) window.scrollTo({ top: Math.max(0, stage.getBoundingClientRect().top + window.scrollY - 8) })
+}
+
+function onGame(outcome: GameOutcome) {
+  save(outcome.attempts.map(a => ({ ...a, unitId: unit.id })))
+}
+function onQuiz(attempts: Attempt[]) {
+  save(attempts)
+  advance()
+}
+
+// The Listening Quiz needs sound: without a Thai voice (and no recording) it is skipped, with a notice.
+const listeningUnavailable = computed(() => audio.voicesLoaded.value && !audio.canPlay(props.lesson.item))
+
+// --- Lesson complete ------------------------------------------------------------------------------------
+const result = ref<{ accuracy: number, newItem: number } | null>(null)
+function complete() {
+  const mine = progress.data.attempts.filter(a => a.context === 'lesson' && a.unitId === unit.id && a.at >= startedAt.value)
+  const acc = (list: Attempt[]) => (list.length ? list.filter(a => a.correct).length / list.length : 1)
+  const isItem = props.lesson.kind === 'letter' || props.lesson.kind === 'vowel'
+  const newOnes = isItem ? mine.filter(a => a.itemId === props.lesson.item) : mine
+  result.value = { accuracy: acc(mine), newItem: acc(newOnes) }
+  progress.completeLesson(props.lesson.id, result.value.accuracy, result.value.newItem)
+}
+
+// Practise again: a minute on the new item and its look-alikes, asked first and explained after a mistake.
+const practising = ref(false)
+const practiseQuestions = computed(() => {
+  const format: QuickFormat = vowel ? 'vowelSound' : 'letterName'
+  return repeatQuestions([props.lesson.item, ...lookAlikesOf(props.lesson.item)], 6, [], format)
+})
+function practised(attempts: Attempt[]) {
+  save(attempts)
+  practising.value = false
+  if (result.value) result.value = { ...result.value, newItem: Math.max(result.value.newItem, 0.7) }
+}
+
+// The card from the keyboard: Space plays the name, Enter continues (once it may). A focused button or link
+// keeps its own Space and Enter, as browsers expect.
+const card = ref<{ play: () => void } | null>(null)
+function onCardKey(e: KeyboardEvent) {
+  if (step.value?.kind !== 'card' || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
+  const target = e.target as HTMLElement | null
+  if (target?.closest('button, a, input, select, textarea, summary')) return
+  if (e.key === ' ') {
+    e.preventDefault()
+    card.value?.play()
+  }
+  else if (e.key === 'Enter' && (cardPlayed.value || listeningUnavailable.value)) {
+    e.preventDefault()
+    advance()
+  }
+}
+onMounted(() => window.addEventListener('keydown', onCardKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onCardKey))
+
+const warmupQuestions = computed(() => (step.value?.kind === 'warmup' ? quickQuestions(step.value.items, step.value.items) : []))
+const quizQuestions = computed(() => {
+  const s = step.value
+  if (s?.kind !== 'quiz' || !s.items.length) return []
+  return repeatQuestions(s.items, s.count, s.items, s.format)
+})
+const drillText = computed(() => (step.value?.kind === 'findKey' ? findKeyDrill(step.value.chars, props.lesson.id) : []))
+</script>
+
+<template>
+  <div v-if="step" ref="root" class="lesson">
+    <!-- Warm-up -->
+    <LessonStage v-if="step.kind === 'warmup'" :key="`w${index}`">
+      <h2 class="visually-hidden">{{ t('lesson.warmup') }}</h2>
+      <QuickQuiz :questions="warmupQuestions" context="warmup" :unit-id="unit.id" @complete="onQuiz">
+        <template #actions>
+          <button type="button" class="btn btn--link" @click="advance">{{ t('lesson.skipWarmup') }}</button>
+        </template>
+      </QuickQuiz>
+    </LessonStage>
+
+    <!-- Card -->
+    <LessonStage v-else-if="step.kind === 'card'" :key="`c${index}`">
+      <!-- No keyboard map here: the lesson's "find the key" step shows the key properly, and the card fits the screen. -->
+      <LetterCard v-if="letter" ref="card" :letter="letter" :show-keyboard="false" @played="cardPlayed = true" />
+      <VowelCard v-else-if="vowel" ref="card" :vowel="vowel" :link-partner="false" @played="cardPlayed = true" />
+      <p class="game__actions lesson__continue">
+        <button type="button" class="btn btn--primary" :disabled="!cardPlayed && !listeningUnavailable" :aria-describedby="!cardPlayed && !listeningUnavailable ? 'card-hint' : undefined" @click="advance">{{ t('lesson.continue') }}</button>
+        <span v-if="!cardPlayed && !listeningUnavailable" id="card-hint" class="lesson__hint">{{ t('lesson.playFirst') }}</span>
+        <span class="lesson__hint lesson__keys">{{ t('lesson.cardKeys') }}</span>
+      </p>
+    </LessonStage>
+
+    <!-- Slides (concepts, Keyboard basics) -->
+    <LessonStage v-else-if="step.kind === 'slides'" :key="`s${index}`">
+      <LessonSlides :kind="lesson.kind === 'keyboard' ? 'keyboard' : 'concept'" :item="lesson.item" @done="advance" />
+    </LessonStage>
+
+    <!-- A short quiz (short/long, final sounds) -->
+    <LessonStage v-else-if="step.kind === 'quiz'" :key="`q${index}`">
+      <h2 class="visually-hidden">{{ t(`lesson.quiz.${step.format}`) }}</h2>
+      <QuickQuiz :questions="quizQuestions" context="lesson" :unit-id="unit.id" @complete="onQuiz" />
+    </LessonStage>
+
+    <!-- The Listening Quiz can't run without sound -->
+    <LessonStage v-else-if="step.kind === 'game' && step.game === 'listening-quiz' && listeningUnavailable" :key="`n${index}`">
+      <p>{{ t('lesson.listeningSkipped') }}</p>
+      <p class="game__actions"><NextButton :label="t('lesson.continue')" @next="advance" /></p>
+    </LessonStage>
+
+    <!-- A game -->
+    <template v-else-if="step.kind === 'game'">
+      <component :is="GAMES[step.game]" :key="`g${index}`" mode="lesson" :unit-id="unit.id" v-bind="step.props" @complete="onGame" />
+    </template>
+
+    <!-- Find the key -->
+    <template v-else-if="step.kind === 'findKey'">
+      <FindKey :key="`f${index}`" :chars="step.chars" :text="drillText" :unit-id="unit.id" @complete="onGame" />
+    </template>
+
+    <!-- Keyboard basics typing -->
+    <template v-else-if="step.kind === 'typing'">
+      <TypingDojo :key="`t${index}`" mode="lesson" :text="step.text" :unit-id="unit.id" @complete="onGame" />
+    </template>
+
+    <!-- Lesson complete -->
+    <LessonStage v-else-if="step.kind === 'complete'" key="done">
+      <QuickQuiz v-if="practising" :questions="practiseQuestions" context="review" :unit-id="unit.id" @complete="practised" />
+      <LessonComplete v-else-if="result" :lesson="lesson" :accuracy="result.accuracy" :new-item-accuracy="result.newItem" @practise="practising = true" />
+    </LessonStage>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.lesson {
+  display: grid;
+  gap: $space-4;
+
+  &__title {
+    margin: 0;
+    font-size: $text-xl;
+  }
+
+  &__continue {
+    display: grid;
+    justify-items: center;
+    gap: $space-1;
+  }
+
+  &__hint {
+    color: var(--muted);
+    font-size: $text-sm;
+  }
+
+  // Keyboard shortcuts: only useful with a physical keyboard.
+  &__keys {
+    @media (pointer: coarse) {
+      display: none;
+    }
+  }
+
+}
+</style>

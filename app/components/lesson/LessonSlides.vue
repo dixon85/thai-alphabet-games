@@ -1,0 +1,127 @@
+<script setup lang="ts">
+import { letterByChar } from '#content/letters'
+
+// A few explanation slides (a concept lesson, a Keyboard basics step), one at a time, with examples to hear.
+// Text lives in i18n (lessonSlides.<kind>.<item>); some keyboard slides add a picture of the keyboard.
+const props = defineProps<{ kind: 'concept' | 'keyboard', item: string }>()
+const emit = defineEmits<{ done: [] }>()
+const { t, tm, rt } = useI18n()
+
+interface Example { thai: string, roman: string, note?: string }
+interface Slide { title: string, body: string, examples: Example[] }
+const read = (v: unknown) => rt(v as Parameters<typeof rt>[0])
+const slides = computed<Slide[]>(() => ((tm(`lessonSlides.${props.kind}.${props.item}`) as unknown[]) ?? []).map((raw) => {
+  const s = raw as Record<string, unknown>
+  const examples = ((s.examples as unknown[] | undefined) ?? []).map((e) => {
+    const ex = e as Record<string, unknown>
+    return { thai: read(ex.thai), roman: read(ex.roman), note: ex.note ? read(ex.note) : undefined }
+  })
+  return { title: read(s.title), body: read(s.body), examples }
+}))
+
+// Keyboard pictures for Keyboard basics: the bumps (both index-finger keys marked), the finger colours (every
+// finger's home key filled), reaching.
+const VISUALS: Record<string, (string | null)[]> = {
+  'home-position': [null, 'home', 'fingers'],
+  'reach': ['reach', null],
+  'first-words': [null],
+}
+const index = ref(0)
+const slide = computed(() => slides.value[index.value])
+const visual = computed(() => (props.kind === 'keyboard' ? VISUALS[props.item]?.[index.value] ?? null : null))
+const indexFingers = [{ hand: 'left', finger: 'index' }, { hand: 'right', finger: 'index' }] as const
+const BUMP_KEYS = ['ด', '่'] as const
+// The home row, left little finger to right little finger.
+const HOME_KEYS = ['ฟ', 'ห', 'ก', 'ด', '่', 'า', 'ส', 'ว'] as const
+const allFingers = (['left', 'right'] as const).flatMap(hand => (['pinky', 'ring', 'middle', 'index'] as const).map(finger => ({ hand, finger })))
+const last = computed(() => index.value >= slides.value.length - 1)
+
+function next() {
+  if (last.value) emit('done')
+  else index.value += 1
+}
+
+// An example word is spoken by the device voice; a single letter uses its letter name.
+const itemIdFor = (thai: string) => letterByChar.get(thai)?.id ?? `word-${thai}`
+</script>
+
+<template>
+  <div v-if="slide" class="slides">
+    <ProgressBar hide-label :current="index + 1" :total="slides.length" />
+    <h2 class="slides__title">{{ slide.title }}</h2>
+    <p class="slides__body">{{ slide.body }}</p>
+    <ul v-if="slide.examples.length" class="slides__examples">
+      <li v-for="ex in slide.examples" :key="ex.thai">
+        <ThaiText class="slides__thai">{{ ex.thai }}</ThaiText>
+        <span>{{ ex.roman }}</span>
+        <span v-if="ex.note" class="slides__note">{{ ex.note }}</span>
+        <PlayButton icon :item-id="itemIdFor(ex.thai)" :text="ex.thai" :label="t('gameUi.hearAnswer', { name: ex.roman })" :show-note="false" />
+      </li>
+    </ul>
+    <template v-if="visual === 'home'">
+      <KeyboardKedmanee :interactive="false" :marks="BUMP_KEYS" fingers />
+      <FingerHands :fingers="indexFingers" />
+    </template>
+    <template v-else-if="visual === 'fingers'">
+      <KeyboardKedmanee :interactive="false" :rest="HOME_KEYS" fingers />
+      <FingerHands :fingers="allFingers" :caption="t('fingers.homeRow')" />
+    </template>
+    <KeyboardKedmanee v-else-if="visual === 'reach'" :interactive="false" next="ร" fingers />
+    <p class="game__actions">
+      <button v-if="index > 0" type="button" class="btn" @click="index -= 1">{{ t('lesson.back') }}</button>
+      <button type="button" class="btn btn--primary" @click="next">{{ last ? t('lesson.slidesDone') : t('gameUi.next') }}</button>
+    </p>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.slides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: $space-3;
+  width: 100%;
+  max-width: 44rem;
+
+  &__title {
+    margin: 0;
+    font-size: $text-xl;
+  }
+
+  &__body {
+    margin: 0;
+  }
+
+  &__examples {
+    display: grid;
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: $space-2 $space-3;
+    }
+  }
+
+  &__thai {
+    font-size: $text-xl;
+    font-weight: 700;
+  }
+
+  &__note {
+    color: var(--muted);
+    font-size: $text-sm;
+  }
+
+  .game__actions {
+    display: flex;
+    gap: $space-3;
+    margin: 0;
+  }
+}
+</style>

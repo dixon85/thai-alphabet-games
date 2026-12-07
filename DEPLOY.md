@@ -1,0 +1,169 @@
+# Deploying Thai Alphabet
+
+How the pieces fit:
+
+```text
+your PC (WSL)  ──git push──▶  GitHub  ──▶  Workers Builds (Cloudflare): type check, lint, unit tests,
+                                 │          generate, deploy  ──▶  https://thai-alphabet.<you>.workers.dev
+                                 └──────▶  GitHub Actions: end-to-end tests in Chromium, Firefox, WebKit
+```
+
+Version 1 is a static site. Cloudflare serves it as a Worker with static assets only (no Worker code), so every
+request is answered straight from a file. Static requests are free and unlimited, and nothing here costs money
+until you buy a domain.
+
+Cloudflare and GitHub change their screens from time to time, so a label may differ slightly from the one below.
+
+---
+
+## 1. Set up Git in WSL (once)
+
+```bash
+sudo apt update && sudo apt install -y git unzip
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+git config --global core.autocrlf input      # keep Linux line endings, even if a file was touched on Windows
+```
+
+For `user.email` you can use GitHub's private address (GitHub → **Settings → Emails → Keep my email addresses
+private** shows it, ending `@users.noreply.github.com`), so your real address never appears in the history.
+
+### Connect WSL to GitHub with an SSH key
+
+```bash
+ssh-keygen -t ed25519 -C "you@example.com"   # press Enter to accept the file name; a passphrase is optional
+cat ~/.ssh/id_ed25519.pub                     # copy the whole line it prints
+```
+
+On GitHub: **Settings → SSH and GPG keys → New SSH key**, give it a title such as "WSL", paste the line, save.
+Then check it works:
+
+```bash
+ssh -T git@github.com
+# "Hi <username>! You've successfully authenticated…"  (answer "yes" the first time it asks about the host)
+```
+
+## 2. Create the GitHub repository
+
+1. On github.com: **+ → New repository**.
+2. Name: `thai-alphabet-games`. Visibility: **Private**.
+3. Leave **Add a README**, **.gitignore** and **license** all off: the project already has its own files, and
+   an extra first commit on GitHub would block your first push.
+4. **Create repository**. Keep the page open: it shows the SSH address, `git@github.com:<you>/thai-alphabet-games.git`.
+
+The end-to-end workflow (`.github/workflows/e2e.yml`) runs by itself on every push. It uses GitHub's own
+actions only, which the default setting (**Settings → Actions → General → Allow all actions**) permits. Private
+repositories get a monthly allowance of free Actions minutes on GitHub's free plan; one run takes about 5–8
+minutes, most of it installing the three browsers.
+
+## 3. Put the project in the repository (first time)
+
+From the stage folder you unzipped (see the stage's run guide):
+
+```bash
+cd ~/projects/thai-alphabet-games-stage-5-1-2
+pnpm install
+pnpm check                      # type check, lint and tests must pass, or Cloudflare's build will stop too
+git init
+git add .
+git status                      # check: no node_modules, .nuxt, .output or .wrangler listed (.gitignore keeps them out)
+git commit -m "Stage 5.1.2"
+git remote add origin git@github.com:<you>/thai-alphabet-games.git
+git push -u origin main
+```
+
+On GitHub, the **Actions** tab now shows **End-to-end tests** running.
+
+### Each new stage after that
+
+Every stage arrives as a new folder. Bring the history across by moving the `.git` folder from the previous
+stage's folder into the new one; `git status` then shows exactly what the stage changed, deleted files included:
+
+```bash
+cd ~/projects/thai-alphabet-games-stage-<new>
+mv ../thai-alphabet-games-stage-<previous>/.git .
+pnpm install
+pnpm check
+git add -A
+git commit -m "Stage <new>"
+git push
+```
+
+## 4. Cloudflare account and workers.dev subdomain (once)
+
+1. Sign up at cloudflare.com (the **Free** plan) and confirm your email address.
+2. In the dashboard open **Workers & Pages**. The first visit asks you to choose your account's **workers.dev
+   subdomain**; later you can change it on the Workers & Pages overview under **Your subdomain**.
+3. Choose something neutral, such as `thai-alphabet-trial`: it is part of the address testers will see.
+
+The site's address will be `https://thai-alphabet.<your-subdomain>.workers.dev`. `thai-alphabet` is the `name`
+in `wrangler.jsonc`.
+
+## 5. Connect the repository (Workers Builds)
+
+1. **Workers & Pages → Create application**, then **Import a repository** (or **Connect to Git**).
+2. **Connect GitHub**. GitHub asks you to install the Cloudflare app: choose **Only select repositories**, pick
+   `thai-alphabet-games`, **Install & Authorize**.
+3. Back in Cloudflare, select the repository and fill in:
+
+   | Setting | Value |
+   | --- | --- |
+   | Project (Worker) name | `thai-alphabet`: must match `name` in `wrangler.jsonc`, or the build fails |
+   | Production branch | `main` |
+   | Build command | `pnpm run ci:build` |
+   | Deploy command | leave the default, `npx wrangler deploy` |
+   | Builds for non-production branches | on |
+   | Preview command (other branches) | leave the default |
+   | Root directory | `/` (leave empty) |
+   | Build variable | `NUXT_PUBLIC_SITE_URL` = `https://thai-alphabet.<your-subdomain>.workers.dev` |
+
+   The variable must be a **build** variable (used while the site is generated), not a runtime variable or
+   secret: there is no Worker code to read one.
+4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
+   `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
+   lint, 256 tests, then generate, about 2 minutes), then the deploy.
+
+If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
+add it, then run the build again from **Deployments** (or push any commit).
+
+## 6. Check the live site
+
+Open `https://thai-alphabet.<your-subdomain>.workers.dev` on your computer and phone, then:
+
+- open a lesson address directly, for example `/lessons/set-1/ko_kai`, and refresh it;
+- open a made-up address: you should see "We couldn't find that page";
+- DevTools → Network → select the page → **Response Headers**: `content-security-policy` (with three
+  `sha256-…` hashes) and `x-robots-tag: noindex`;
+- the Console shows no "Refused to execute" (Content-Security-Policy) errors.
+
+## 7. Day to day
+
+- **Deploying:** push to `main`. Workers Builds checks, builds and deploys; if a check fails, nothing is deployed
+  and the live site stays as it was.
+- **Trying a change first:** push a branch (`git switch -c try-x`, then `git push -u origin try-x`). Cloudflare
+  builds it at its own preview address (listed on the Worker's **Deployments**), without touching the live site.
+- **Going back:** **Worker → Deployments**, pick an earlier version, **Rollback**.
+- **A Cloudflare build failed:** open it under **Deployments** to read the log.
+  - *The name in your Wrangler configuration file must match…*: the Worker's name and `wrangler.jsonc` differ.
+  - Type check, lint or a test failed: run `pnpm check` locally, fix, push.
+  - `ERR_PNPM_OUTDATED_LOCKFILE`: run `pnpm install` locally and commit `pnpm-lock.yaml`.
+- **End-to-end tests failed on GitHub:** **Actions → the run → Artifacts → playwright-report**. Unzip it and run
+  `pnpm exec playwright show-report <folder>` to see each failure with a trace.
+
+## 8. Testers
+
+Send testers the workers.dev address. The trial is `noindex`, so it stays out of search results. Progress is kept
+per address, so when the site moves to its domain, testers bring their progress across with a progress file
+(Stage 5.3).
+
+## 9. At launch (Stage 6.4)
+
+1. **Domain:** buy it in Cloudflare (**Domain Registration → Register Domains**, sold at cost), or move its DNS to
+   Cloudflare if you buy it elsewhere.
+2. **Attach it:** **Worker → Settings → Domains & Routes → Add → Custom domain**, enter the domain.
+3. **Switch indexing on:** change the build variable `NUXT_PUBLIC_SITE_URL` to `https://<the domain>` and redeploy.
+   Every page then becomes indexable and the canonical links point at the domain.
+4. **One address:** set `"workers_dev": false` in `wrangler.jsonc` and push, so the workers.dev address stops serving.
+5. **Email on the domain:** **the domain → Email → Email Routing**: create `hello@<the domain>` and forward it to
+   your own inbox (free).

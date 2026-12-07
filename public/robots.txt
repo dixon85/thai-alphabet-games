@@ -1,0 +1,7 @@
+User-agent: *
+# Lessons, set practice, results, the placement check, review and settings depend on the learner's own
+# progress, so there is nothing for search engines to index there.
+Disallow: /lessons/*/
+Disallow: /lessons/check
+Disallow: /lessons/review
+Disallow: /settings

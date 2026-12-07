@@ -1,0 +1,361 @@
+{
+  "content": {
+    "class": {
+      "mid": "Mid class",
+      "high": "High class",
+      "low": "Low class"
+    },
+    "tone": {
+      "mid": "Mid tone",
+      "low": "Low tone",
+      "falling": "Falling tone",
+      "high": "High tone",
+      "rising": "Rising tone"
+    },
+    "length": {
+      "short": "Short",
+      "long": "Long"
+    },
+    "position": {
+      "before": "Before",
+      "after": "After",
+      "above": "Above",
+      "below": "Below"
+    },
+    "final": {
+      "none": "Not used at the end of a syllable",
+      "partOfVowel": "Part of a vowel at the end of a syllable"
+    },
+    "silentInitial": "Silent; carries the vowel",
+    "letter": {
+      "ko_kai": {
+        "meaning": "chicken"
+      },
+      "kho_khai": {
+        "meaning": "egg"
+      },
+      "kho_khuat": {
+        "meaning": "bottle"
+      },
+      "kho_khwai": {
+        "meaning": "buffalo"
+      },
+      "kho_khon": {
+        "meaning": "person"
+      },
+      "kho_rakhang": {
+        "meaning": "bell"
+      },
+      "ngo_ngu": {
+        "meaning": "snake"
+      },
+      "cho_chan": {
+        "meaning": "plate"
+      },
+      "cho_ching": {
+        "meaning": "small cymbals"
+      },
+      "cho_chang": {
+        "meaning": "elephant"
+      },
+      "so_so": {
+        "meaning": "chain"
+      },
+      "cho_choe": {
+        "meaning": "tree"
+      },
+      "yo_ying": {
+        "meaning": "woman"
+      },
+      "do_chada": {
+        "meaning": "headdress"
+      },
+      "to_patak": {
+        "meaning": "goad"
+      },
+      "tho_than": {
+        "meaning": "pedestal"
+      },
+      "tho_montho": {
+        "meaning": "Queen Montho"
+      },
+      "tho_phuthao": {
+        "meaning": "elder"
+      },
+      "no_nen": {
+        "meaning": "novice monk"
+      },
+      "do_dek": {
+        "meaning": "child"
+      },
+      "to_tao": {
+        "meaning": "turtle"
+      },
+      "tho_thung": {
+        "meaning": "sack"
+      },
+      "tho_thahan": {
+        "meaning": "soldier"
+      },
+      "tho_thong": {
+        "meaning": "flag"
+      },
+      "no_nu": {
+        "meaning": "mouse"
+      },
+      "bo_baimai": {
+        "meaning": "leaf"
+      },
+      "po_pla": {
+        "meaning": "fish"
+      },
+      "pho_phueng": {
+        "meaning": "bee"
+      },
+      "fo_fa": {
+        "meaning": "lid"
+      },
+      "pho_phan": {
+        "meaning": "offering tray"
+      },
+      "fo_fan": {
+        "meaning": "teeth"
+      },
+      "pho_samphao": {
+        "meaning": "junk ship"
+      },
+      "mo_ma": {
+        "meaning": "horse"
+      },
+      "yo_yak": {
+        "meaning": "giant"
+      },
+      "ro_ruea": {
+        "meaning": "boat"
+      },
+      "lo_ling": {
+        "meaning": "monkey"
+      },
+      "wo_waen": {
+        "meaning": "ring"
+      },
+      "so_sala": {
+        "meaning": "pavilion"
+      },
+      "so_ruesi": {
+        "meaning": "hermit"
+      },
+      "so_suea": {
+        "meaning": "tiger"
+      },
+      "ho_hip": {
+        "meaning": "chest"
+      },
+      "lo_chula": {
+        "meaning": "kite"
+      },
+      "o_ang": {
+        "meaning": "basin"
+      },
+      "ho_nokhuk": {
+        "meaning": "owl"
+      }
+    },
+    "vowelExample": {
+      "na": "(polite softener)",
+      "ja": "will",
+      "taa": "eye",
+      "maa": "come",
+      "gin": "eat",
+      "din": "soil",
+      "dii": "good",
+      "bpii": "year",
+      "tuek": "building",
+      "nuek": "think of",
+      "muue": "hand",
+      "tuue": "hold",
+      "du": "fierce",
+      "suk": "happy",
+      "duu": "look",
+      "huu": "ear",
+      "te": "kick",
+      "le": "mushy",
+      "thalee": "sea",
+      "tee": "pour",
+      "gae": "sheep",
+      "phae": "goat",
+      "maae": "mother",
+      "maeo": "cat",
+      "to": "table",
+      "nok": "bird",
+      "moong": "o'clock",
+      "too": "big",
+      "gaw": "island",
+      "phraw": "because",
+      "phaaw": "father",
+      "raaw": "wait",
+      "loe": "messy",
+      "thoe": "let's",
+      "thooe": "you",
+      "jooe": "meet",
+      "phia": "(sound of a slap)",
+      "miia": "wife",
+      "siiang": "sound",
+      "ruuea": "boat",
+      "suuea": "tiger",
+      "phua": "(sound of a hard slap)",
+      "tuua": "body",
+      "wuua": "cow",
+      "tham": "do",
+      "jam": "remember",
+      "jai": "heart",
+      "mai": "new",
+      "bpai": "go",
+      "gai": "chicken",
+      "khao": "he, she",
+      "rao": "we",
+      "ruedu": "season",
+      "ruusii": "hermit"
+    },
+    "word": {
+      "sawatdii": "hello",
+      "khaawpkhun": "thank you",
+      "thai": "Thai",
+      "phaasaa": "language",
+      "naam": "water",
+      "khaao": "rice",
+      "gin": "eat",
+      "bpai": "go",
+      "maa": "come",
+      "dii": "good",
+      "rak": "love",
+      "baan": "house",
+      "maeo": "cat",
+      "maa_dog": "dog",
+      "bplaa": "fish",
+      "chaang": "elephant",
+      "ruea": "boat",
+      "jai": "heart",
+      "phuean": "friend",
+      "roongrian": "school",
+      "aroi": "delicious",
+      "sanuk": "fun",
+      "talaat": "market",
+      "gaafae": "coffee",
+      "phet": "spicy",
+      "raawn": "hot",
+      "yen": "cool, evening",
+      "thalee": "sea",
+      "wannii": "today",
+      "prungnii": "tomorrow"
+    },
+    "concept": {
+      "final_sounds": {
+        "title": "Final sounds",
+        "summary": "At the end of a syllable, consonants collapse into 8 sounds: k, t, p, ng, n, m, y and w."
+      },
+      "live_dead": {
+        "title": "Live and dead syllables",
+        "summary": "A syllable is live if it ends in a long vowel or in ng, n, m, y or w. It is dead if it ends in a short vowel or in k, t or p."
+      },
+      "mai_ek": {
+        "title": "Mai ek (◌่)",
+        "summary": "The first tone mark. Mid and high class letters take a low tone; low class letters take a falling tone."
+      },
+      "mai_tho": {
+        "title": "Mai tho (◌้)",
+        "summary": "The second tone mark. Mid and high class letters take a falling tone; low class letters take a high tone."
+      },
+      "mai_tri": {
+        "title": "Mai tri (◌๊)",
+        "summary": "Used only with mid class letters, and always gives a high tone."
+      },
+      "mai_chattawa": {
+        "title": "Mai chattawa (◌๋)",
+        "summary": "Used only with mid class letters, and always gives a rising tone."
+      },
+      "leading_h": {
+        "title": "A leading ห",
+        "summary": "A silent ห in front of a low class letter such as น, ม or ญ makes the syllable follow high class rules, as in หนู."
+      }
+    },
+    "unit": {
+      "set": "Set {number}",
+      "concept": "Concept lesson",
+      "vowelSet": "Vowel set",
+      "rare": "Rare letters"
+    },
+    "syllable": {
+      "gaa": "crow",
+      "khaa_leg": "leg",
+      "khaa_stuck": "stuck",
+      "jaan": "plate",
+      "dii": "good",
+      "huu": "ear",
+      "maa": "come",
+      "nguu": "snake",
+      "gat": "bite",
+      "bpaak": "mouth",
+      "khap": "drive",
+      "suk": "happy",
+      "thung": "bag",
+      "rak": "love",
+      "nok": "bird",
+      "maak": "very, a lot",
+      "luuk": "child (son or daughter)",
+      "phuut": "speak",
+      "dek": "child",
+      "fon": "rain",
+      "fan": "teeth",
+      "suea": "tiger",
+      "gai": "chicken",
+      "khai": "egg",
+      "phaw": "father",
+      "mae": "mother",
+      "khaao": "rice",
+      "baan": "house",
+      "chaang": "elephant",
+      "maa_horse": "horse",
+      "naawng": "younger sibling",
+      "taw": "to continue",
+      "haa": "five",
+      "mai_not": "not",
+      "bpaa": "forest",
+      "to": "table",
+      "jaa": "(sweet reply word)",
+      "bpui": "fertiliser",
+      "nuu": "mouse",
+      "maa_dog": "dog",
+      "ying": "woman",
+      "muu": "pig",
+      "yaa": "don't",
+      "mai_new": "new",
+      "naa_face": "face"
+    },
+    "mark": {
+      "none": "No tone mark",
+      "ek": "Mai ek",
+      "tho": "Mai tho",
+      "tri": "Mai tri",
+      "chattawa": "Mai chattawa"
+    },
+    "syllableState": {
+      "live": "Live",
+      "dead": "Dead"
+    },
+    "mnemonic": {
+      "mid": {
+        "thai": "ไก่ จิก เด็ก ตาย บน ปาก โอ่ง",
+        "meaning": "“The chicken pecks the child dead on the jar’s mouth.” Its first letters are ก จ ด ต บ ป อ, plus the look-alikes ฎ ฏ."
+      },
+      "high": {
+        "thai": "ผี ฝาก ถุง ข้าว สาร ให้ ฉัน",
+        "meaning": "“The ghost leaves me a bag of rice.” Its first letters are ผ ฝ ถ ข ส ห ฉ, plus ศ ษ ฐ ฃ."
+      },
+      "low": {
+        "thai": "",
+        "meaning": "Every other letter is low class: 24 in all, including the nasal sounds ง ญ ณ น ม."
+      }
+    }
+  }
+}

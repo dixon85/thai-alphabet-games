@@ -1,0 +1,1246 @@
+{
+  "site": {
+    "name": "Thai Alphabet",
+    "shortName": "@:{'site.name'}",
+    "tagline": "Learn to read and type the Thai alphabet"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "breadcrumbs": "Breadcrumb",
+    "mainNav": "Main",
+    "footerNav": "About this site"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "accessibility": "Accessibility",
+    "explore": "Explore",
+    "letters": "Letters",
+    "vowels": "Vowels",
+    "games": "Games",
+    "settings": "Settings",
+    "menu": "Menu",
+    "lessons": "Lessons"
+  },
+  "footer": {
+    "note": "A learning project. Letter sounds use your device's voice until native-speaker recordings are added."
+  },
+  "home": {
+    "title": "@:{'site.name'}: learn to read and type Thai",
+    "description": "Learn the 44 Thai consonants, the vowels, tones and Thai typing with short lessons and free games. Works in your browser with no Thai keyboard needed.",
+    "heading": "Learn to read and type the Thai alphabet",
+    "lede": "44 consonants, the vowels, the five tones and the Thai keyboard, taught letter by letter in the order Thai children learn them.",
+    "start": "Start Lessons",
+    "continue": "Continue Lessons",
+    "toLessons": "Lessons",
+    "playGames": "Play the games",
+    "pathAbout": "15 short units, about 15 minutes a lesson: letters, vowels, tones and typing. Already know some Thai? Check where to start.",
+    "statNext": "Next up",
+    "statLessons": "Lessons done",
+    "statLetters": "Letters learned",
+    "statVowels": "Vowels learned",
+    "statGrade": "Latest set grade",
+    "statLast": "Last studied",
+    "ofTotal": "{n} of {total}"
+  },
+  "about": {
+    "title": "About @:{'site.name'}",
+    "description": "How @:{'site.name'} teaches Thai script: picture words, consonant classes, tone rules and Kedmanee typing.",
+    "heading": "About",
+    "body": [
+      "@:{'site.name'} teaches the Thai script through short lessons and games. Each consonant is taught with its traditional picture word, the way Thai children learn it at school.",
+      "Romanisation uses the Paiboon+ system, which shows vowel length and tone.",
+      "You can type in Thai without changing your computer's settings: your normal keys are mapped to the standard Thai Kedmanee layout."
+    ]
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "description": "What @:{'site.name'} stores about you and why.",
+    "heading": "Privacy notice",
+    "draft": "Draft: the full privacy notice will be added before testing starts.",
+    "body": [
+      "Your progress and settings are stored only in your own browser and are never sent to us.",
+      "This site is hosted by Cloudflare, whose servers receive your IP address when you load a page, as every web host does."
+    ]
+  },
+  "terms": {
+    "title": "Terms of use",
+    "description": "The terms for using @:{'site.name'}.",
+    "heading": "Terms of use",
+    "draft": "Draft: these terms will be reviewed before launch.",
+    "body": [
+      "@:{'site.name'} is provided free of charge, as is, for personal learning."
+    ]
+  },
+  "accessibility": {
+    "title": "Accessibility statement",
+    "description": "How @:{'site.name'} meets WCAG 2.2 AA, and the AAA criteria it also meets.",
+    "heading": "Accessibility statement",
+    "body": [
+      "We aim to meet WCAG 2.2 level AA on every page, plus several AAA criteria: 7:1 text contrast, untimed lessons, a visible focus ring, reduced motion and plain language.",
+      "Every game can be played with a keyboard alone, a pointer alone, or touch. Thai text is marked as Thai so screen readers pronounce it correctly.",
+      "The Listening Quiz depends on sound by design. You can switch it off in settings, and lessons then skip it."
+    ],
+    "contact": "If something doesn't work for you, please tell us."
+  },
+  "audio": {
+    "play": "Play",
+    "playName": "Hear the name of {name}",
+    "noVoice": "No Thai voice on this device",
+    "noVoiceHelp": "Your device has no Thai voice installed, so letters can't be read aloud yet.",
+    "playItem": "Play {name}",
+    "loading": "Loading sound",
+    "howToAdd": "How to add a Thai voice"
+  },
+  "error": {
+    "title": "Page not found",
+    "heading": "We couldn't find that page",
+    "body": "The address may be mistyped, or the page may have moved.",
+    "home": "Go to the home page",
+    "generic": "Something went wrong"
+  },
+  "common": {
+    "correct": "Correct",
+    "wrong": "Not quite",
+    "yourAnswer": "your answer",
+    "rightAnswer": "right answer",
+    "questionOf": "Question {current} of {total}",
+    "next": "Next",
+    "comingSoon": "Coming soon",
+    "previous": "Previous",
+    "all": "All",
+    "keyHint": "Press {key}"
+  },
+  "classBadge": {
+    "label": "{class}",
+    "shapeMid": "circle",
+    "shapeHigh": "triangle up",
+    "shapeLow": "triangle down"
+  },
+  "letterCard": {
+    "name": "Name",
+    "pictureWord": "Picture word",
+    "class": "Class",
+    "start": "Start sound",
+    "end": "End sound",
+    "key": "Keyboard",
+    "silent": "Silent at the start: it carries the vowel.",
+    "noFinal": "Never ends a syllable.",
+    "partOfVowel": "At the end it becomes part of the vowel sound.",
+    "rare": "Rare letter: you'll seldom meet it outside a few words borrowed from Pali and Sanskrit.",
+    "obsolete": "Obsolete: no longer used in modern Thai, but still in the alphabet",
+    "keyboardHeading": "Where it is on the keyboard",
+    "playName": "Hear the name",
+    "obsoleteTag": "Obsolete",
+    "rareTag": "Rare",
+    "showKeyboard": "Show on keyboard",
+    "hideKeyboard": "Hide keyboard",
+    "silentShort": "Silent",
+    "noFinalShort": "None"
+  },
+  "vowelCard": {
+    "sound": "Sound",
+    "length": "Length",
+    "position": "Written",
+    "positionNone": "Stands alone as a letter",
+    "pair": "Partner",
+    "examples": "Example words",
+    "noExamples": "This vowel is rare in everyday words.",
+    "playName": "Hear the vowel",
+    "playExample": "Hear {word}",
+    "examplesCount": "Example words ({n})",
+    "playExampleFull": "Hear {word}: {meaning}"
+  },
+  "keyboard": {
+    "label": "Thai Kedmanee keyboard",
+    "shift": "Shift",
+    "space": "Space",
+    "pressKey": "{char}, key {key}",
+    "pressKeyShift": "{char}, Shift and {key}",
+    "chooseRow": "Choose a row",
+    "back": "Back to rows",
+    "rows": [
+      "Number row",
+      "Top row",
+      "Home row",
+      "Bottom row"
+    ],
+    "shiftOn": "Shift is on",
+    "shiftOff": "Shift is off",
+    "backspace": "Backspace",
+    "restKeys": "fingers rest on {keys}",
+    "and": "and"
+  },
+  "explore": {
+    "letters": {
+      "title": "The 44 Thai consonants: names, sounds and classes",
+      "description": "Explore all 44 Thai consonants with their picture words, start and end sounds, consonant class and position on the Thai keyboard.",
+      "heading": "Letter Explorer",
+      "lede": "Each consonant has a name made of its sound and a picture word: ก is gɔɔ gài, “g as in chicken”. The colour and shape show its class.",
+      "filterLabel": "Show letters by class",
+      "all": "All 44",
+      "mid": "Mid (9)",
+      "high": "High (11)",
+      "low": "Low (24)",
+      "gridLabel": "Letters",
+      "letterTitle": "Thai letter {char} ({name}): {meaning}",
+      "letterDescription": "The Thai letter {char}, {name}, is a {class} consonant. Its picture word {word} means {meaning}. Hear it, see its sounds and find its key.",
+      "previous": "Previous letter: {name}",
+      "next": "Next letter: {name}",
+      "noPrevious": "No previous letter: ก is the first",
+      "noNext": "No next letter: ฮ is the last",
+      "positionAll": "Letter {n} of {total}",
+      "positionClass": "Letter {n} of {total}, {class}",
+      "back": {
+        "all": "All letters",
+        "mid": "Mid-class letters",
+        "high": "High-class letters",
+        "low": "Low-class letters"
+      }
+    },
+    "vowels": {
+      "title": "Thai vowels: forms, sounds, short and long",
+      "description": "Explore the Thai vowels: where each is written around the consonant, how it sounds, whether it is short or long, and example words.",
+      "heading": "Vowel Explorer",
+      "lede": "Thai vowels are written before, after, above or below the consonant, or around it. Here each one is shown on the placeholder อ.",
+      "lengthLabel": "Show vowels by length",
+      "positionLabel": "Show vowels by position",
+      "anyLength": "Any length",
+      "anyPosition": "Anywhere",
+      "gridLabel": "Vowels",
+      "vowelTitle": "Thai vowel {form} ({roman}, {length})",
+      "vowelDescription": "The Thai vowel {form} sounds like {roman} and is {length}. See where it is written around the consonant, with example words you can hear.",
+      "previous": "Previous vowel: {form}",
+      "next": "Next vowel: {form}",
+      "noPrevious": "No previous vowel: this is the first",
+      "noNext": "No next vowel: this is the last",
+      "positionAll": "Vowel {n} of {total}",
+      "positionFiltered": "Vowel {n} of {total}: {filter}",
+      "backAll": "All vowels",
+      "backFiltered": "{filter}",
+      "filterName": "{length} vowels {position}",
+      "lengthName": {
+        "short": "Short",
+        "long": "Long"
+      },
+      "positionName": {
+        "before": "written before",
+        "after": "written after",
+        "above": "written above",
+        "below": "written below"
+      }
+    },
+    "arrowTip": "Tip: use the ← and → keys to move between them.",
+    "swipeTip": "Tip: swipe the card left or right to move between them.",
+    "position": "{n} of {total}",
+    "needsPractice": "Needs practice"
+  },
+  "games": {
+    "heading": "Practise freestyle",
+    "lede": "Every game is also part of the lessons. Play any of them on its own, as often as you like.",
+    "letterExplorer": {
+      "name": "Letter Explorer",
+      "task": "Browse all 44 consonants: names, sounds, classes and keys."
+    },
+    "vowelExplorer": {
+      "name": "Vowel Explorer",
+      "task": "See where each vowel is written and how it sounds."
+    },
+    "soundQuiz": {
+      "name": "Sound Quiz",
+      "task": "See a letter and pick its name, or the other way round.",
+      "title": "Thai letter quiz: match letters to their names",
+      "description": "See a Thai letter and pick its name, or see a name and find the letter. Four levels, with look-alike letters from Medium up.",
+      "lede": "See a letter and pick its name, or the other way round. Four difficulty levels, from common letters to all 44.",
+      "howTo": "You'll get 10 questions, one at a time: match each letter to its name, or each name to its letter.",
+      "howToPlay": [
+        "Each round has 10 questions. Choose an answer with a click, a tap or the number keys.",
+        "A right answer moves on by itself. After a wrong one, read the correct answer, hear it with 🔊, then press any key or Next.",
+        "Easy and Medium show a letter to name. Hard and Expert turn it around: you see the name and find the letter.",
+        "Look-alike letters, such as ด and ต, are offered side by side from Medium up.",
+        "Your best score is saved for each difficulty."
+      ],
+      "levels": {
+        "easy": "See a letter, pick its name from 3. Common letters only.",
+        "medium": "See a letter, pick its name from 4, with look-alike letters.",
+        "hard": "See a name and its picture, pick the letter from 4, with look-alikes.",
+        "expert": "See only the name, pick the letter from 6. All 44 letters, obsolete ones too."
+      }
+    },
+    "listeningQuiz": {
+      "name": "Listening Quiz",
+      "task": "Hear a letter's name and pick the letter.",
+      "title": "Thai listening quiz: hear a letter, find it",
+      "description": "Hear the name of a Thai letter and pick it. Four levels, from the full name to the bare sound. Letters that sound the same are never offered together.",
+      "lede": "Hear a letter's name and pick the letter. Letters that sound the same are never put side by side.",
+      "howTo": "You'll hear 10 letters, one at a time. Pick the letter you heard.",
+      "howToPlay": [
+        "Press Start and the first letter is read aloud. Press Play again to hear it as often as you like.",
+        "Answer with a click, a tap or the number keys. Letters that sound the same are never offered together.",
+        "Easy and Medium say the full name with its picture word; Hard and Expert say only the sound.",
+        "Letters are read by your device's Thai voice until native-speaker recordings are added. If you hear nothing, see how to add a Thai voice."
+      ],
+      "levels": {
+        "easy": "Hear the full name (กอ ไก่), pick the letter from 3.",
+        "medium": "Hear the full name, pick from 4, with look-alike letters.",
+        "hard": "Hear only the letter's sound (กอ), pick from 4.",
+        "expert": "Hear only the sound, pick from 6."
+      }
+    },
+    "classSort": {
+      "name": "Class Sort",
+      "task": "Sort letters into mid, high and low class.",
+      "title": "Thai consonant classes: mid, high and low",
+      "description": "Sort Thai consonants into mid, high and low class, with the two chants Thai learners use. Four levels, from untimed to a 45-second challenge.",
+      "lede": "Every consonant is mid, high or low class, and the class decides a syllable's tone. Learn the two chants Thai children use to remember them.",
+      "howTo": "Sort each letter into mid, high or low class.",
+      "howToPlay": [
+        "Answer with the buttons or the keys 1 to 3. The shapes ● ▲ ▼ match the class badges used across the site.",
+        "After a wrong answer you'll see the chant for the right class, with the letter's word highlighted, and can hear the letter and the chant.",
+        "Easy and Medium are untimed. Hard and Expert are against the clock."
+      ],
+      "levels": {
+        "easy": "10 common letters, untimed.",
+        "medium": "20 letters from all 44, untimed.",
+        "hard": "As many as you can in 60 seconds.",
+        "expert": "45 seconds, and each wrong answer costs 3 seconds."
+      }
+    },
+    "toneCalculator": {
+      "name": "Tone Calculator",
+      "task": "Work out a syllable's tone, step by step.",
+      "title": "Thai tone rules: a step-by-step tone calculator",
+      "description": "Work out the tone of a Thai syllable step by step: consonant class, live or dead, tone mark, then the tone. Every rule is explained.",
+      "lede": "Work out a syllable's tone in four steps. A wrong step stops there and shows the rule, so you learn why.",
+      "howTo": "You'll work out the tone of 8 syllables, step by step.",
+      "howToPlay": [
+        "Step 1: the first consonant's class. Step 2: is the syllable live or dead? Step 3: which tone mark, if any. Step 4: the tone.",
+        "A wrong step stops there and shows the rule, so you can see why before moving on.",
+        "Easy has no tone marks, Medium adds mai ek and mai tho, Hard uses every rule. Expert asks only for the tone, then shows the working.",
+        "Turn on Show me the steps to watch every syllable worked out without answering. Rounds played that way don't count towards your best."
+      ],
+      "levels": {
+        "easy": "Syllables with no tone marks: four steps each.",
+        "medium": "Adds mai ek and mai tho.",
+        "hard": "Every tone rule, all four marks.",
+        "expert": "Every rule, but give the tone straight away. The working is shown after."
+      }
+    },
+    "vowelMatch": {
+      "name": "Vowel Match",
+      "task": "Read a vowel form and pick its sound and length.",
+      "title": "Thai vowel quiz: read the vowel, pick the sound",
+      "description": "Read Thai vowels written around a consonant and pick each one's sound and length. Four levels, up to telling each vowel from its short or long partner.",
+      "lede": "Each vowel is written around a consonant. Pick its sound and whether it is short or long.",
+      "howTo": "You'll see 10 vowels written around a consonant. Pick each one's sound and length.",
+      "howToPlay": [
+        "Answer with a click, a tap or the number keys. Each choice gives the sound and whether it is short or long.",
+        "From Hard up, the vowel's short or long partner is always offered, so you have to tell them apart.",
+        "Expert writes the vowels on different consonants instead of ก, as in real words.",
+        "Open the Vowel Explorer to see where each vowel is written around its consonant."
+      ],
+      "levels": {
+        "easy": "Long vowels only, pick from 3.",
+        "medium": "All vowels, pick from 4.",
+        "hard": "The vowel's short or long partner is always one of the choices.",
+        "expert": "Vowels written on different consonants, with the partner as a choice."
+      }
+    },
+    "memory": {
+      "name": "Memory Match",
+      "task": "Pair each letter with its picture word.",
+      "title": "Thai letter memory game with picture words",
+      "description": "Flip cards to match each Thai letter with its picture word, the way Thai children learn the alphabet. Four levels, up to 12 pairs.",
+      "lede": "Find each letter's picture word. Every card is a button, so you can play with a keyboard too.",
+      "howTo": "Turn over two cards at a time. Match each letter with its picture word in as few moves as you can.",
+      "howToPlay": [
+        "Every card is a button: click, tap, or use Tab and Enter.",
+        "A matching pair stays face up. Two that don't match turn back over.",
+        "Each level adds pairs; Expert pairs each letter with its romanised name instead of its picture. Fewer moves is a better score."
+      ],
+      "levels": {
+        "easy": "6 pairs: letters and pictures.",
+        "medium": "8 pairs.",
+        "hard": "12 pairs.",
+        "expert": "12 pairs: letters and their names, no pictures."
+      }
+    },
+    "typingDojo": {
+      "name": "Typing Dojo",
+      "task": "Learn the Thai keyboard row by row, then type real words.",
+      "title": "Learn to type Thai: Kedmanee keyboard lessons",
+      "description": "Learn the Thai Kedmanee keyboard row by row, then type real words. No Thai keyboard needed: your keys are mapped for you.",
+      "lede": "Type on your normal keyboard: keys are mapped to the Thai Kedmanee layout. A Thai keyboard setting works too, and on a phone you can tap the keys or use your phone's Thai keyboard.",
+      "howTo": "Type the highlighted text. Mistakes are marked; on Expert you delete them first.",
+      "howToPlay": [
+        "On a computer, type with your normal keyboard: each key is mapped to the Thai Kedmanee layout. A Thai keyboard setting works too.",
+        "On a phone, tap the on-screen Thai keys, or switch your phone's own keyboard to Thai with the 🌐 key.",
+        "Lessons start on the home row and add a row at a time, then move on to real words. You can also paste your own Thai text.",
+        "Difficulty is how much help you get. Easy lights the next key, names it and shows which finger to use; Medium helps only if you pause; Hard helps only after a mistake; Expert gives no help, and a mistake must be deleted with Backspace.",
+        "At the end you'll see your speed in words per minute and your accuracy.",
+        "Turn on Say each letter to hear each consonant (or each word) just before you type it.",
+        "Your best speed is kept for each lesson and difficulty, separately for typing and tapping, and counts when your accuracy is 90% or more."
+      ],
+      "levels": {
+        "keys": {
+          "easy": "The next key lights up on the screen, with its name and the finger to use.",
+          "medium": "The next key lights up only if you pause for 2 seconds.",
+          "hard": "No on-screen keyboard. The key’s name appears only after a mistake.",
+          "expert": "No help at all, and each mistake must be deleted with Backspace."
+        },
+        "screen": {
+          "easy": "The next key lights up.",
+          "medium": "The next key lights up only if you pause for 2 seconds.",
+          "hard": "The right key flashes only after a mistake.",
+          "expert": "No help at all, and each mistake must be deleted with ⌫."
+        }
+      }
+    },
+    "letterRain": {
+      "name": "Letter Rain",
+      "task": "Type the falling letters before they land.",
+      "title": "Letter Rain: a Thai typing game",
+      "description": "Type the falling Thai letters before they land. Four levels, from calm home-row practice to a fast challenge with every consonant.",
+      "lede": "Type each letter to clear it before it lands. Easy and Medium are calm; Hard and Expert are a challenge with 3 lives. Press Esc to pause.",
+      "howTo": "Letters fall from the top. Type each one to clear it before it lands.",
+      "howToPlay": [
+        "Type with your keyboard, or turn on Show the on-screen keyboard and tap.",
+        "Easy and Medium are calm: letters wait at the bottom until you type them, and the round ends after 30. A wrong key flashes and lowers your accuracy, nothing more.",
+        "Hard and Expert are challenges: letters speed up as you go and you have 3 lives; each letter that lands costs one. Letters in a row build a combo (×2, ×3…) worth more points; a wrong key resets it.",
+        "Letters take the same time to fall on every screen, so scores compare fairly between a phone and a computer.",
+        "Bests are kept for each level, separately for typing on a keyboard and tapping the screen.",
+        "Press Esc or Pause to pause, restart or quit."
+      ],
+      "levels": {
+        "easy": "Calm: letters wait at the bottom. Home-row keys, with key hints.",
+        "medium": "Calm, with every unshifted key.",
+        "hard": "Challenge: letters fall off the bottom and you have 3 lives.",
+        "expert": "Challenge with every consonant, Shift keys too, a faster start and no key hints."
+      }
+    }
+  },
+  "gameUi": {
+    "options": "Game options",
+    "answers": "Answers",
+    "start": "Start",
+    "next": "Next",
+    "playAgain": "Play again",
+    "score": "Score",
+    "answered": "Answered",
+    "correctOf": "{correct} of {total} correct",
+    "accuracy": "{percent}% accuracy",
+    "bestScore": "Your best: {best}",
+    "newBest": "New best score",
+    "optionsLabel": "Options:",
+    "optionsChange": "Change",
+    "optionsDone": "Done",
+    "enterToStart": "or press Enter",
+    "changeOptions": "Change options",
+    "howToPlay": "How to play",
+    "on": "on",
+    "off": "off",
+    "quit": "Quit",
+    "pause": "Pause",
+    "resume": "Resume",
+    "restart": "Restart",
+    "paused": "Paused",
+    "pausedWhy": {
+      "idle": "Paused after 2 minutes without typing. Time away doesn't count.",
+      "hidden": "Paused while you were in another tab or window. Time away doesn't count."
+    },
+    "escToResume": "Esc or Enter to resume",
+    "quitConfirm": "Leave this round? Your progress won't be saved.",
+    "quitYes": "Leave",
+    "quitNo": "Keep going",
+    "progress": "{n} of {total}",
+    "seeAnswers": "See each answer",
+    "anyKey": "or press any key",
+    "hearAnswer": "Hear {name}",
+    "rightSoFar": "{n} right so far",
+    "bestAt": "Your best on {level}: {best}",
+    "newBestAt": "New best on {level}!",
+    "difficultyLabel": "Difficulty:",
+    "lessonLabel": "Lesson:",
+    "levelInput": "{level} ({input})"
+  },
+  "gameCard": {
+    "best": "Your best: {value}",
+    "bestMoves": "Your best: {value} moves",
+    "bestWpm": "Your best: {value} WPM",
+    "bestAt": "Best ({level}): {value}",
+    "bestMovesAt": "Best ({level}): {value} moves",
+    "bestWpmAt": "Best ({level}): {value} WPM"
+  },
+  "gamesPage": {
+    "title": "Thai alphabet games: quizzes, tones and typing",
+    "description": "Free games to learn the Thai alphabet: sound and listening quizzes, consonant classes, tone rules, vowels, memory and Thai typing.",
+    "heading": "Games"
+  },
+  "soundQuiz": {
+    "direction": "Question type",
+    "letterToName": "Letter → name",
+    "nameToLetter": "Name → letter",
+    "lookAlike": "Look-alike letters as wrong answers",
+    "obsolete": "Include the obsolete letters ฃ and ฅ",
+    "whatName": "What is this letter called?",
+    "whichLetter": "Which letter is this?",
+    "isNamed": "is {name} ({meaning}), {class}.",
+    "answerWas": "The answer was"
+  },
+  "listeningQuiz": {
+    "variant": "What you hear",
+    "fullName": "Full name",
+    "bareSound": "Sound only",
+    "intro": "Press Start to hear the first letter. You can play it again as often as you like.",
+    "start": "Start and play",
+    "playAgain": "Play again",
+    "whichLetter": "Which letter did you hear?",
+    "itWas": "It was",
+    "needsSound": "This game needs sound. Native-speaker recordings will be added, so it will work on every device.",
+    "youChose": "You chose",
+    "hearYours": "Hear the letter you chose, {name}",
+    "yours": "yours"
+  },
+  "classSort": {
+    "timing": "Timing",
+    "untimed": "Untimed",
+    "timed": "{seconds}-second challenge",
+    "timedIntro": "Sort as many letters as you can in {seconds} seconds.",
+    "secondsLeft": "{seconds} s left",
+    "whichClass": "Which class is this letter?",
+    "isClass": "is {class}.",
+    "helpHeading": "How to remember the classes",
+    "remember": "Remember:",
+    "lowHint": "any letter not in the mid or high chants is low.",
+    "hearChant": "Hear the {class} chant",
+    "soundsLikeJoin": "sounds like"
+  },
+  "toneCalculator": {
+    "levelLabel": "Rules to use",
+    "level1": "No tone marks",
+    "level2": "Mai ek and mai tho",
+    "level3": "All rules",
+    "reveal": "Show me the steps (no questions)",
+    "step": {
+      "class": "Class",
+      "state": "Live or dead",
+      "mark": "Tone mark",
+      "tone": "Tone"
+    },
+    "ask": {
+      "class": "Which class does this syllable follow?",
+      "state": "Is the syllable live or dead?",
+      "mark": "Which tone mark does it have?",
+      "tone": "So, which tone is it?"
+    },
+    "rule": "{class} + {state} + {mark} = {tone}.",
+    "reasonClass": "{letter} is {class}.",
+    "reasonLeading": "A silent {leading} in front makes it follow {class} rules.",
+    "reasonLongOpen": "It ends in a long vowel, so it is live.",
+    "reasonShortOpen": "It ends in a short vowel, so it is dead.",
+    "reasonStop": "It ends in a stop sound ({final}), so it is dead.",
+    "reasonSonorant": "It ends in a {final} sound, so it is live."
+  },
+  "vowelMatch": {
+    "question": "Which vowel sound is this?",
+    "is": "is {sound}, {length}."
+  },
+  "memory": {
+    "boardSize": "Board size",
+    "pairs": "{n} pairs",
+    "instructions": "Turn over two cards at a time. Match each letter with its picture word.",
+    "faceDown": "Card {n}, face down",
+    "glyphCard": "Card {n}, letter {char}",
+    "pictureCard": "Card {n}, picture: {meaning}",
+    "matched": "Matched {char} with {meaning}.",
+    "moves": "Moves",
+    "found": "Pairs found",
+    "done": "All pairs found in {moves} moves",
+    "best": "Your best: {best} moves",
+    "status": "{found} of {total} pairs · {moves} moves",
+    "allFound": "All pairs found!",
+    "bestAt": "Your best on {level}: {best} moves",
+    "nameCard": "Card {n}: {name}"
+  },
+  "typingDojo": {
+    "lessonLabel": "Lesson",
+    "lessons": {
+      "weakest": "Practise my weakest",
+      "home": "Home row",
+      "top": "Top row",
+      "bottom": "Bottom row",
+      "number": "Number row",
+      "shift": "Shift letters",
+      "all": "All unshifted",
+      "words": "Common words"
+    },
+    "customLabel": "Practise your own Thai text",
+    "customGo": "Practise this",
+    "customError": "There is no Thai text to type. Paste or type some Thai first.",
+    "hearSentence": "Hear the whole sentence",
+    "targetLabel": "Text to type: {text}",
+    "hint": "Next: {char}, press {key}",
+    "hintSpace": "Next: press {key}",
+    "wpm": "WPM",
+    "accuracy": "Accuracy",
+    "progress": "Progress",
+    "deviceKeyboard": "Use my device's keyboard",
+    "deviceInputLabel": "Type here with your device's Thai keyboard",
+    "done": "Round complete: {wpm} WPM",
+    "best": "Your best: {best} WPM",
+    "nextRound": "Next round",
+    "deviceTip": "Your phone uses its own keyboard language. To type Thai, add a Thai keyboard in your phone's settings, then switch to it with the 🌐 key or by swiping the space bar.",
+    "latinTyped": "Those were Latin letters, so they weren't counted. Switch your phone's keyboard to Thai with the 🌐 key, or tap the Thai keys below.",
+    "customSummary": "Your own text",
+    "deviceTipToggle": "How to type Thai on a phone",
+    "sayLetters": "Say each key or word before I type it",
+    "wpmShort": "wpm",
+    "bestAt": "Your best in {lesson}: {best} WPM",
+    "bestNeedsAccuracy": "Bests count from 90% accuracy.",
+    "fixMistake": "Wrong key. Press Backspace to delete it.",
+    "bestLabel": "{lesson}, {level} ({input})",
+    "keyNamesUs": "Key names are for a US or UK keyboard.",
+    "keyNamesChange": "Choose your keyboard in Settings"
+  },
+  "letterRain": {
+    "poolLabel": "Letters",
+    "pools": {
+      "home": "Home row",
+      "unshifted": "All unshifted letters",
+      "consonants": "All 44 consonants"
+    },
+    "hints": "Show key hints",
+    "showKeyboard": "Show the on-screen keyboard",
+    "challenge": "Challenge mode (letters fall off the bottom and you have 3 lives)",
+    "toGo": "To go",
+    "lives": "Lives",
+    "speed": "Speed",
+    "introCalm": "Type the letters as they arrive. Clear {count} to finish.",
+    "introChallenge": "Type each letter before it lands. You have 3 lives, and it speeds up every 10 letters.",
+    "done": "You scored {score}",
+    "waiting": "Letters on screen: {letters}",
+    "accuracy": "{pct}% accurate",
+    "bestCombo": "best run {n} in a row",
+    "combo": "combo",
+    "pts": "{n} pts",
+    "scoreLabel": "Score {n}",
+    "toGoShort": "{n} to go",
+    "toGoLabel": "{n} letters to go",
+    "livesLabel": "{n} lives left",
+    "comboLabel": "Combo times {n}"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Change how @:{'site.name'} looks, sounds and plays.",
+    "heading": "Settings",
+    "lede": "Changes are saved in this browser straight away.",
+    "display": "Display",
+    "romanisation": "Show romanisation (Paiboon+)",
+    "romanisationHint": "Turn this off to practise reading Thai without the Latin spelling.",
+    "theme": "Theme",
+    "themeSystem": "Follow my device",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "motion": "Animation",
+    "motionSystem": "Follow my device",
+    "motionReduce": "Reduce animation",
+    "motionFull": "Full animation",
+    "games": "Games",
+    "listeningQuiz": "Include the Listening Quiz",
+    "listeningQuizHint": "Turn this off to skip the Listening Quiz in lessons, for example if you can't use sound.",
+    "sound": "Sound",
+    "voice": "Thai voice",
+    "voiceDefault": "Device default",
+    "speed": "Speech speed: {rate}",
+    "soundHint": "Letters are read by your device's Thai voice until native-speaker recordings are added.",
+    "keepAwake": "Keep speakers awake",
+    "keepAwakeHint": "Stops the start of sounds being cut off on some monitors and Bluetooth headphones. Plays a tone too low to hear while a page with sound is open, so your browser may show a sound icon on the tab.",
+    "progress": "Progress",
+    "resetHelp": "This deletes your saved progress and best scores in this browser. It can't be undone. Type “{word}” to confirm.",
+    "resetLabel": "Type “{word}” to confirm",
+    "resetWord": "reset",
+    "reset": "Reset progress",
+    "resetDone": "Your progress has been reset.",
+    "savedHint": "Settings and progress are stored only in this browser.",
+    "keyboardLayout": "Your keyboard",
+    "keyboardLayouts": {
+      "auto": "Automatic",
+      "us": "US or UK (QWERTY)",
+      "de": "German (QWERTZ)",
+      "fr": "French (AZERTY)"
+    },
+    "keyboardLayoutHint": "Used for key names like “press D”. Thai typing works on any keyboard; only the names change.",
+    "keyboardLayoutFound": "Your browser has told us your keyboard, so its key names are shown.",
+    "keyboardLayoutNotFound": "This browser can’t tell us your keyboard, so US and UK key names are shown. Choose yours if it’s different."
+  },
+  "voiceHelp": {
+    "crumb": "Add a Thai voice",
+    "title": "How to add a Thai voice to your phone or computer",
+    "description": "Step-by-step instructions to install a Thai text-to-speech voice on Android, iPhone, iPad, Windows and Mac, so Thai letters can be read aloud.",
+    "heading": "Add a Thai voice",
+    "lede": "Until native-speaker recordings are added, letters are read aloud by your device's own Thai voice. If your device has none, you can usually add one for free.",
+    "why": "Websites can't install voices or open your settings for you, so here are the steps. Menu names vary a little between devices and versions.",
+    "yourDevice": "Your device",
+    "after": "When the voice is installed, close and reopen your browser, then come back. If several Thai voices are available, you can choose one in Settings.",
+    "platforms": {
+      "android": {
+        "name": "Android",
+        "steps": [
+          "Open Settings and search for “Text-to-speech”. It is usually under System → Languages & input, or under Accessibility.",
+          "Set the preferred engine to Speech Services by Google.",
+          "Tap the settings icon next to it, then Install voice data.",
+          "Choose Thai (ไทย) and download it.",
+          "Close Chrome completely and open it again."
+        ],
+        "note": "Some phones use their maker's own speech engine, which may have no Thai voice. Switching to Speech Services by Google fixes that."
+      },
+      "ios": {
+        "name": "iPhone and iPad",
+        "steps": [
+          "Open Settings → Accessibility → Spoken Content → Voices.",
+          "Choose Thai, then pick a voice and download it.",
+          "Close Safari and open it again."
+        ],
+        "note": "The download needs Wi-Fi and some free space."
+      },
+      "windows": {
+        "name": "Windows",
+        "steps": [
+          "Open Settings → Time & language → Speech.",
+          "Under Manage voices, choose Add voices.",
+          "Search for Thai, tick it and choose Add.",
+          "Restart your browser."
+        ],
+        "note": "Microsoft Edge also offers online Thai voices without installing anything."
+      },
+      "mac": {
+        "name": "Mac",
+        "steps": [
+          "Open System Settings → Accessibility → Spoken Content.",
+          "Next to System voice, choose Manage Voices.",
+          "Find Thai, tick a voice and wait for it to download.",
+          "Restart your browser."
+        ],
+        "note": "Safari and Chrome both use the voices installed on your Mac."
+      },
+      "other": {
+        "name": "Other devices",
+        "steps": [
+          "Try Google Chrome or Microsoft Edge: both can use online Thai voices on many systems.",
+          "Look in your system's accessibility or speech settings for a Thai text-to-speech voice."
+        ],
+        "note": "Once native-speaker recordings are added, no voice will be needed on any device."
+      }
+    }
+  },
+  "difficulty": {
+    "label": "Difficulty",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "expert": "Expert"
+  },
+  "fingers": {
+    "one": "{hand} {finger}",
+    "left": "Left",
+    "right": "Right",
+    "pinky": "little finger",
+    "ring": "ring finger",
+    "middle": "middle finger",
+    "index": "index finger",
+    "thumb": "thumb",
+    "and": "+",
+    "homeRow": "Each finger on the home-row key of its own colour"
+  },
+  "inputMethod": {
+    "keys": "keyboard",
+    "screen": "tapping"
+  },
+  "quickQuiz": {
+    "letterName": "What is this letter called?",
+    "nameLetter": "Which letter is this?",
+    "letterClass": "Which class is this letter?",
+    "vowelSound": "What sound does this vowel make?",
+    "shortLong": "Is this vowel short or long?",
+    "finalSound": "What sound does it make at the end of a syllable?",
+    "endsAs": "ends as {sound}",
+    "unsure": "I don't know"
+  },
+  "lesson": {
+    "title": "{lesson}: {unit} lesson",
+    "description": "A @:{'site.name'} lesson.",
+    "step": "Step {n} of {total}",
+    "leave": "Leave lesson",
+    "continue": "Continue",
+    "back": "Back",
+    "slidesDone": "Practise it",
+    "warmup": "Warm-up",
+    "skipWarmup": "Skip warm-up",
+    "playFirst": "Play the name first: tap 🔊 or the letter.",
+    "listeningSkipped": "The Listening Quiz is skipped: this device has no Thai voice yet.",
+    "quiz": {
+      "shortLong": "Short or long?",
+      "finalSound": "Final sounds"
+    },
+    "findKeyTitle": "Find the key",
+    "findKeyOn": "press {key}",
+    "findKeyStart": "Start typing",
+    "completeTitle": "Lesson complete",
+    "accuracy": "{percent}% right in this lesson",
+    "practiseNote": "{item} needs a little more practice before you move on.",
+    "practiseAgain": "Practise {item} again",
+    "nextLesson": "Next lesson",
+    "breakNote": "That's {n} lessons today. Letters stick better with a break: practise what you know, or come back later.",
+    "practise": "Practise",
+    "doneToday": "Done for today",
+    "nextAnyway": "Next lesson anyway",
+    "backTo": "Back to {unit}",
+    "cardKeys": "Space to listen · Enter to continue",
+    "findKeyAnyKey": "or press any key"
+  },
+  "practice": {
+    "title": "{unit} practice",
+    "description": "Set practice: every game on the set.",
+    "crumb": "Practice",
+    "step": "Game {n} of {total}",
+    "leave": "Leave practice",
+    "seeResults": "See results"
+  },
+  "results": {
+    "title": "{unit} results",
+    "description": "Your results for this set.",
+    "crumb": "Results",
+    "heading": "{unit}: results",
+    "accuracy": "{percent}% overall",
+    "best": "Your best: {grade} ({percent}%)",
+    "why": {
+      "next": "Well done: you know this set. On to the next one.",
+      "nextWithReview": "Good. A few letters still need work; they will come back in the next set's practice.",
+      "repeat": "This set needs another go before moving on. Repeating keeps your best grade."
+    },
+    "carried": "Coming back next set: {items}",
+    "next": "Next set",
+    "nextWithReview": "Next set with review",
+    "repeat": "Repeat set",
+    "itemsHeading": "Each letter and vowel",
+    "item": "Item",
+    "itemAccuracy": "Right",
+    "itemGrade": "Grade",
+    "weakestGame": "Weakest game",
+    "none": "No results yet for this set."
+  },
+  "check": {
+    "title": "Check where to start: Thai letters and vowels",
+    "description": "A short check of the Thai letters and vowels you know.",
+    "crumb": "Check where to start",
+    "heading": "Check where to start",
+    "introTitle": "About 3 minutes",
+    "intro": "Five quick questions a set (four for a vowel set), in lesson order. It stops when you reach ones you don't know yet. Choose \"I don't know\" rather than guess: a lucky guess could skip a lesson you need.",
+    "start": "Start the check",
+    "cancel": "Back to lessons",
+    "bar": "Check where to start · {unit}",
+    "barShort": "Check · {unit}",
+    "progress": "Question {n} of {total}",
+    "leave": "Leave the check",
+    "resultStart": "Start from the beginning",
+    "resultAt": "Start at {unit}",
+    "known": "You knew: {units}. They are marked as checked, and their letters still come back for review now and then.",
+    "conceptFirst": "{unit} comes first: tone rules can't be checked with a few letter questions.",
+    "startAt": "Start at {unit}",
+    "startOne": "Start from lesson 1"
+  },
+  "review": {
+    "title": "Practise my weakest",
+    "description": "Practise the letters and vowels you find hardest.",
+    "crumb": "Practise my weakest",
+    "heading": "Practise my weakest",
+    "again": "Another round",
+    "back": "Back to lessons",
+    "empty": "Nothing to practise yet: do a lesson first."
+  },
+  "lessons": {
+    "title": "Thai alphabet lessons: letters, vowels, tones and typing",
+    "description": "A step-by-step path through the 44 Thai consonants, the vowels, the tone rules and the Thai keyboard, in short lessons with games.",
+    "heading": "Lessons",
+    "lede": "Short lessons, one letter or vowel at a time, each with a warm-up, games and typing. Every set ends with practice and a grade.",
+    "unitsHeading": "The path",
+    "unit": {
+      "keyboard": "Keyboard basics",
+      "keyboardTopic": "Touch typing: home position and finger colours",
+      "set": "Set {n}",
+      "concept": "Concept {n}",
+      "vowelSet": "Vowel set {n}"
+    },
+    "keyboard": {
+      "home-position": "Home position",
+      "reach": "Reach and return",
+      "first-words": "First words"
+    },
+    "status": {
+      "inProgress": "In progress",
+      "practice": "Practice next",
+      "done": "Done",
+      "checked": "Checked"
+    },
+    "grade": "Grade {grade}",
+    "startHeading": "Where would you like to start?",
+    "typingQuestion": "Can you already touch-type on a computer?",
+    "typing": {
+      "yes": "Yes",
+      "no": "No, teach me",
+      "phone": "I'll use a phone"
+    },
+    "typingHint": "\"No\" starts with Keyboard basics: where your fingers go, and which finger presses which key.",
+    "startFromOne": "Start from lesson 1",
+    "checkStart": "I know some Thai: check where to start",
+    "checkHint": "The check takes about 3 minutes and is optional. You can always open any set.",
+    "nextHeading": "Next up",
+    "continue": "Continue",
+    "practiseWeakest": "Practise my weakest",
+    "checkAgain": "Check where to start",
+    "allDone": "You have finished the path!",
+    "setPractice": "Set practice",
+    "setPracticeOf": "{unit} practice",
+    "unitTitle": "{unit}: {topic} · Thai alphabet lessons",
+    "unitDescription": "{unit} of the Thai alphabet lessons: {topic}. Short lessons with games, then set practice and a grade.",
+    "lessonsHeading": "Lessons",
+    "start": "Start",
+    "resume": "Resume: {lesson}",
+    "done": "Done",
+    "inProgress": "In progress",
+    "setPracticeHelp": "Every game once on this set, then your grade and what to do next.",
+    "startPractice": "Start set practice",
+    "resumePractice": "Resume set practice",
+    "practiseAgain": "Practise the set again",
+    "seeResults": "Results (grade {grade})",
+    "keyboardPhoneTitle": "Keyboard basics is for computer keyboards",
+    "keyboardPhoneBody": "It teaches where your fingers rest and which finger presses each key. On a phone you tap instead, so you can skip it and come back on a computer.",
+    "keyboardSkip": "Skip Keyboard basics",
+    "keyboardAnyway": "Do it anyway",
+    "nextUp": "Next up",
+    "practiceNext": "Set practice next",
+    "resumeShort": "Resume"
+  },
+  "lessonSlides": {
+    "concept": {
+      "final_sounds": [
+        {
+          "title": "Only 8 final sounds",
+          "body": "At the end of a syllable, Thai consonants collapse into just 8 sounds: k, t, p, ng, n, m, y and w. Many letters share each one.",
+          "examples": []
+        },
+        {
+          "title": "Stops: k, t, p",
+          "body": "Final k, t and p are cut short: the mouth closes but doesn't release the sound. ก ข ค end as k; ด ต จ ช ส end as t; บ ป พ ฟ end as p.",
+          "examples": [
+            {
+              "thai": "มาก",
+              "roman": "mâak",
+              "note": "ends as k"
+            },
+            {
+              "thai": "บาท",
+              "roman": "bàat",
+              "note": "ends as t"
+            },
+            {
+              "thai": "ภาพ",
+              "roman": "pâap",
+              "note": "ends as p"
+            }
+          ]
+        },
+        {
+          "title": "Sonorants: ng, n, m, y, w",
+          "body": "These keep sounding. ร ล ญ ณ all end as n, not as their starting sound.",
+          "examples": [
+            {
+              "thai": "งาน",
+              "roman": "ngaan",
+              "note": "ends as ng"
+            },
+            {
+              "thai": "ลม",
+              "roman": "lom",
+              "note": "ends as m"
+            },
+            {
+              "thai": "อาหาร",
+              "roman": "aa-hǎan",
+              "note": "ร ends as n"
+            }
+          ]
+        }
+      ],
+      "live_dead": [
+        {
+          "title": "Live syllables",
+          "body": "A syllable is live if it ends in a long vowel, or in ng, n, m, y or w. It can be sung.",
+          "examples": [
+            {
+              "thai": "มา",
+              "roman": "maa",
+              "note": "long vowel"
+            },
+            {
+              "thai": "งาน",
+              "roman": "ngaan",
+              "note": "ends in n"
+            }
+          ]
+        },
+        {
+          "title": "Dead syllables",
+          "body": "A syllable is dead if it ends in a short vowel, or in k, t or p. It stops abruptly.",
+          "examples": [
+            {
+              "thai": "จะ",
+              "roman": "jà",
+              "note": "short vowel"
+            },
+            {
+              "thai": "มาก",
+              "roman": "mâak",
+              "note": "ends in k"
+            }
+          ]
+        },
+        {
+          "title": "Why it matters",
+          "body": "With no tone mark, the class and whether a syllable is live or dead decide its tone. Mid live: mid tone. High live: rising. Low live: mid. Any class dead: low, except low class, which goes high (short) or falling (long).",
+          "examples": [
+            {
+              "thai": "กา",
+              "roman": "gaa",
+              "note": "mid, live: mid"
+            },
+            {
+              "thai": "ขา",
+              "roman": "kǎa",
+              "note": "high, live: rising"
+            },
+            {
+              "thai": "รัก",
+              "roman": "rák",
+              "note": "low, dead short: high"
+            }
+          ]
+        }
+      ],
+      "mai_ek": [
+        {
+          "title": "Mai ek ◌่",
+          "body": "The first tone mark sits above the consonant (or above its vowel mark).",
+          "examples": [
+            {
+              "thai": "ไก่",
+              "roman": "gài"
+            }
+          ]
+        },
+        {
+          "title": "Mid and high class + mai ek",
+          "body": "Mid and high class letters with mai ek take a low tone.",
+          "examples": [
+            {
+              "thai": "ไก่",
+              "roman": "gài",
+              "note": "mid: low"
+            },
+            {
+              "thai": "ข่า",
+              "roman": "kàa",
+              "note": "high: low"
+            }
+          ]
+        },
+        {
+          "title": "Low class + mai ek",
+          "body": "Low class letters with mai ek take a falling tone.",
+          "examples": [
+            {
+              "thai": "พ่อ",
+              "roman": "pɔ̂ɔ",
+              "note": "father"
+            },
+            {
+              "thai": "แม่",
+              "roman": "mɛ̂ɛ",
+              "note": "mother"
+            }
+          ]
+        }
+      ],
+      "mai_tho": [
+        {
+          "title": "Mai tho ◌้",
+          "body": "The second tone mark looks like a small 2 above the consonant.",
+          "examples": [
+            {
+              "thai": "บ้าน",
+              "roman": "bâan"
+            }
+          ]
+        },
+        {
+          "title": "Mid and high class + mai tho",
+          "body": "Mid and high class letters with mai tho take a falling tone.",
+          "examples": [
+            {
+              "thai": "บ้าน",
+              "roman": "bâan",
+              "note": "mid: falling"
+            },
+            {
+              "thai": "ข้าว",
+              "roman": "kâao",
+              "note": "high: falling"
+            }
+          ]
+        },
+        {
+          "title": "Low class + mai tho",
+          "body": "Low class letters with mai tho take a high tone.",
+          "examples": [
+            {
+              "thai": "ม้า",
+              "roman": "máa",
+              "note": "horse"
+            },
+            {
+              "thai": "น้ำ",
+              "roman": "náam",
+              "note": "water"
+            }
+          ]
+        }
+      ],
+      "mai_tri": [
+        {
+          "title": "Mai tri ◌๊",
+          "body": "Used only with mid class letters, and always gives a high tone. It is rare, mostly in loanwords and sounds.",
+          "examples": [
+            {
+              "thai": "โต๊ะ",
+              "roman": "dtó",
+              "note": "table"
+            },
+            {
+              "thai": "ก๊อก",
+              "roman": "gɔ́k",
+              "note": "tap"
+            }
+          ]
+        }
+      ],
+      "mai_chattawa": [
+        {
+          "title": "Mai chattawa ◌๋",
+          "body": "Used only with mid class letters, and always gives a rising tone. Also rare.",
+          "examples": [
+            {
+              "thai": "จ๋า",
+              "roman": "jǎa",
+              "note": "a sweet \"yes?\""
+            },
+            {
+              "thai": "ตั๋ว",
+              "roman": "dtǔa",
+              "note": "ticket"
+            }
+          ]
+        }
+      ],
+      "leading_h": [
+        {
+          "title": "A silent ห in front",
+          "body": "Low class letters with no high class partner (ง ญ น ม ย ร ล ว) borrow high class rules by writing a silent ห in front.",
+          "examples": [
+            {
+              "thai": "หนู",
+              "roman": "nǔu",
+              "note": "mouse: rising"
+            },
+            {
+              "thai": "หมา",
+              "roman": "mǎa",
+              "note": "dog: rising"
+            }
+          ]
+        },
+        {
+          "title": "It changes the tone, not the sound",
+          "body": "The ห isn't pronounced. The syllable follows high class rules, so with no mark a live syllable is rising.",
+          "examples": [
+            {
+              "thai": "หลาย",
+              "roman": "lǎai",
+              "note": "many"
+            },
+            {
+              "thai": "หญิง",
+              "roman": "yǐng",
+              "note": "woman"
+            }
+          ]
+        },
+        {
+          "title": "อ in front of ย",
+          "body": "In four common words a silent อ in front of ย makes it follow mid class rules.",
+          "examples": [
+            {
+              "thai": "อยู่",
+              "roman": "yùu",
+              "note": "to be at"
+            },
+            {
+              "thai": "อย่า",
+              "roman": "yàa",
+              "note": "don't"
+            }
+          ]
+        }
+      ]
+    },
+    "keyboard": {
+      "home-position": [
+        {
+          "title": "Sit and look",
+          "body": "Sit up, feet flat, wrists level, and look at the screen, not your hands. Your fingers will learn where the keys are.",
+          "examples": []
+        },
+        {
+          "title": "Find the bumps",
+          "body": "Feel for the small bumps on the F and J keys: ด and ◌่ on the Thai keyboard. Rest your index fingers there, then your other fingers on the keys beside them: ฟ ห ก ด and ◌่ า ส ว. Thumbs rest on the space bar.",
+          "examples": []
+        },
+        {
+          "title": "A colour for each finger",
+          "body": "Each finger has its keys, shown in its colour: little finger pink, ring finger blue, middle finger green, index finger yellow. The same finger on each hand has the same colour.",
+          "examples": []
+        }
+      ],
+      "reach": [
+        {
+          "title": "Reach and return",
+          "body": "To press a key above or below the home row, reach with the finger of that colour, then go straight back to the home key. Your index fingers never lose their bumps for long.",
+          "examples": []
+        },
+        {
+          "title": "Slow and right beats fast",
+          "body": "Type every key with its own finger, even when another feels quicker. Speed comes by itself once the movements are automatic.",
+          "examples": []
+        }
+      ],
+      "first-words": [
+        {
+          "title": "Real words",
+          "body": "Now type real Thai words using only the home and top rows. Keep your fingers on their home keys between words.",
+          "examples": []
+        }
+      ]
+    }
+  }
+}

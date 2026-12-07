@@ -1,0 +1,127 @@
+# Thai Alphabet (working name)
+
+Learn to read and type the Thai alphabet: a lesson path, games and a Kedmanee typing trainer.
+Built with Nuxt 4, Vue 3 (Composition API), TypeScript, Pinia, @nuxtjs/i18n and SCSS. No UI library.
+Version 1 is a static site with no server and no accounts, hosted on Cloudflare (see [DEPLOY.md](DEPLOY.md)).
+
+The product, functional, technical, non-functional and design specs live in the "Thai Alphabet Games — Product Specification" doc.
+
+## Build stages
+
+| Stage | Contents | Status |
+| --- | --- | --- |
+| 1. Foundation | Project setup, SCSS tokens, layout, content data, tone rules, grading, Kedmanee mapping, Thai text handling, audio | Done |
+| 2. Shared components and explorers | Cards, quiz options, keyboard, Letter and Vowel Explorers, home game cards | Done |
+| 3. Games | All eight games, freestyle pages, settings | Done |
+| 3.1 UX fixes | Start card in every game, remembered options, explorer arrows, Thai voice help, phone layout | Done |
+| 3.2 Fit on one screen | Game bar with Quit, play mode, menu header, shorter cards, swipe, games sized to the screen | Done |
+| 3.3 Explorer and game polish | Filters kept across letters, x of N, back link, any-key Next, hear the answer, docked keyboard, Letter Rain lives and combo | Done |
+| 3.4 Fits an iPhone SE | Shorter cards, chants with 🔊 and highlights, scores and icon buttons in the game bar, keystroke highlighting | Done |
+| 3.5 Difficulty levels | Easy–Expert in seven games, bests per level, one-line feedback, chants with Paiboon+, Letter Rain timed in seconds | Done |
+| 3.6 Typing help and Nuxt 4.7 | Nuxt 4.7 on Nitro v3, Typing Dojo help levels and lesson drop-down, finger guide, key names for your keyboard, bests split by keyboard/tapping, feedback and answer-list fixes | Done |
+| 3.7 Keyboard realism | Round lesson fix, next key in its finger's colour, the other hand's Shift, real key proportions on wide keyboards | Done |
+| 4. Lesson path | Keyboard basics, lessons with warm-ups, set practice, grades and recommendations, placement check, Practise my weakest, mastery and spaced review, home hero | Done |
+| 4.1 Lesson fixes | Learned-only review, typing kept separate, placement checks class, auto-advance, Continue in results, bar shows set and lesson, highlighted next step, keyboard shortcuts, theme setting, full-width text | Done |
+| 4.2 Bars and sound | One shared game bar (title left, progress beside it), placement check full screen with set and question, Next up on the home page, keep speakers awake, spoken names for every key | Done |
+| 4.3 Pause and speech | Game bar centred at every size, Next up on its own row, Typing Dojo says keys or words as marked (sentences word by word, Hear the whole sentence), pause for the timed games (Esc, hidden tab, 2 minutes idle), speed counts typing time only | Done |
+| 4.3.1 Vowel names respelled | Device voices read vowel names as สะหระ (sà-rà), not สระ (sà, "pool") | Done |
+| 5.1 Static site on Cloudflare | pnpm; a static build with a page file for every browser-only route and real 404s; Cloudflare's `_headers` written at build time (CSP from the inline-script hashes, noindex unless on a real domain); `wrangler.jsonc` for Workers Builds; Playwright and GitHub Actions; the working name "Thai Alphabet" | Done |
+| 5.1.1 Up to date | Nuxt 4.7.1, Vue 3.5.47, @nuxtjs/i18n 10.8.0, vue-router 5.6.1, @nuxt/devtools 4.3.0, TypeScript 6.0.3; versions checked with `pnpm outdated` at the start of every stage | Done |
+| 5.1.2 Keyboard basics and clean output | Bumps on F and J on every keyboard; Find the bumps marks both keys; A colour for each finger fills the home row and shows both hands; ◌ under lone Thai marks in text; no build warnings; WebKit end-to-end fixes; full deploy guide | Done |
+| 5.2 AI voice clips | Generation script (Google Cloud Chirp 3 HD), voice audition, clip review page for the Thai friend | |
+| 5.3 Progress file | Save and load (combine, then Undo), Send to myself, backup file, save card, Safari reminders, persistent storage | |
+| 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to | |
+| 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
+| 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
+| 6.2 Performance, security and docs | Lighthouse CI budgets, Observatory A+, `pnpm audit` in CI, Nitro v3 or v2, handover docs | |
+| 6.3 Tester trial | Tester guide, feedback and fixes on the workers.dev address | |
+| 6.4 Public launch | Domain, domain email, indexing on, workers.dev off, sitemap submitted | |
+
+## Requirements
+
+- Node.js 22.22.3+, 24.15+ or 26+ (check with `node -v`); `.node-version` says 24, which Cloudflare's build uses too
+- pnpm 12.26.0, the version in `package.json` (`npm install -g pnpm@12.26.0`; Node 25 and later no longer ship Corepack)
+- Recommended: WSL Ubuntu on Windows, with the project inside the WSL file system (for example `~/projects`), not under `/mnt/c`
+
+## Run it in VS Code (WSL)
+
+1. Unzip inside WSL, not with Windows Explorer: files Explorer writes into the WSL file system can arrive filled with null bytes. Each stage's zip holds the project files directly, so unzip it into a new folder named after the stage:
+   ```bash
+   cd ~/projects
+   unzip /mnt/c/Users/<your Windows user>/Downloads/thai-alphabet-games-stage-<n>.zip -d thai-alphabet-games-stage-<n>
+   cd thai-alphabet-games-stage-<n> && code .
+   ```
+   VS Code opens connected to WSL (install the WSL extension if it asks). `sudo apt install unzip` if `unzip` is missing. If the folder already exists, delete it first. To carry the Git history over from the previous stage, see DEPLOY.md.
+2. Install the recommended extensions when VS Code asks (WSL, Vue - Official, ESLint, i18n Ally, Vitest, Playwright).
+3. Install dependencies:
+   ```bash
+   pnpm install
+   ```
+   This also runs `nuxt prepare`, which generates the types in `.nuxt/`. pnpm runs install scripts only for the packages approved in `pnpm-workspace.yaml`.
+4. Start the dev server:
+   ```bash
+   pnpm dev
+   ```
+   Open http://localhost:3000.
+
+To try the dev server on your phone, start it with `pnpm dev --host` and turn on WSL's mirrored networking (`networkingMode=mirrored` under `[wsl2]` in `%UserProfile%\.wslconfig`, then `wsl --shutdown`), so the phone can reach it on your network.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Dev server with hot reload at http://localhost:3000 |
+| `pnpm generate` | Static build into `.output/public`, with Cloudflare's `_headers` |
+| `pnpm preview` | Serves the built site at http://localhost:8787 the way Cloudflare does (`wrangler dev`) |
+| `pnpm typecheck` | TypeScript check of the whole project (vue-tsc) |
+| `pnpm lint` | ESLint |
+| `pnpm test` | Unit and component tests (Vitest) |
+| `pnpm check` | Typecheck, lint and tests together |
+| `pnpm e2e` | End-to-end tests (Playwright) against the built site; run `pnpm generate` first |
+| `pnpm ci:build` | What Workers Builds runs: `check`, then `generate` |
+
+The end-to-end tests need Playwright's browsers once: `pnpm exec playwright install --with-deps` (it asks for your WSL password to install system libraries).
+
+## Tests
+
+`pnpm check` and `pnpm e2e` between them run every test in the project.
+
+| Kind | Tool | What it covers | Why this tool |
+| --- | --- | --- | --- |
+| Static checks | vue-tsc (`nuxt typecheck`), ESLint | Type errors in every `.ts` and `.vue` file; code rules (including the 300-line script limit) | Catch whole classes of mistakes without running anything |
+| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans, speech text, message rules, build headers | No browser needed, so hundreds of tests run in seconds |
+| Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card and the keyboard, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
+| End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address and after a refresh, 404s, headers, the Content-Security-Policy | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
+
+Stage 6 adds accessibility checks (axe in Playwright), Lighthouse CI, a pseudo-locale test and coverage.
+
+## Project layout
+
+```text
+app/                 Nuxt app (pages, components, composables, layouts, utils, SCSS)
+  assets/scss/       main.scss (global), _tokens.scss, _mixins.scss, _a11y.scss, _games.scss
+shared/              Types and pure functions (tone rules, grading, mastery, site indexing)
+content/             Language-neutral content: letters, vowels, words, curriculum, audio settings
+i18n/locales/en/     All English text: ui.json (interface), content.json (meanings, concepts)
+modules/static-host/ Writes Cloudflare's _headers at build time
+public/              Static files (favicon, robots.txt, later /audio clips)
+tests/unit/          Vitest unit tests (pure logic)
+tests/components/    Vitest component tests (Nuxt environment, happy-dom), including every game
+tests/e2e/           Playwright tests against the built site
+wrangler.jsonc       The Cloudflare Worker (static assets only)
+```
+
+## The site's name
+
+"Thai Alphabet" is a working name. It is one message, `site.name` in `i18n/locales/en/ui.json`; every other message that mentions it links to it, so a new name is a one-line change.
+
+## Letter sounds
+
+Until the AI voice clips are added (Stage 5.2), letters are read by the device's own Thai voice, which mispronounces some letter names. Clips go in `public/audio/<item id>.mp3`; list each id in `recordedItems` in `content/audio.ts` as its file is added.
+
+## Adding a language later
+
+1. Copy `i18n/locales/en/` to a new folder, for example `i18n/locales/es/`, and translate the JSON files.
+2. Add the locale to `i18n.locales` in `nuxt.config.ts`.
+
+No code changes are needed: every user-facing string is in those files.
