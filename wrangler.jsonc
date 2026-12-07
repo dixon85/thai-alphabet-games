@@ -4,7 +4,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Part of the address: thai-alphabet.<your-subdomain>.workers.dev
-  "name": "thai-alphabet",
+  "name": "thai-alphabet-games",
   "compatibility_date": "2026-11-29",
   "assets": {
     "directory": "./.output/public",
