@@ -4,6 +4,7 @@ import { letterQuestions, type Question } from '~/utils/questions'
 import type { GameOutcome, GameProps } from '~/composables/useGameSession'
 import type { GamePhase } from '~/utils/gameFrame'
 import { LEVELS, type Level } from '~/utils/difficulty'
+import { soundItem } from '~/utils/typingSound'
 
 // Hear a letter's name and pick the letter. Letters that sound the same are never offered against each other.
 const props = withDefaults(defineProps<GameProps>(), { mode: 'freestyle', count: 10, unitId: null })
@@ -49,7 +50,7 @@ const unavailable = computed(() => mounted.value && voicesLoaded.value && pool.v
 function build() {
   clearTimeout(advanceTimer)
   session.reset()
-  questions.value = letterQuestions({ pool: pool.value, focus: props.focus, count: props.count, excludeSameSound: true, lookAlike: config.value.lookAlike, options: config.value.choices })
+  questions.value = letterQuestions({ pool: pool.value, focus: props.focus, weak: props.weak, count: props.count, excludeSameSound: true, lookAlike: config.value.lookAlike, options: config.value.choices })
   index.value = 0
   chosen.value = null
   finished.value = null
@@ -73,7 +74,7 @@ const target = computed(() => (question.value ? letterById.get(question.value.ta
 function speakTarget() {
   const l = target.value
   if (!l) return
-  void play(l.id, variant.value === 'bare' ? `${l.char}อ` : undefined)
+  void play(variant.value === 'bare' ? soundItem(l.id) : l.id)
 }
 
 // Audio must start from a user action, so the first question waits for Play.
@@ -103,6 +104,30 @@ function next() {
 }
 
 onBeforeUnmount(() => clearTimeout(advanceTimer))
+
+// Keys: any key starts the round and plays the first name (a key press, like a click, lets the browser play
+// sound); Space plays the name again while the question waits for an answer. Once answered, the Next button
+// takes the keys. Enter or Space on a focused button is left to that button, except Space while answering,
+// which always replays (options answer to Enter, a click or their number key).
+const likely = useLikelyInput()
+const IGNORED = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape', 'ContextMenu', 'OS', 'Fn'])
+function onKey(e: KeyboardEvent) {
+  if (phase.value !== 'playing' || finished.value || !question.value) return
+  if (IGNORED.has(e.key) || /^F\d+$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+  const el = e.target as HTMLElement | null
+  if (el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable)) return
+  if (!started.value) {
+    if (el?.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return
+    e.preventDefault()
+    begin()
+  }
+  else if (e.key === ' ' && !chosen.value) {
+    e.preventDefault()
+    speakTarget()
+  }
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 const options = computed(() => question.value?.optionIds.map(id => ({ id, thai: letterById.get(id)!.char })) ?? [])
 const isCorrect = computed(() => chosen.value !== null && chosen.value === question.value?.targetId)
@@ -136,14 +161,20 @@ const chosenLetter = computed(() => (chosen.value ? letterById.get(chosen.value)
 
       <template v-else-if="!started">
         <p class="game__question">{{ t('listeningQuiz.intro') }}</p>
-        <button type="button" class="btn btn--primary" @click="begin"><span aria-hidden="true">▶</span> {{ t('listeningQuiz.start') }}</button>
+        <p class="listen__row">
+          <button type="button" class="btn btn--primary" @click="begin"><span aria-hidden="true">▶</span> {{ t('listeningQuiz.start') }}</button>
+          <span v-if="likely === 'keys'" class="listen__hint">{{ t('gameUi.anyKey') }}</span>
+        </p>
       </template>
 
       <template v-else-if="question && target">
         <ProgressBar hide-label :current="index + 1" :total="questions.length" />
-        <button type="button" class="btn listen" @click="speakTarget">
-          <span aria-hidden="true" class="listen__icon">🔊</span> {{ t('listeningQuiz.playAgain') }}
-        </button>
+        <p class="listen__row">
+          <button type="button" class="btn listen" @click="speakTarget">
+            <span aria-hidden="true" class="listen__icon">🔊</span> {{ t('listeningQuiz.playAgain') }}
+          </button>
+          <span v-if="likely === 'keys' && !chosen" class="listen__hint">{{ t('listeningQuiz.spaceHint') }}</span>
+        </p>
         <div class="game__say">
           <p v-if="!chosen" class="game__question">{{ t('listeningQuiz.whichLetter') }}</p>
           <!-- One line: "✗ ฬ lɔɔ jù-laa 🔊 · yours ณ 🔊", to hear the two side by side. -->
@@ -167,6 +198,19 @@ const chosenLetter = computed(() => (chosen.value ? letterById.get(chosen.value)
 </template>
 
 <style scoped lang="scss">
+.listen__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+  margin: 0;
+}
+
+.listen__hint {
+  color: var(--muted);
+  font-size: $text-sm;
+}
+
 .listen {
   min-height: 64px;
   font-size: $text-lg;

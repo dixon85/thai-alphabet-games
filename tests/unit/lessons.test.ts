@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Mastery } from '#shared/types/progress'
 import { allLessons, lessonById, unitById } from '#content/curriculum'
 import { applyAnswer, INTERVALS, isWeak, masteryFrom, needScore, typingWeakest, weakest } from '#shared/utils/mastery'
-import { carryOverItems, findKeyDrill, learnedItems, lessonSteps, lookAlikesOf, nextStep, placementQuestions, placementResult, practiceGames, typeableWords, unitStatus, warmupItems, type PathState } from '~/utils/lessonPlan'
+import { carryOverItems, findKeyDrill, learnedItems, lessonSteps, lookAlikesOf, nextStep, placementQuestions, placementResult, practiceGames, practiceTypingText, resumeStep, typeableWords, unitStatus, warmupItems, type PathState } from '~/utils/lessonPlan'
 import { quickQuestion, repeatQuestions } from '~/utils/quickQuiz'
 import { seeded } from '~/utils/random'
 
@@ -56,7 +56,10 @@ describe('lessons', () => {
     expect(learnedItems({ 'set-1/ko_kai': { accuracy: 1, newItemAccuracy: 1, firstAt: now, at: now } }, { at: now, startUnitId: 'set-3', knownUnitIds: ['set-2'] }).has('cho_ching')).toBe(true)
     const first = lessonSteps(lessonById.get('set-1/ko_kai')!, { mastery: {}, learned: new Set(), now, listening: false })
     expect(first.find(s => s.kind === 'game' && s.game === 'sound-quiz')).toMatchObject({ props: { count: 3, direction: 'mixed' } })
-    expect(first.find(s => s.kind === 'game' && s.game === 'class-sort')).toMatchObject({ props: { count: 3 } })
+    // Class Sort asks the first letter once: with nothing to mix in, more would only repeat it.
+    expect(first.find(s => s.kind === 'game' && s.game === 'class-sort')).toMatchObject({ props: { count: 1 } })
+    const second = lessonSteps(lessonById.get('set-1/kho_khai')!, { mastery: {}, learned: new Set(['ko_kai']), now, listening: false })
+    expect(second.find(s => s.kind === 'game' && s.game === 'class-sort')).toMatchObject({ props: { count: 4 } })
   })
   it('plans a letter lesson as warm-up, card, games, find the key, complete', () => {
     const steps = lessonSteps(lessonById.get('set-1/kho_khai')!, { mastery: {}, now, listening: true })
@@ -80,14 +83,54 @@ describe('lessons', () => {
     expect(lessonSteps(lessonById.get('concept-1/final_sounds')!, { mastery: {}, now, listening: false }).map(s => s.kind)).toEqual(['warmup', 'slides', 'quiz', 'complete'])
     expect(lessonSteps(lessonById.get('keyboard/home-position')!, { mastery: {}, now, listening: false }).map(s => s.kind)).toEqual(['slides', 'typing', 'complete'])
   })
-  it('drills a new key with home-row keys, and only uses words the learner can type', () => {
-    const parts = findKeyDrill(['ก'], 'set-1/ko_kai', seeded(2))
-    expect(parts[0]).toMatchObject({ say: 'keys' })
-    expect(parts[0]!.text).toContain('ก')
-    // Real words (if any) are marked as words, so they're said whole.
-    for (const p of parts.slice(1)) expect(p.say).toBe('words')
+  it('drills a new key in three stages whose help fades, mixed with other keys, then real words', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const parts = findKeyDrill(['ข'], 'set-1/kho_khai', seeded(seed), ['ด'])
+      const stages = parts.filter(p => p.say === 'keys')
+      expect(stages.map(p => [p.help, !!p.sayAfter])).toEqual([['easy', false], ['medium', false], ['hard', true]])
+      expect(stages[0]!.text.startsWith('ข')).toBe(true)
+      const keys = stages.map(p => p.text).join(' ').split(' ')
+      // The new key three times a stage, never twice running, even across the space between stages.
+      for (const p of stages) expect(p.text.split(' ').filter(k => k === 'ข')).toHaveLength(3)
+      keys.forEach((k, i) => i > 0 && expect(k).not.toBe(keys[i - 1]))
+      // Real words (if any) come last, on your own, said whole.
+      for (const p of parts.filter(p => p.say !== 'keys')) expect(p).toMatchObject({ say: 'words', help: 'hard' })
+    }
+  })
+  it('puts a new mark on a consonant in the drill', () => {
+    const parts = findKeyDrill(['่'], 'concept-2/mai_ek', seeded(1))
+    for (const p of parts.filter(p => p.say === 'keys')) for (const k of p.text.split(' ')) expect(k === '่').toBe(false)
+  })
+  it('makes set practice typing unaided, every key twice, never twice running', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const [part] = practiceTypingText(['ก', 'ข', 'ค', 'า'], seeded(seed))
+      expect(part).toMatchObject({ help: 'hard', sayAfter: true, say: 'keys' })
+      const keys = part!.text.split(' ')
+      expect(keys).toHaveLength(8)
+      keys.forEach((k, i) => i > 0 && expect(k).not.toBe(keys[i - 1]))
+    }
+  })
+  it('lists only words the learner can type', () => {
     expect(typeableWords(['ก', 'า', 'ม'])).toEqual(expect.arrayContaining([]))
     for (const w of typeableWords(['ม', 'า', 'ด', 'ี'])) expect([...w].every(c => 'มาดี'.includes(c))).toBe(true)
+  })
+})
+
+describe('resuming a lesson', () => {
+  const steps = [{ kind: 'card' }, { kind: 'game' }, { kind: 'complete' }]
+
+  it('resumes a lesson left part-way at the same step', () => {
+    expect(resumeStep(steps, { lessonId: 'set-1/ko_kai', step: 1 }, 'set-1/ko_kai')).toBe(1)
+  })
+
+  it('starts afresh from a place saved on the Lesson complete screen (× after finishing)', () => {
+    expect(resumeStep(steps, { lessonId: 'set-1/ko_kai', step: 2 }, 'set-1/ko_kai')).toBeNull()
+    expect(resumeStep(steps, { lessonId: 'set-1/ko_kai', step: 9 }, 'set-1/ko_kai')).toBeNull()
+  })
+
+  it('ignores a place saved in another lesson', () => {
+    expect(resumeStep(steps, { lessonId: 'set-1/kho_khai', step: 1 }, 'set-1/ko_kai')).toBeNull()
+    expect(resumeStep(steps, null, 'set-1/ko_kai')).toBeNull()
   })
 })
 

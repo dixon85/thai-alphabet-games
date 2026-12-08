@@ -55,6 +55,7 @@ function start() {
   questions.value = letterQuestions({
     pool: pool.value,
     focus: props.focus,
+    weak: props.weak,
     count: props.count,
     lookAlike: config.value.lookAlike,
     includeObsolete: config.value.letters === 'all',

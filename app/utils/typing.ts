@@ -156,7 +156,17 @@ export interface TypingPart {
   text: string
   say: 'keys' | 'words' | 'sentence'
   words?: readonly string[]
+  /**
+   * How much help this stretch gets (lessons and set practice; freestyle uses the chosen difficulty):
+   * easy = the key marked and named; medium = the keyboard shown, the key marked only after a 2-second pause;
+   * hard = on your own (no keyboard on a computer, help only after a mistake). Default easy.
+   */
+  help?: TypingHelp
+  /** Say each key's name after it is typed correctly, as confirmation, instead of before it as a prompt. */
+  sayAfter?: boolean
 }
+
+export type TypingHelp = 'easy' | 'medium' | 'hard'
 
 export type TypingText = string | readonly TypingPart[]
 
@@ -167,6 +177,9 @@ export interface TypingPlan {
   text: string
   /** Per position (UTF-16 index, as TypingState.pos): what to say when it becomes the next to type. */
   say: (Say | null)[]
+  /** Per position: the help it gets (null = the chosen difficulty), and whether its name comes after typing it. */
+  help: (TypingHelp | null)[]
+  sayAfter: boolean[]
   /** Sentence stretches, for "Hear the whole sentence". */
   sentences: { start: number, end: number, text: string }[]
 }
@@ -184,12 +197,19 @@ export function typingPlan(source: TypingText): TypingPlan {
   const parts: readonly TypingPart[] = typeof source === 'string' ? [{ text: source, say: 'keys' }] : source
   let text = ''
   const say: (Say | null)[] = []
+  const help: (TypingHelp | null)[] = []
+  const sayAfter: boolean[] = []
   const sentences: TypingPlan['sentences'] = []
   parts.filter(p => p.text).forEach((part, i) => {
     if (i > 0 && text.length) {
+      // The space between two stretches belongs to the one before: its help changes once it's typed.
       text += ' '
       say.push(null)
+      help.push(help.at(-1) ?? null)
+      sayAfter.push(false)
     }
+    help.push(...Array.from({ length: part.text.length }, () => part.help ?? null))
+    sayAfter.push(...Array.from({ length: part.text.length }, () => !!part.sayAfter))
     const start = text.length
     const local: (Say | null)[] = Array.from({ length: part.text.length }, () => null)
     if (part.say === 'keys') {
@@ -212,7 +232,7 @@ export function typingPlan(source: TypingText): TypingPlan {
     text += part.text
     say.push(...local)
   })
-  return { text, say, sentences }
+  return { text, say, help, sayAfter, sentences }
 }
 
 /** Keep only characters the Kedmanee layout can type, and single spaces. */

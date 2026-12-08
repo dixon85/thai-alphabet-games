@@ -503,7 +503,8 @@
     "needsSound": "This game needs sound. Native-speaker recordings will be added, so it will work on every device.",
     "youChose": "You chose",
     "hearYours": "Hear the letter you chose, {name}",
-    "yours": "yours"
+    "yours": "yours",
+    "spaceHint": "or press Space"
   },
   "classSort": {
     "timing": "Timing",
@@ -597,14 +598,32 @@
     "latinTyped": "Those were Latin letters, so they weren't counted. Switch your phone's keyboard to Thai with the 🌐 key, or tap the Thai keys below.",
     "customSummary": "Your own text",
     "deviceTipToggle": "How to type Thai on a phone",
-    "sayLetters": "Say each key or word before I type it",
     "wpmShort": "wpm",
     "bestAt": "Your best in {lesson}: {best} WPM",
     "bestNeedsAccuracy": "Bests count from 90% accuracy.",
     "fixMistake": "Wrong key. Press Backspace to delete it.",
     "bestLabel": "{lesson}, {level} ({input})",
     "keyNamesUs": "Key names are for a US or UK keyboard.",
-    "keyNamesChange": "Choose your keyboard in Settings"
+    "keyNamesChange": "Choose your keyboard in Settings",
+    "soundLabel": "Say each key or word before I type it",
+    "sound": {
+      "auto": "Auto",
+      "name": "Full name",
+      "sound": "Sound only",
+      "off": "Off"
+    },
+    "soundHint": {
+      "auto": "The full name (กอ ไก่) while you take your time; the sound only (กอ) once you type faster than the name can be said.",
+      "name": "Always the full name with its picture word (กอ ไก่), which tells letters that sound alike apart.",
+      "sound": "Always the sound only (กอ): short, to keep up with fast typing. The letter is on screen, so you know which one it is.",
+      "off": "No sound."
+    },
+    "stage": {
+      "easy": "Guided: the key is marked",
+      "medium": "Keyboard only: find the key",
+      "hard": "On your own",
+      "expert": "On your own"
+    }
   },
   "letterRain": {
     "poolLabel": "Letters",
@@ -1284,7 +1303,8 @@
       "letter": "Letters",
       "vowel": "Vowels",
       "key": "Marks, signs and numbers",
-      "afterAudition": "Nothing here yet: the clips are made once a voice is chosen in part 1, above."
+      "afterAudition": "Nothing here yet: the clips are made once a voice is chosen in part 1, above.",
+      "sound": "Letter sounds (without the picture word)"
     },
     "send": {
       "heading": "3. Send your notes",

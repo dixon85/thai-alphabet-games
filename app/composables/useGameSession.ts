@@ -10,8 +10,10 @@ export interface GameProps {
   mode?: 'freestyle' | 'lesson' | 'practice'
   /** Item ids to use (letters, vowels or syllables, depending on the game). */
   pool?: readonly string[]
-  /** New items, asked about two thirds of the time. */
+  /** New items: asked first, then about half the time, never three times running. */
   focus?: readonly string[]
+  /** Learned items the learner knows least well, asked more often among the rest. */
+  weak?: readonly string[]
   /** Lessons and set practice: offer look-alike letters as wrong answers (set practice mixes them on purpose). */
   lookAlike?: boolean
   /** Number of questions or rounds. */

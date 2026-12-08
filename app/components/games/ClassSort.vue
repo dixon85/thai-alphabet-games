@@ -54,7 +54,7 @@ function start() {
   stopTimers()
   session.reset()
   // Timed mode needs a long queue; untimed asks `count` letters.
-  queue.value = pickTargets({ pool: pool.value, focus: props.focus, count: timed.value ? 200 : config.value.count })
+  queue.value = pickTargets({ pool: pool.value, focus: props.focus, weak: props.weak, count: timed.value ? 200 : config.value.count })
   index.value = 0
   chosen.value = null
   finished.value = null

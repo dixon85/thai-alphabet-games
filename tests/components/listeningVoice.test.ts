@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { nextTick } from 'vue'
+import { flushPromises } from '@vue/test-utils'
+import { useSettingsStore } from '~/stores/settings'
 import ListeningQuiz from '~/components/games/ListeningQuiz.vue'
 
 // Which items have a clip is set here, not by content/recorded.json, so these tests mean the same before and
@@ -24,5 +26,34 @@ describe('ListeningQuiz without a Thai device voice', () => {
     await nextTick()
     expect(w.text()).not.toContain('no Thai voice')
     expect(w.find('.frame__ready').exists()).toBe(true)
+  })
+})
+
+describe('ListeningQuiz keys', () => {
+  it('starts and plays with any key, then plays again with Space', async () => {
+    for (const id of pool) recorded.add(id)
+    const played: string[] = []
+    vi.stubGlobal('Audio', class {
+      constructor(public src: string) {}
+      play() {
+        played.push(this.src)
+        return Promise.resolve()
+      }
+
+      pause() {}
+    })
+    useSettingsStore().update({ keepSpeakersAwake: false })
+    const w = await mountSuspended(ListeningQuiz, { props: { pool, mode: 'lesson', count: 3 } })
+    await nextTick()
+    expect(w.text()).toContain('Start and play')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k' }))
+    await flushPromises()
+    expect(w.text()).toContain('Play again')
+    expect(played).toHaveLength(1)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }))
+    await flushPromises()
+    expect(played).toHaveLength(2)
+    expect(played[1]).toBe(played[0])
+    vi.unstubAllGlobals()
   })
 })

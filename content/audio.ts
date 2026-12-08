@@ -18,6 +18,9 @@ export const recordedClips: RecordedClips = recorded
 /** Item ids with a clip at /audio/<id>.mp3. Items without one use the device's Thai voice. */
 export const recordedItems: ReadonlySet<string> = new Set(Object.keys(recordedClips.clips))
 
+/** Sound-only items: 'sound-ko_kai' is ก said as กอ, without ไก่. */
+export const SOUND_PREFIX = 'sound-'
+
 /** Who reads the text: the device's own Thai voice, or the AI voice that makes the clips (scripts/voices). */
 export type SpeechTarget = 'device' | 'recording'
 
@@ -60,6 +63,9 @@ export function spokenText(itemId: string, target: SpeechTarget = 'device'): str
   if (respelt) return respelt
   const letter = letterById.get(itemId)
   if (letter) return `${letter.char}อ ${letter.pictureWord}`
+  // A consonant's sound only: กอ (gɔɔ), without the picture word (Typing Dojo, the Listening Quiz's hard levels).
+  const sounded = itemId.startsWith(SOUND_PREFIX) ? letterById.get(itemId.slice(SOUND_PREFIX.length)) : undefined
+  if (sounded) return `${sounded.char}อ`
   const vowel = vowelById.get(itemId)
   if (vowel) return vowel.position.length ? SARA[target](vowel.form) + (vowelNameSuffix[vowel.id] ?? '') : vowel.form
   return keyNameById.get(itemId)?.thai
@@ -71,12 +77,13 @@ export function itemForChar(char: string): string | undefined {
 }
 
 /**
- * Every item that gets a recording (Stage 5.2): each letter name, vowel name and key name. Words, syllables and
+ * Every item that gets a recording (Stage 5.2): each letter name and letter sound (5.3.2), vowel name and key name. Words, syllables and
  * sentences keep device voices until native-speaker recordings exist.
  */
 export function recordableItems(): string[] {
   const ids = [
     ...letters.map(l => l.id),
+    ...letters.map(l => `${SOUND_PREFIX}${l.id}`),
     ...vowels.map(v => v.id),
     ...keyNames.filter(k => k.thai).map(k => k.id),
   ]
@@ -86,7 +93,7 @@ export function recordableItems(): string[] {
 /** How the clip review page shows an item: the written form, its romanised or English name, and the text its clip reads. */
 export interface SpokenItemInfo {
   id: string
-  kind: 'letter' | 'vowel' | 'key'
+  kind: 'letter' | 'sound' | 'vowel' | 'key'
   written: string
   name: string
   text: string
@@ -100,6 +107,9 @@ export function spokenItemInfo(itemId: string): SpokenItemInfo | undefined {
   if (!text) return undefined
   const letter = letterById.get(itemId)
   if (letter) return { id: itemId, kind: 'letter', written: letter.char, name: letter.nameRoman, text }
+  const sounded = itemId.startsWith(SOUND_PREFIX) ? letterById.get(itemId.slice(SOUND_PREFIX.length)) : undefined
+  // The romanised name's first syllable is the sound: gɔɔ from gɔɔ gài.
+  if (sounded) return { id: itemId, kind: 'sound', written: sounded.char, name: sounded.nameRoman.split(' ')[0]!, text }
   const vowel = vowelById.get(itemId)
   if (vowel) return { id: itemId, kind: 'vowel', written: vowel.form, name: vowel.roman, text }
   const key = keyNameById.get(itemId)

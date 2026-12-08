@@ -7,7 +7,8 @@ import { syllables } from '#content/syllables'
 import { words } from '#content/words'
 import { needScore } from '#shared/utils/mastery'
 import { drill } from './drills'
-import type { TypingPart } from './typing'
+import type { TypingHelp, TypingPart } from './typing'
+import { isCombining, isConsonant } from './thaiText'
 import { keyForChar } from './kedmanee'
 import { matchableVowels } from './questions'
 import { shuffle, type Rng } from './random'
@@ -150,13 +151,16 @@ export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
     steps.push({ kind: 'card' })
     const pool = [...before.letters, lesson.item]
     const focus = [lesson.item]
+    const weak = weakFirst(before.letters, ctx.mastery, ctx.now)
     // Fewer questions while there are few letters to mix in (3 in the first lesson, up to 5 and 6), and the
     // Sound Quiz alternates letter → name with picture → letter, so the same question isn't asked twice running.
+    // Class Sort asks the first lesson's letter once (an introduction to classes): with nothing to mix in, more
+    // would only repeat it.
     const quizCount = Math.min(5, 2 + pool.length)
-    const sortCount = Math.min(6, 2 + pool.length)
-    steps.push({ kind: 'game', game: 'sound-quiz', props: { pool, focus, count: quizCount, direction: 'mixed' } })
-    if (ctx.listening) steps.push({ kind: 'game', game: 'listening-quiz', props: { pool, focus, count: quizCount } })
-    steps.push({ kind: 'game', game: 'class-sort', props: { pool, focus, count: sortCount } })
+    const sortCount = pool.length === 1 ? 1 : Math.min(6, 2 + pool.length)
+    steps.push({ kind: 'game', game: 'sound-quiz', props: { pool, focus, weak, count: quizCount, direction: 'mixed' } })
+    if (ctx.listening) steps.push({ kind: 'game', game: 'listening-quiz', props: { pool, focus, weak, count: quizCount } })
+    steps.push({ kind: 'game', game: 'class-sort', props: { pool, focus, weak, count: sortCount } })
     const level = toneRulesBefore(lesson.unitId)
     const tonePool = syllablePool(pool, level)
     if (level > 0 && tonePool.length >= 2) steps.push({ kind: 'game', game: 'tone-calculator', props: { pool: tonePool, count: 4, level } })
@@ -168,7 +172,7 @@ export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
     const taughtVowels = [...before.vowels, lesson.item]
     if (matchableVowels.some(v => v.id === lesson.item)) {
       const pool = taughtVowels.filter(id => matchableVowels.some(v => v.id === id))
-      steps.push({ kind: 'game', game: 'vowel-match', props: { pool, focus: [lesson.item], count: Math.min(5, 2 + pool.length) } })
+      steps.push({ kind: 'game', game: 'vowel-match', props: { pool, focus: [lesson.item], weak: weakFirst(before.vowels, ctx.mastery, ctx.now), count: Math.min(5, 2 + pool.length) } })
     }
     const vowel = vowelById.get(lesson.item)!
     if (vowel.pairId) steps.push({ kind: 'quiz', format: 'shortLong', items: [lesson.item, ...taughtVowels.filter(id => id !== lesson.item)], count: 4 })
@@ -177,6 +181,12 @@ export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
   }
   steps.push({ kind: 'complete' })
   return steps
+}
+
+/** The three learned items needing practice most (lowest strength, most overdue), mixed in more often. */
+export function weakFirst(ids: readonly string[], mastery: Readonly<Record<string, Mastery>> | undefined, now: number): string[] {
+  if (!mastery) return []
+  return [...ids].filter(id => mastery[id]).sort((a, b) => needScore(mastery[b], now) - needScore(mastery[a], now)).slice(0, 3)
 }
 
 // --- Typing drills -------------------------------------------------------------------------------------
@@ -207,15 +217,63 @@ export function typeableWords(chars: readonly string[]): string[] {
  * "Find the key": the new key on its own, then mixed with home-row keys and keys learned before (key
  * practice: each key's name is said), then up to three real words using only learned letters (said whole).
  */
-export function findKeyDrill(newChars: readonly string[], lessonId: string, rng: Rng = Math.random): TypingPart[] {
+export function findKeyDrill(newChars: readonly string[], lessonId: string, rng: Rng = Math.random, weak: readonly string[] = []): TypingPart[] {
   const known = typedCharsBefore(lessonId)
-  const intro = drill(newChars.join(''), { groups: 3, minLength: 1, maxLength: 2, rng })
-  const mixed = drill([...newChars, ...newChars, ...HOME_ROW, ...known.slice(-6)].join(''), { groups: 5, rng })
-  const wordList = shuffle(typeableWords([...known, ...newChars]), rng).slice(0, 3)
-  return [
-    { text: [intro, mixed].filter(Boolean).join(' '), say: 'keys' as const },
-    { text: wordList.join(' '), say: 'words' as const },
-  ].filter(p => p.text)
+  const others = mixWith(newChars, known, weak)
+  const stages: { help: TypingHelp, sayAfter: boolean }[] = [
+    { help: 'easy', sayAfter: false },
+    { help: 'medium', sayAfter: false },
+    { help: 'hard', sayAfter: true },
+  ]
+  let previous: string | undefined
+  const parts: TypingPart[] = stages.map((stage, i) => {
+    const text = stageText(newChars, others, i === 0, rng, previous)
+    previous = text.split(' ').at(-1)
+    return { text, say: 'keys' as const, ...stage }
+  })
+  // Two real words to finish, on your own: the new key in use.
+  const wordList = shuffle(typeableWords([...known, ...newChars]).filter(w => newChars.some(c => w.includes(c))), rng).slice(0, 2)
+  if (wordList.length) parts.push({ text: wordList.join(' '), say: 'words', help: 'hard' })
+  return parts
+}
+
+/** How many times a lesson's own character comes up in each stage (two each when a vowel has several). */
+const TARGETS_PER_STAGE = 3
+
+/**
+ * The characters to mix in with a lesson's new one: weak keys first (from typing answers), then the most
+ * recently learned, then the home row, without the new characters themselves.
+ */
+export function mixWith(newChars: readonly string[], known: readonly string[], weak: readonly string[] = []): string[] {
+  const pool = [...weak, ...[...known].reverse(), ...HOME_ROW].filter(c => !newChars.includes(c) && keyForChar(c))
+  return [...new Set(pool)].slice(0, 8)
+}
+
+/**
+ * One stage of a lesson's typing: the new character(s) every other key, never twice in a row, with other
+ * known keys between, chosen with the weakest first more often. Space-separated, so each key is said and
+ * marked on its own. The first stage starts with the new character; later ones start with another key, so
+ * the new one never follows itself across the space between stages. A mark (่ ิ) sits on a consonant.
+ */
+export function stageText(newChars: readonly string[], others: readonly string[], startWithNew: boolean, rng: Rng = Math.random, after?: string): string {
+  const count = newChars.length === 1 ? TARGETS_PER_STAGE : newChars.length * 2
+  const targets = Array.from({ length: count }, (_, i) => newChars[i % newChars.length]!)
+  const fillers = others.length ? others : HOME_ROW.split('').filter(c => !newChars.includes(c))
+  const out: string[] = []
+  // The key typed just before this stage (the last of the one before), so it isn't repeated across the gap.
+  let last: string | undefined = after ? [...after].at(-1) : undefined
+  const filler = () => {
+    // Earlier entries (the weak keys) are twice as likely; never the same filler twice running.
+    const weighted = fillers.flatMap((c, i) => (i < 3 ? [c, c] : [c])).filter(c => c !== last || fillers.length === 1)
+    last = weighted[Math.floor(rng() * weighted.length)]!
+    return last
+  }
+  for (const target of targets) {
+    if (startWithNew) out.push(target, filler())
+    else out.push(filler(), target)
+  }
+  const consonants = [...fillers, ...newChars].filter(isConsonant)
+  return out.map(c => (isCombining(c) ? `${consonants.length ? consonants[Math.floor(rng() * consonants.length)]! : 'ก'}${c}` : c)).join(' ')
 }
 
 /** Keyboard basics drills: home row in finger order, reach-and-return, then home-row words. */
@@ -358,12 +416,30 @@ export function practiceGames(unit: Unit, carry: readonly string[], listening: b
   const matchable = vowelIds.filter(id => matchableVowels.some(v => v.id === id))
   if (matchable.length) out.push({ game: 'vowel-match', props: { pool: matchable, count: Math.max(6, matchable.length * 3) } })
   const chars = [...letterIds.map(id => letterById.get(id)!.char), ...vowelIds.flatMap(vowelChars)]
-  if (chars.length) out.push({ game: 'typing-dojo', props: { text: drill(chars.join(''), { groups: 8, rng }) } })
+  if (chars.length) out.push({ game: 'typing-dojo', props: { text: practiceTypingText(chars, rng), fullNames: unit.letters } })
   if (letterIds.length >= 3) {
     out.push({ game: 'memory', props: { pool: letterIds, pairs: 6 } })
     out.push({ game: 'letter-rain', props: { pool: letterIds, count: 15 } })
   }
   return out
+}
+
+/**
+ * Set practice's typing: on your own throughout (each lesson already ended that way), every key of the set
+ * twice, shuffled so no key comes twice in a row, each name said after it's typed. A mark sits on one of the
+ * set's consonants.
+ */
+export function practiceTypingText(chars: readonly string[], rng: Rng = Math.random): TypingPart[] {
+  const unique = [...new Set(chars)]
+  let order: string[] = []
+  // A few shuffles find an order without neighbours; with one key there is no other choice.
+  for (let tries = 0; tries < 20; tries++) {
+    order = shuffle([...unique, ...unique], rng)
+    if (unique.length < 2 || order.every((c, i) => c !== order[i - 1])) break
+  }
+  const consonants = unique.filter(isConsonant)
+  const text = order.map(c => (isCombining(c) ? `${consonants.length ? consonants[Math.floor(rng() * consonants.length)]! : 'ก'}${c}` : c)).join(' ')
+  return [{ text, say: 'keys', help: 'hard', sayAfter: true }]
 }
 
 /** Items for "Next set with review": those under 70% in this result, weakest first, at most four. */
@@ -376,4 +452,15 @@ export function carryOverItems(result: UnitResult): string[] {
 export function nextGradedUnit(unitId: string): Unit | undefined {
   const index = units.findIndex(u => u.id === unitId)
   return units.slice(index + 1).find(isGradedUnit)
+}
+
+/**
+ * Where a lesson left part-way resumes, or null to start afresh. A place at the Lesson complete step (or past
+ * the end) is nothing to resume: the lesson was finished, and that screen's score only exists straight after
+ * the last step. × on the complete screen saved such places before Stage 5.3.2.
+ */
+export function resumeStep(steps: readonly { kind: string }[], open: { lessonId: string, step: number } | null, lessonId: string): number | null {
+  if (open?.lessonId !== lessonId) return null
+  const step = steps[open.step]
+  return step && step.kind !== 'complete' ? open.step : null
 }

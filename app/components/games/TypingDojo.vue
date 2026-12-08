@@ -10,6 +10,7 @@ import type { InputMethod } from '~/utils/inputMethod'
 import { letterById } from '#content/letters'
 import { typingWeakest } from '#shared/utils/mastery'
 import { drill } from '~/utils/drills'
+import { keySound, SOUND_MODES, type SoundMode } from '~/utils/typingSound'
 
 // Type drills and words on the Thai Kedmanee layout. A physical keyboard is mapped to Kedmanee, a Thai system layout
 // also works, phones can use their own Thai keyboard, and the on-screen keyboard works by touch.
@@ -17,7 +18,9 @@ const props = withDefaults(defineProps<GameProps & {
   /** Exact text to type (lessons), marked keys / words / sentence for "Say each key or word". Overrides the lesson picker. */
   text?: TypingText
   lessonId?: string
-}>(), { mode: 'freestyle', unitId: null, lessonId: 'home', text: undefined })
+  /** Letters (item ids) always said by their full name, never the sound only: a lesson's or set's own letters. */
+  fullNames?: readonly string[]
+}>(), { mode: 'freestyle', unitId: null, lessonId: 'home', text: undefined, fullNames: () => [] })
 const emit = defineEmits<{ complete: [outcome: GameOutcome] }>()
 
 const { t } = useI18n()
@@ -46,9 +49,12 @@ const lesson = computed<string>({
   set: (v) => { storedLesson.value = v },
 })
 
-// Difficulty is how much help you get. Lessons always play Easy.
+// Difficulty is how much help you get. Freestyle uses the chosen level. Lessons and set practice set it per
+// stretch of text (TypingPart.help): a lesson's support fades from Easy to Hard as it goes (Stage 5.3.2).
 const levelPref = useGameOption<Level>('typing-dojo', 'level', 'easy', { remember: freestyle, allowed: LEVELS })
-const level = computed<Level>(() => (props.mode === 'freestyle' ? levelPref.value : 'easy'))
+const level = computed<Level>(() => (props.mode === 'freestyle' ? levelPref.value : plan.value.help[state.value.pos] ?? plan.value.help.at(-1) ?? 'easy'))
+/** The stage badge, when the text changes help part-way: "Guided", "Keyboard only", "On your own". */
+const stage = computed(() => (props.mode !== 'freestyle' && new Set(plan.value.help).size > 1 ? t(`typingDojo.stage.${level.value}`) : null))
 /** Tapping or typing: decides which help applies, and which bests a round counts towards. */
 const onScreen = computed(() => tally.likely.value === 'screen')
 const phase = ref<GamePhase>(props.mode === 'freestyle' && !props.text ? 'ready' : 'playing')
@@ -97,16 +103,20 @@ function newRound(lessonId: string = lesson.value) {
   load(lessonText(chosen))
 }
 
-// "Say each key or word": hear what comes next *before* typing it, which ties the sound to the key.
-// Each new sound cuts off the last, so the voice never falls behind a fast typist.
-// Lessons always say it (linking the sound to the key); freestyle remembers the choice.
-const sayLetters = useGameOption('typing-dojo', 'say', props.mode !== 'freestyle', { remember: () => props.mode === 'freestyle' })
+// "Say each key": hear what comes next *before* typing it, which ties the sound to the key. Each new sound
+// cuts off the last, so the voice never falls behind a fast typist. Freestyle remembers the choice (Auto,
+// Full name, Sound only, Off; Off until chosen, as before 5.3.2, when it was a checkbox: on becomes Auto);
+// lessons always use Auto.
+const oldSay = settings.settings.gameOptions['typing-dojo']?.say
+const soundPref = useGameOption<SoundMode>('typing-dojo', 'sound', oldSay === true ? 'auto' : 'off', { remember: () => props.mode === 'freestyle', allowed: SOUND_MODES })
+const soundMode = computed<SoundMode>(() => (props.mode === 'freestyle' ? soundPref.value : 'auto'))
+const sayLetters = computed(() => soundMode.value !== 'off')
 const audio = useAudio()
 const lessonName = computed(() => lessonOptions.value.find(o => o.value === roundLesson.value)?.label ?? '')
 const summary = computed(() => [
   customActive.value ? t('typingDojo.customSummary') : lessonOptions.value.find(o => o.value === lesson.value)?.label,
   t(`difficulty.${level.value}`),
-  sayLetters.value && t('typingDojo.sayLetters'),
+  sayLetters.value && t(`typingDojo.sound.${soundMode.value}`),
 ].filter(Boolean).join(' · '))
 
 /** The learner's own text: words found by the browser's Thai word splitter, said as each begins. */
@@ -170,7 +180,14 @@ watch(() => props.text, () => newRound())
 function input(char: string, method: InputMethod) {
   if (finished.value || phase.value !== 'playing' || pause.paused.value) return
   tally.count(method)
+  const typedAt = state.value.pos
   const { state: next, result } = typeChar(state.value, char, Date.now(), { mustFix: level.value === 'expert' })
+  // Confirmation in on-your-own stretches: the name of the key just typed correctly.
+  if ((result === 'correct' || result === 'done') && plan.value.sayAfter[typedAt] && sayLetters.value) {
+    const said = plan.value.say[typedAt]
+    if (said?.kind === 'key') sayKey(said.item, true)
+  }
+  lastKeyAt = Date.now()
   state.value = next
   if (result === 'wrong' || result === 'blocked') {
     flashWrong.value = true
@@ -355,8 +372,18 @@ function sayNext(again = false) {
     }
   }
   if (!say) return
-  if (say.kind === 'key') void audio.play(say.item)
-  else void audio.play(`word-${say.text}`, say.text)
+  if (say.kind === 'word') return void audio.play(`word-${say.text}`, say.text)
+  // On-your-own stretches say the name after the key, as confirmation, not before it.
+  if (plan.value.sayAfter[pos]) return
+  sayKey(say.item)
+}
+
+/** A key's name or sound (Auto: the sound only once the learner types faster than the name can be said). */
+let lastKeyAt: number | null = null
+function sayKey(item: string, afterTyping = false) {
+  const since = lastKeyAt === null ? null : Date.now() - lastKeyAt
+  const sound = keySound(item, soundMode.value, afterTyping ? null : since, props.fullNames.includes(item))
+  if (sound) void audio.play(sound)
 }
 watch(() => [state.value.pos, state.value.text, phase.value] as const, () => sayNext())
 
@@ -423,7 +450,13 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
         <p v-if="keyNamesFrom === 'default' && !onScreen" class="key-names">
           {{ t('typingDojo.keyNamesUs') }} <NuxtLink :to="localePath('/settings')">{{ t('typingDojo.keyNamesChange') }}</NuxtLink>
         </p>
-        <label class="check"><input id="td-say" v-model="sayLetters" type="checkbox"> {{ t('typingDojo.sayLetters') }}</label>
+        <div class="lesson">
+          <label for="td-sound" class="lesson__label">{{ t('typingDojo.soundLabel') }}</label>
+          <select id="td-sound" v-model="soundPref" class="select" aria-describedby="td-sound-hint">
+            <option v-for="m in SOUND_MODES" :key="m" :value="m">{{ t(`typingDojo.sound.${m}`) }}</option>
+          </select>
+          <p id="td-sound-hint" class="lesson__hint">{{ t(`typingDojo.soundHint.${soundPref}`) }}</p>
+        </div>
         <form class="custom" @submit.prevent="useCustom">
           <label for="custom-text">{{ t('typingDojo.customLabel') }}</label>
           <div class="custom__row">
@@ -447,6 +480,7 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
         @again="playAgain"
       />
       <template v-else>
+        <p v-if="stage" class="stage" aria-live="polite">{{ stage }}</p>
         <p class="target" :class="{ 'target--wrong': flashWrong }" lang="th" :aria-label="t('typingDojo.targetLabel', { text: state.text })">
           <span
             v-for="p in parts"
@@ -615,6 +649,23 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
   &__label {
     font-weight: 600;
   }
+
+  &__hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: $text-sm;
+  }
+}
+
+// Lessons: how much help this stretch gets, so a keyboard that disappears doesn't look like a fault.
+.stage {
+  justify-self: start;
+  margin: 0;
+  padding: 0 $space-3;
+  border: 2px solid var(--accent);
+  border-radius: $radius-pill;
+  font-size: $text-sm;
+  font-weight: 700;
 }
 
 .key-names {

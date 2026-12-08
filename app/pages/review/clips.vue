@@ -21,7 +21,7 @@ const recorded = recordableItems()
   .filter(id => recordedItems.has(id))
   .map(spokenItemInfo)
   .filter(info => info !== undefined)
-const groups = (['letter', 'vowel', 'key'] as const)
+const groups = (['letter', 'sound', 'vowel', 'key'] as const)
   .map(kind => ({
     kind,
     clips: recorded.filter(i => i.kind === kind).map(i => toClip(i, { src: `/audio/${i.id}.mp3`, hash: recordedClips.clips[i.id] })),

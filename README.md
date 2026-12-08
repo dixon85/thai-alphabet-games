@@ -32,7 +32,7 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.2.1 Clearer review page, sara for AI voices | The first voice in the audition starts open; the empty clip list says the clips come once a voice is chosen. The AI clips read vowel names as สระอา (Chirp 3 HD read สะหระ as sà-hà-rà); `pnpm voices try` compares spellings | Done |
 | 5.3 Progress file | Save and load (combine, then Undo), Send to myself, backup file, save card, Safari reminders, persistent storage; last saved on the home page | Done |
 | 5.3.1 Progress file fixes | Load and combine works after playing (the Undo copy); backup file updated after every lesson; id guard test (tests/unit/ids.test.ts); Lessons done counts only lessons that exist; a new sound stops the last (no overlapping clips) | Done |
-| 5.3.2 Lesson practice | Listening Quiz keys; Class Sort and the other lesson games mix letters (the new one about half the time, never three in a row); Typing Dojo's support fades within the step; sound-only clips | |
+| 5.3.2 Lesson practice | × on Lesson complete no longer leaves a Resume; Listening Quiz keys (any key starts, Space replays); lesson games mix letters (the new one first, then about half the time, never three in a row, weak ones more often); Find the key's support fades in three stages; set practice typing on your own; Typing Dojo sound: Auto, Full name, Sound only, Off; 44 sound-only clips | Done |
 | 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to (also on Safari's save cards) | |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
 | 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
@@ -43,7 +43,7 @@ The product, functional, technical, non-functional and design specs live in the 
 ## Requirements
 
 - Node.js 22.22.3+, 24.15+ or 26+ (check with `node -v`); `.node-version` says 24, which Cloudflare's build uses too
-- pnpm 12.26.0, the version in `package.json` (`npm install -g pnpm@12.26.0`; Node 25 and later no longer ship Corepack)
+- pnpm 12.28.0, the version in `package.json` (`npm install -g pnpm@12.28.0`; Node 25 and later no longer ship Corepack)
 - Recommended: WSL Ubuntu on Windows, with the project inside the WSL file system (for example `~/projects`), not under `/mnt/c`
 
 ## Run it in VS Code (WSL)
@@ -93,7 +93,7 @@ The end-to-end tests need Playwright's browsers once: `pnpm exec playwright inst
 | Kind | Tool | What it covers | Why this tool |
 | --- | --- | --- | --- |
 | Static checks | vue-tsc (`nuxt typecheck`), ESLint | Type errors in every `.ts` and `.vue` file; code rules (including the 300-line script limit) | Catch whole classes of mistakes without running anything |
-| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans, speech text, message rules, build headers; the progress file (format, checks, combining); the voice-clip plan, and that every clip matches the app's current text | No browser needed, so hundreds of tests run in seconds |
+| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans and stages, question mixing, speech text and sounds, message rules, build headers; the progress file (format, checks, combining); the voice-clip plan, and that every clip matches the app's current text | No browser needed, so hundreds of tests run in seconds |
 | Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card, the keyboard, the save card, Settings → Progress file and the clip review list, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
 | End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address (the clip review page included) and after a refresh, 404s, headers, the Content-Security-Policy; a progress file saved in one browser and loaded in another | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
 

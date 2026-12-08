@@ -6,8 +6,9 @@ import { keyForChar } from '~/utils/kedmanee'
 import { displayChar } from '~/utils/thaiText'
 
 // "Find the key": where the new letter or vowel sits on the keyboard and which finger presses it, then a short
-// Typing Dojo drill (Easy help) of that key mixed with home-row keys and earlier letters, then real words.
-const props = defineProps<{ chars: readonly string[], text: readonly TypingPart[], unitId: string }>()
+// Typing Dojo drill of that key mixed with earlier keys (weakest most often) in three stages whose help fades:
+// the key marked, then the keyboard only, then on your own; then two real words.
+const props = defineProps<{ chars: readonly string[], text: readonly TypingPart[], unitId: string, fullNames?: readonly string[] }>()
 const emit = defineEmits<{ complete: [outcome: GameOutcome] }>()
 const { t } = useI18n()
 const { keyName } = useKeyLabels()
@@ -43,7 +44,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <TypingDojo v-if="typing" mode="lesson" :text="text" :unit-id="unitId" @complete="emit('complete', $event)" />
+  <TypingDojo v-if="typing" mode="lesson" :text="text" :unit-id="unitId" :full-names="fullNames ?? []" @complete="emit('complete', $event)" />
   <LessonStage v-else>
     <!-- The key is the heading ("า: press K"); the finger is named under the hands picture. -->
     <h2 class="find__keys">

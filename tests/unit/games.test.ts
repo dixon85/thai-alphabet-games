@@ -33,11 +33,26 @@ describe('Tone Calculator syllables', () => {
 })
 
 describe('pickTargets', () => {
-  it('asks about focus items about two thirds of the time', () => {
+  it('asks the new letter first, then about half the time', () => {
     const targets = pickTargets({ pool: letters.map(l => l.id), focus: ['ko_kai'], count: 400, rng: seeded(3) })
+    expect(targets[0]).toBe('ko_kai')
     const share = targets.filter(t => t === 'ko_kai').length / targets.length
-    expect(share).toBeGreaterThan(0.58)
-    expect(share).toBeLessThan(0.75)
+    expect(share).toBeGreaterThan(0.4)
+    expect(share).toBeLessThan(0.6)
+  })
+  it('never asks the new letter three times running, nor another letter twice running', () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const targets = pickTargets({ pool: ['ko_kai', 'kho_khai', 'ngo_ngu', 'cho_chan'], focus: ['ko_kai'], count: 12, rng: seeded(seed) })
+      targets.forEach((t, i) => {
+        if (i >= 2) expect([targets[i - 2], targets[i - 1], t].every(x => x === 'ko_kai')).toBe(false)
+        if (i >= 1 && t !== 'ko_kai') expect(t).not.toBe(targets[i - 1])
+      })
+    }
+  })
+  it('asks weak letters more often among the rest', () => {
+    const targets = pickTargets({ pool: ['ko_kai', 'kho_khai', 'ngo_ngu', 'cho_chan'], focus: ['ko_kai'], weak: ['cho_chan'], count: 600, rng: seeded(4) })
+    const n = (id: string) => targets.filter(t => t === id).length
+    expect(n('cho_chan')).toBeGreaterThan(n('kho_khai') * 1.8)
   })
   it('avoids the same item twice in a row', () => {
     const targets = pickTargets({ pool: ['a', 'b', 'c'], count: 100, rng: seeded(5) })

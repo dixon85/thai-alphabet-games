@@ -45,7 +45,7 @@ const roundStatus = computed(() => (finished.value || !questions.value.length ? 
 function start() {
   clearTimeout(advanceTimer)
   session.reset()
-  questions.value = vowelQuestions({ pool: pool.value, focus: props.focus, count: props.count, choices: config.value.choices, partner: config.value.partner })
+  questions.value = vowelQuestions({ pool: pool.value, focus: props.focus, weak: props.weak, count: props.count, choices: config.value.choices, partner: config.value.partner })
   carriers.value = questions.value.map(() => (config.value.carriers ? pick(VOWEL_CARRIERS) : 'ก'))
   index.value = 0
   chosen.value = null

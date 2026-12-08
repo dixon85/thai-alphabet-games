@@ -5,8 +5,9 @@ import type { Attempt, GameId } from '#shared/types/progress'
 import { unitById } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
+import { typingWeakest } from '#shared/utils/mastery'
 import { lessonContextKey } from '~/utils/lessonContext'
-import { findKeyDrill, lessonSteps, lookAlikesOf, type LessonStep } from '~/utils/lessonPlan'
+import { findKeyDrill, lessonSteps, lookAlikesOf, resumeStep, type LessonStep } from '~/utils/lessonPlan'
 import { quickQuestions, repeatQuestions, type QuickFormat } from '~/utils/quickQuiz'
 import type { GameOutcome } from '~/composables/useGameSession'
 import SoundQuiz from '~/components/games/SoundQuiz.vue'
@@ -49,8 +50,9 @@ function plan() {
   const now = Date.now()
   steps.value = lessonSteps(props.lesson, { mastery: progress.data.mastery, learned: learned.value, now, listening: settings.settings.listeningQuiz })
   const open = progress.data.openLesson
-  if (open?.lessonId === props.lesson.id) {
-    index.value = Math.min(open.step, steps.value.length - 1)
+  const resume = resumeStep(steps.value, open, props.lesson.id)
+  if (open && resume !== null) {
+    index.value = resume
     startedAt.value = open.at
   }
   else {
@@ -74,8 +76,15 @@ const stepProgress = computed(() => ({
   long: t('lesson.step', { n: index.value + 1, total: steps.value.length }),
 }))
 
+/** × in the game bar. Mid-lesson it saves the place to resume; on the Lesson complete screen there is nothing
+ * left to resume (the lesson is already recorded as done), so it clears it. */
 function leave() {
-  progress.setOpenLesson({ lessonId: props.lesson.id, step: index.value, at: startedAt.value })
+  if (step.value?.kind === 'complete') {
+    if (progress.data.openLesson?.lessonId === props.lesson.id) progress.setOpenLesson(null)
+  }
+  else {
+    progress.setOpenLesson({ lessonId: props.lesson.id, step: index.value, at: startedAt.value })
+  }
   void navigateTo(localePath(`/lessons/${unit.id}`))
 }
 provide(lessonContextKey, {
@@ -94,8 +103,8 @@ function save(attempts: readonly Attempt[]) {
 
 function advance() {
   index.value += 1
-  progress.setOpenLesson({ lessonId: props.lesson.id, step: index.value, at: startedAt.value })
   if (step.value?.kind === 'complete') complete()
+  else progress.setOpenLesson({ lessonId: props.lesson.id, step: index.value, at: startedAt.value })
   void nextTick(toStage)
 }
 
@@ -165,7 +174,16 @@ const quizQuestions = computed(() => {
   if (s?.kind !== 'quiz' || !s.items.length) return []
   return repeatQuestions(s.items, s.count, s.items, s.format)
 })
-const drillText = computed(() => (step.value?.kind === 'findKey' ? findKeyDrill(step.value.chars, props.lesson.id) : []))
+// Built once when the step starts: weak keys (from typing answers so far) are mixed in more often. Not a
+// computed over the attempts, which would rebuild the text, and restart the typing, at every key press.
+const drillText = ref<ReturnType<typeof findKeyDrill>>([])
+watch(step, (s) => {
+  if (s?.kind !== 'findKey') return
+  const weak = typingWeakest(progress.data.attempts).map(id => letterById.get(id)?.char).filter((c): c is string => !!c)
+  drillText.value = findKeyDrill(s.chars, props.lesson.id, Math.random, weak)
+}, { immediate: true })
+// The set's own letters are always said by their full name in its typing.
+const setLetters = unit.letters
 </script>
 
 <template>
@@ -216,7 +234,7 @@ const drillText = computed(() => (step.value?.kind === 'findKey' ? findKeyDrill(
 
     <!-- Find the key -->
     <template v-else-if="step.kind === 'findKey'">
-      <FindKey :key="`f${index}`" :chars="step.chars" :text="drillText" :unit-id="unit.id" @complete="onGame" />
+      <FindKey :key="`f${index}`" :chars="step.chars" :text="drillText" :unit-id="unit.id" :full-names="setLetters" @complete="onGame" />
     </template>
 
     <!-- Keyboard basics typing -->
