@@ -34,6 +34,7 @@ const preview = letters.slice(0, 12)
         <h1 id="hero-heading">{{ t('home.heading') }}</h1>
         <p class="lede">{{ t('home.lede') }}</p>
         <HomeHero />
+        <SaveCard reason="safariAway" class="home__save" />
       </div>
       <ul class="hero__letters" aria-hidden="true">
         <li v-for="l in preview" :key="l.id" :class="`cls-${l.class}`">
@@ -58,6 +59,10 @@ const preview = letters.slice(0, 12)
 .home {
   display: grid;
   gap: $space-7;
+}
+
+.home__save {
+  margin-top: $space-4;
 }
 
 .hero {

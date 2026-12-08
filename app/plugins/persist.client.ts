@@ -11,6 +11,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     done = true
     settings.load()
     progress.load()
+    initProgressFile()
 
     // Save anything still waiting when the tab is closed, reloaded or sent to the background.
     const flush = () => {

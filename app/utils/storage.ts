@@ -47,6 +47,10 @@ export function removeStored(key: string) {
 }
 
 /** Data that fails validation is set aside, never deleted. */
+export function setAside(key: string) {
+  backUp(key)
+}
+
 function backUp(key: string) {
   try {
     const raw = window.localStorage.getItem(PREFIX + key)

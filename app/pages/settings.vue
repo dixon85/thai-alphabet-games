@@ -113,6 +113,8 @@ function resetProgress() {
         <p id="keep-awake-hint" class="hint">{{ t('settings.keepAwakeHint') }}</p>
       </fieldset>
 
+      <ProgressFileSettings />
+
       <fieldset>
         <legend>{{ t('settings.progress') }}</legend>
         <p>{{ t('settings.resetHelp', { word: resetWord }) }}</p>
@@ -136,7 +138,7 @@ function resetProgress() {
   gap: $space-5;
 }
 
-fieldset {
+:deep(fieldset) {
   @include surface;
   display: grid;
   gap: $space-2;
@@ -144,14 +146,14 @@ fieldset {
   padding: $space-4 $space-5 $space-5;
 }
 
-legend {
+:deep(legend) {
   padding: 0 $space-2;
   font-family: $font-display;
   font-size: $text-lg;
   font-weight: 700;
 }
 
-.check {
+:deep(.check) {
   display: flex;
   align-items: center;
   gap: $space-3;
@@ -171,12 +173,12 @@ legend {
   gap: 0 $space-5;
 }
 
-.field-label {
+:deep(.field-label) {
   margin: $space-3 0 0;
   font-weight: 600;
 }
 
-.hint {
+:deep(.hint) {
   margin: 0;
   color: var(--muted);
   font-size: $text-sm;

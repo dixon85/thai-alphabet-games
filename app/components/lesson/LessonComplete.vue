@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { LessonRef } from '#shared/types/content'
-import { unitById } from '#content/curriculum'
+import { isGradedUnit, lessonsOf, unitById } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
 import { lessonsToday } from '~/utils/lessonPlan'
@@ -29,6 +29,10 @@ const nextLabel = computed(() => {
   return n.kind === 'practice' ? t('lessons.setPractice') : t('lesson.nextLesson')
 })
 const nextTo = computed(() => (next.value ? stepPath(next.value) : localePath('/lessons')))
+// Save reminders: at the end of a concept unit (a set's come on its results page), and in Safari on iPhone and
+// iPad after the very first lesson.
+const unitEnd = !isGradedUnit(unit) && lessonsOf(unit).at(-1)?.id === props.lesson.id
+const firstLesson = computed(() => Object.keys(progress.data.lessons).length === 1)
 const heading = ref<HTMLElement | null>(null)
 onMounted(() => heading.value?.focus())
 </script>
@@ -55,6 +59,8 @@ onMounted(() => heading.value?.focus())
         <NuxtLink :to="localePath(`/lessons/${unit.id}`)" class="btn">{{ t('lesson.backTo', { unit: unitName(unit) }) }}</NuxtLink>
       </template>
     </p>
+    <SaveCard v-if="unitEnd" reason="unit" />
+    <SaveCard v-else-if="firstLesson" reason="safariFirst" />
   </div>
 </template>
 

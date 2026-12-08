@@ -43,7 +43,9 @@
     "statVowels": "Vowels learned",
     "statGrade": "Latest set grade",
     "statLast": "Last studied",
-    "ofTotal": "{n} of {total}"
+    "ofTotal": "{n} of {total}",
+    "statSaved": "Progress file",
+    "savedNever": "Not saved yet"
   },
   "about": {
     "title": "About @:{'site.name'}",
@@ -657,13 +659,13 @@
     "soundHint": "Letters are read by your device's Thai voice until native-speaker recordings are added.",
     "keepAwake": "Keep speakers awake",
     "keepAwakeHint": "Stops the start of sounds being cut off on some monitors and Bluetooth headphones. Plays a tone too low to hear while a page with sound is open, so your browser may show a sound icon on the tab.",
-    "progress": "Progress",
-    "resetHelp": "This deletes your saved progress and best scores in this browser. It can't be undone. Type “{word}” to confirm.",
+    "progress": "Reset progress",
+    "resetHelp": "This deletes your saved progress and best scores in this browser. Save a progress file first if you might want them back. Type “{word}” to confirm.",
     "resetLabel": "Type “{word}” to confirm",
     "resetWord": "reset",
     "reset": "Reset progress",
     "resetDone": "Your progress has been reset.",
-    "savedHint": "Settings and progress are stored only in this browser.",
+    "savedHint": "Settings and progress are stored in this browser. A progress file keeps a copy and moves them to another device.",
     "keyboardLayout": "Your keyboard",
     "keyboardLayouts": {
       "auto": "Automatic",
@@ -921,7 +923,9 @@
     "keyboardAnyway": "Do it anyway",
     "nextUp": "Next up",
     "practiceNext": "Set practice next",
-    "resumeShort": "Resume"
+    "resumeShort": "Resume",
+    "haveFile": "Learning on another device too? Bring your progress here with a progress file:",
+    "loadFile": "Load a progress file"
   },
   "lessonSlides": {
     "concept": {
@@ -1305,5 +1309,54 @@
       "comment": "Other comments"
     },
     "nothing": "There's nothing to check yet. The voice audition will appear here once Ben has made it."
+  },
+  "progressFile": {
+    "heading": "Progress file",
+    "explain": "Your progress is saved in this browser only. A progress file is your own copy: keep it safe, or load it on another device to carry on there. Loading adds the file's progress to this browser's, so nothing is lost.",
+    "fileType": "Progress file",
+    "shareTitle": "My Thai Alphabet progress",
+    "neverSaved": "Not saved to a file yet.",
+    "lastSaved": "Last saved {when}.",
+    "justNow": "just now",
+    "save": "Save progress file",
+    "chooseBackup": "Choose backup file",
+    "updateBackup": "Update backup file",
+    "send": "Send to myself",
+    "load": "Load a progress file",
+    "more": "More options",
+    "downloaded": "Saved as {name}, in your downloads.",
+    "backedUp": "Your backup file {name} is up to date.",
+    "shared": "Sent. Keep it somewhere you can find it on your other devices.",
+    "failed": "That didn't work. Try again, or use Send to myself.",
+    "previewLabel": "The chosen progress file",
+    "preview": {
+      "saved": "Saved on {date}",
+      "file": "In the file: lessons done {lessons} · sets practised {sets}",
+      "browser": "In this browser: lessons done {lessons} · sets practised {sets}",
+      "combine": "Loading combines the two: every lesson, result and best score from either is kept.",
+      "load": "Load and combine",
+      "cancel": "Cancel"
+    },
+    "refused": {
+      "damaged": "This file can't be loaded: it isn't a progress file, or it's damaged. Nothing has changed.",
+      "newer": "This file was saved by a newer version of the app. Reload this page to get the newest version, then try again. Nothing has changed."
+    },
+    "loaded": "Progress loaded. Lessons done now: {lessons}.",
+    "undo": "Undo",
+    "backupSetting": "Keep my backup file up to date",
+    "backupHint": "Your first save asks where to keep the file. After that, it's updated at the end of each set without asking.",
+    "backupFile": "Backup file: {name}. Updated at the end of each set.",
+    "changeFile": "Change file",
+    "card": {
+      "unitHeading": "Keep your progress safe",
+      "unitBody": "Your progress is saved in this browser only. Save a progress file to keep a copy, or to continue on another device.",
+      "permissionBody": "Your browser wants permission again before updating your backup file, {name}.",
+      "safariFirstHeading": "Safari can delete your progress",
+      "safariFirstBody": "On iPhone and iPad, Safari deletes a website's saved data if you don't visit it for 7 days. Save a progress file now and then, and you can always bring your progress back.",
+      "safariAwayHeading": "Save your progress now",
+      "safariAwayBody": "It's been {days} days since your last visit. Safari deletes a website's saved data after 7 days away, so save a progress file to keep yours safe.",
+      "backedUpHeading": "Progress backed up",
+      "doneHeading": "Progress saved"
+    }
   }
 }

@@ -30,8 +30,8 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.1.2 Keyboard basics and clean output | Bumps on F and J on every keyboard; Find the bumps marks both keys; A colour for each finger fills the home row and shows both hands; ◌ under lone Thai marks in text; no build warnings; WebKit end-to-end fixes; full deploy guide | Done |
 | 5.2 AI voice clips | Generation script (Google Cloud Chirp 3 HD), voice audition, clip review page for the Thai friend; Worker renamed `thai-alphabet-games` | Done |
 | 5.2.1 Clearer review page, sara for AI voices | The first voice in the audition starts open; the empty clip list says the clips come once a voice is chosen. The AI clips read vowel names as สระอา (Chirp 3 HD read สะหระ as sà-hà-rà); `pnpm voices try` compares spellings | Done |
-| 5.3 Progress file | Save and load (combine, then Undo), Send to myself, backup file, save card, Safari reminders, persistent storage | |
-| 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to | |
+| 5.3 Progress file | Save and load (combine, then Undo), Send to myself, backup file, save card, Safari reminders, persistent storage; last saved on the home page | Done |
+| 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to (also on Safari's save cards) | |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
 | 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
 | 6.2 Performance, security and docs | Lighthouse CI budgets, Observatory A+, `pnpm audit` in CI, Nitro v3 or v2, handover docs | |
@@ -91,9 +91,9 @@ The end-to-end tests need Playwright's browsers once: `pnpm exec playwright inst
 | Kind | Tool | What it covers | Why this tool |
 | --- | --- | --- | --- |
 | Static checks | vue-tsc (`nuxt typecheck`), ESLint | Type errors in every `.ts` and `.vue` file; code rules (including the 300-line script limit) | Catch whole classes of mistakes without running anything |
-| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans, speech text, message rules, build headers; the voice-clip plan, and that every clip matches the app's current text | No browser needed, so hundreds of tests run in seconds |
-| Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card, the keyboard and the clip review list, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
-| End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address (the clip review page included) and after a refresh, 404s, headers, the Content-Security-Policy | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
+| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans, speech text, message rules, build headers; the progress file (format, checks, combining); the voice-clip plan, and that every clip matches the app's current text | No browser needed, so hundreds of tests run in seconds |
+| Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card, the keyboard, the save card, Settings → Progress file and the clip review list, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
+| End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address (the clip review page included) and after a refresh, 404s, headers, the Content-Security-Policy; a progress file saved in one browser and loaded in another | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
 
 Stage 6 adds accessibility checks (axe in Playwright), Lighthouse CI, a pseudo-locale test and coverage.
 

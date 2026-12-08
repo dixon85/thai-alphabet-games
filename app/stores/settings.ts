@@ -29,6 +29,23 @@ export interface Settings {
   /** One-time tips already shown (e.g. 'device-keyboard'), which then shrink to a ? button. */
   seenTips: string[]
   updatedAt: number
+  /** Epoch ms of the last change to a personal setting: which copy wins when a progress file is loaded. */
+  personalUpdatedAt: number
+}
+
+/**
+ * Settings that belong to the device, not the learner: they suit this device's speakers, voices and keyboard,
+ * so they stay here and are left out of the progress file. Everything else is personal and travels with it.
+ */
+export const DEVICE_SETTINGS = ['voiceName', 'speechRate', 'keepSpeakersAwake', 'keyboardLayout'] as const
+type DeviceSetting = (typeof DEVICE_SETTINGS)[number]
+
+/** The settings saved in the progress file. */
+export type PersonalSettings = Omit<Settings, DeviceSetting | 'updatedAt'>
+
+export function personalSettings(settings: Settings): PersonalSettings {
+  const { voiceName: _v, speechRate: _r, keepSpeakersAwake: _k, keyboardLayout: _l, updatedAt: _u, ...personal } = settings
+  return personal
 }
 
 const VERSION = 1
@@ -45,6 +62,7 @@ export const defaultSettings = (): Settings => ({
   keyboardLayout: 'auto',
   seenTips: [],
   updatedAt: 0,
+  personalUpdatedAt: 0,
 })
 
 export const useSettingsStore = defineStore('settings', () => {
@@ -60,9 +78,18 @@ export const useSettingsStore = defineStore('settings', () => {
 
   const save = debounce(() => saveStored('settings', VERSION, settings.value), 300)
 
-  function update(patch: Partial<Omit<Settings, 'updatedAt'>>) {
-    settings.value = { ...settings.value, ...patch, updatedAt: Date.now() }
+  function update(patch: Partial<Omit<Settings, 'updatedAt' | 'personalUpdatedAt'>>) {
+    const now = Date.now()
+    const personal = Object.keys(patch).some(k => !(DEVICE_SETTINGS as readonly string[]).includes(k))
+    settings.value = { ...settings.value, ...patch, updatedAt: now, ...(personal ? { personalUpdatedAt: now } : {}) }
     save()
+  }
+
+  /** Puts in settings combined with a progress file, or back as they were (Undo). Saved at once. */
+  function replace(next: Settings) {
+    settings.value = next
+    save()
+    save.flush()
   }
 
   function setGameOption(game: GameId, key: string, value: GameOptionValue) {
@@ -79,5 +106,5 @@ export const useSettingsStore = defineStore('settings', () => {
     save()
   }
 
-  return { settings, loaded, load, update, setGameOption, reset, markTipSeen, flush: save.flush }
+  return { settings, loaded, load, update, replace, setGameOption, reset, markTipSeen, flush: save.flush }
 })

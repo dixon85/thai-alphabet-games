@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 import type { Attempt, GameId, LessonRecord, Mastery, PlacementResult, UnitResult } from '#shared/types/progress'
 import { applyAnswer, placementMastery } from '#shared/utils/mastery'
 import type { InputMethod } from '~/utils/inputMethod'
-import { debounce, loadStored, removeStored, saveStored } from '~/utils/storage'
+import { MAX_ATTEMPTS, validateSavedProgress } from '~/utils/progressFile'
+import { debounce, loadStored, removeStored, saveStored, setAside } from '~/utils/storage'
 
 /** A lesson left part-way, to resume at the same step. */
 export interface OpenLesson { lessonId: string, step: number, at: number }
@@ -32,18 +33,22 @@ export interface ProgressData {
   openPractice: OpenPractice | null
   /** Weak items carried into a unit's set practice ("Next set with review"), by unit id. */
   carryOver: Record<string, string[]>
+  /**
+   * Epoch ms of the last change to what the progress file carries (not a lesson left part-way): tells whether
+   * there is progress the last saved file doesn't have, and which copy is newer when a file is loaded.
+   */
+  updatedAt: number
 }
 
 const VERSION = 1
-/** Keep the newest attempts only, so browser storage never fills up. */
-const MAX_ATTEMPTS = 5000
 
 /** Games whose answers are key presses; they have their own weakest-letters drill (typingWeakest). */
 export const TYPING_GAMES: readonly GameId[] = ['typing-dojo', 'letter-rain']
 
-const empty = (): ProgressData => ({
-  bests: {}, attempts: [], lessons: {}, results: [], mastery: {}, placement: null, typing: null, openLesson: null, openPractice: null, carryOver: {},
+export const emptyProgress = (): ProgressData => ({
+  bests: {}, attempts: [], lessons: {}, results: [], mastery: {}, placement: null, typing: null, openLesson: null, openPractice: null, carryOver: {}, updatedAt: 0,
 })
+const empty = emptyProgress
 
 /** Games where a lower number is better. */
 const LOWER_IS_BETTER: readonly GameId[] = ['memory']
@@ -54,14 +59,23 @@ export const useProgressStore = defineStore('progress', () => {
   /** Bumped on every load, so pages reading progress can tell the browser data has arrived. */
   const hydrated = ref(0)
 
+  /** Stored progress goes through the same checks as a progress file; a damaged copy is set aside, not used. */
   function load() {
     const stored = loadStored<ProgressData>('progress', VERSION)
-    if (stored) data.value = { ...empty(), ...stored, bests: stored.bests ?? {} }
+    const valid = stored ? validateSavedProgress(stored) : null
+    if (stored && !valid) setAside('progress')
+    if (stored && valid) data.value = { ...empty(), ...valid, openLesson: stored.openLesson ?? null, openPractice: stored.openPractice ?? null }
     hydrated.value += 1
     loaded.value = true
   }
 
   const save = debounce(() => saveStored('progress', VERSION, data.value), 300)
+
+  /** Saves a change to what the progress file carries. */
+  function changed() {
+    data.value.updatedAt = Date.now()
+    save()
+  }
 
   /** Save answers and update how well each item is known. Placement answers only set a starting point. */
   function recordAttempts(attempts: readonly Attempt[]) {
@@ -79,7 +93,7 @@ export const useProgressStore = defineStore('progress', () => {
       mastery[a.itemId] = applyAnswer(mastery[a.itemId], a.correct, a.at)
     }
     data.value.mastery = mastery
-    save()
+    changed()
   }
 
   /** A lesson finished. Keeps the best accuracy and the first completion date. */
@@ -95,7 +109,7 @@ export const useProgressStore = defineStore('progress', () => {
       },
     }
     if (data.value.openLesson?.lessonId === lessonId) data.value.openLesson = null
-    save()
+    changed()
   }
 
   function setOpenLesson(open: OpenLesson | null) {
@@ -115,17 +129,17 @@ export const useProgressStore = defineStore('progress', () => {
     if (carry && carry.items.length) carryOver[carry.unitId] = carry.items
     data.value.carryOver = carryOver
     data.value.openPractice = null
-    save()
+    changed()
   }
 
   function setPlacement(placement: PlacementResult | null) {
     data.value.placement = placement
-    save()
+    changed()
   }
 
   function setTyping(answer: ProgressData['typing']) {
     data.value.typing = answer
-    save()
+    changed()
   }
 
   const key = (game: GameId, level: string, input?: InputMethod) => (input ? `${game}:${level}:${input}` : `${game}:${level}`)
@@ -138,7 +152,7 @@ export const useProgressStore = defineStore('progress', () => {
     const isBest = best === undefined || (lower ? result < best : result > best)
     if (isBest) {
       data.value.bests = { ...data.value.bests, [k]: result }
-      save()
+      changed()
     }
     return isBest
   }
@@ -167,8 +181,16 @@ export const useProgressStore = defineStore('progress', () => {
     removeStored('progress')
   }
 
+  /** Puts in progress combined with a progress file, or back as it was (Undo). Saved at once. */
+  function replace(next: ProgressData) {
+    data.value = next
+    hydrated.value += 1
+    save()
+    save.flush()
+  }
+
   return {
     data, loaded, hydrated, load, recordAttempts, recordFreestyle, bestFor, hardestBest, hasBestFor,
-    completeLesson, setOpenLesson, setOpenPractice, addResult, setPlacement, setTyping, reset, flush: save.flush,
+    completeLesson, setOpenLesson, setOpenPractice, addResult, setPlacement, setTyping, reset, replace, flush: save.flush,
   }
 })

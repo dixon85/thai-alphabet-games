@@ -53,6 +53,7 @@ onMounted(() => heading.value?.focus())
           <NuxtLink :to="repeatTo" class="btn">{{ t('results.repeat') }}</NuxtLink>
         </template>
       </p>
+      <SaveCard reason="unit" />
 
       <h2>{{ t('results.itemsHeading') }}</h2>
       <table class="results__table">

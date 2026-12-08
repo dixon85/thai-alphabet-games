@@ -11,6 +11,7 @@ const { t } = useI18n()
       <h1>{{ t('lessons.heading') }}</h1>
       <p class="lede">{{ t('lessons.lede') }}</p>
     </header>
+    <SaveCard reason="safariAway" />
     <PathStart />
     <section aria-labelledby="units-heading" class="path__units">
       <h2 id="units-heading">{{ t('lessons.unitsHeading') }}</h2>

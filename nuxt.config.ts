@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { allLessons, isGradedUnit, units } from './content/curriculum'
+import { version } from './package.json'
 import { isIndexableSite } from './shared/utils/siteIndexing'
 
 // The site's public address, set in the build environment (Workers Builds: NUXT_PUBLIC_SITE_URL). It is used for
@@ -108,6 +109,8 @@ export default defineNuxtConfig({
       // Fixed at build time: the generated pages carry their robots meta and Cloudflare's _headers carries
       // X-Robots-Tag, both decided by this flag.
       indexable,
+      // Written into every progress file, so a file can be traced to the app that saved it.
+      appVersion: version,
     },
   },
 

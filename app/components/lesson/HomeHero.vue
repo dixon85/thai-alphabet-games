@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { allLessons, unitById } from '#content/curriculum'
 import { bestResult } from '~/utils/lessonPlan'
+import { timeAgo } from '~/utils/relativeTime'
 
 // The home page's main action. The prerendered page (and a new learner) gets Start Lessons; once saved progress
 // shows lessons done, it becomes Continue Lessons with where they are and a few stats. Space is reserved for the
@@ -27,6 +28,11 @@ const lastStudied = computed(() => {
   // In the locale's own language tag (en-GB: 29 Nov 2026).
   return times.length ? new Intl.DateTimeFormat(localeProperties.value.language, { dateStyle: 'medium' }).format(Math.max(...times)) : null
 })
+const file = useProgressFile()
+const savedWhen = computed(() => {
+  const at = file.meta.value.lastSavedAt
+  return at === null ? t('home.savedNever') : timeAgo(at, Date.now(), localeProperties.value.language ?? 'en', t('progressFile.justNow'))
+})
 // "Set 2 · ฉ chɔ̌ɔ chìng": the same Next up as /lessons.
 const nextLabel = computed(() => (next.value ? stepLabel(next.value) : null))
 </script>
@@ -45,6 +51,7 @@ const nextLabel = computed(() => (next.value ? stepLabel(next.value) : null))
       <div><dt>{{ t('home.statVowels') }}</dt><dd>{{ learned.vowels }}</dd></div>
       <div v-if="latest"><dt>{{ t('home.statGrade') }}</dt><dd>{{ latest.grade }} · {{ latest.unit }}</dd></div>
       <div v-if="lastStudied"><dt>{{ t('home.statLast') }}</dt><dd>{{ lastStudied }}</dd></div>
+      <div v-if="file.metaLoaded.value"><dt>{{ t('home.statSaved') }}</dt><dd><NuxtLink :to="`${localePath('/settings')}#progress-file`">{{ savedWhen }}</NuxtLink></dd></div>
     </dl>
     <p v-else class="hero-cta__about">{{ t('home.pathAbout') }}</p>
   </div>

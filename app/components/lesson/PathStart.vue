@@ -46,6 +46,9 @@ onMounted(() => {
         <NuxtLink :to="localePath('/lessons/check')" class="btn">{{ t('lessons.checkStart') }}</NuxtLink>
       </p>
       <p class="start__hint">{{ t('lessons.checkHint') }}</p>
+      <p class="start__hint">
+        {{ t('lessons.haveFile') }} <NuxtLink :to="`${localePath('/settings')}#progress-file`">{{ t('lessons.loadFile') }}</NuxtLink>
+      </p>
     </template>
     <template v-else-if="progress.loaded">
       <h2>{{ next ? t('lessons.nextHeading') : t('lessons.allDone') }}</h2>
