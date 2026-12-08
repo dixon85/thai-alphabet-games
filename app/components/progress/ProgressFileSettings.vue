@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { countLessonsDone } from '#content/curriculum'
 import type { SaveOutcome } from '~/composables/useProgressFile'
 import type { ParseResult } from '~/utils/progressFile'
 import { summarize } from '~/utils/progressFile'
@@ -62,7 +63,7 @@ function load() {
   if (!read.value?.ok) return
   file.apply(read.value)
   read.value = null
-  loaded.value = Object.keys(progress.data.lessons).length
+  loaded.value = countLessonsDone(progress.data.lessons)
 }
 function undo() {
   file.undo()

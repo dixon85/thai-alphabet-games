@@ -74,6 +74,14 @@ export function lessonsOf(unit: Unit): LessonRef[] {
 export const allLessons: readonly LessonRef[] = units.flatMap(lessonsOf)
 export const lessonById: ReadonlyMap<string, LessonRef> = new Map(allLessons.map(l => [l.id, l]))
 
+/**
+ * How many of the recorded lessons still exist. A record whose lesson was renamed or removed (it would need an
+ * id migration: tests/unit/ids.test.ts) never counts, so it can't inflate "Lessons done".
+ */
+export function countLessonsDone(done: Readonly<Record<string, unknown>>): number {
+  return Object.keys(done).filter(id => lessonById.has(id)).length
+}
+
 /** Units that end with set practice and a graded result. */
 export const isGradedUnit = (unit: Unit) => unit.kind === 'set' || unit.kind === 'vowelSet'
 

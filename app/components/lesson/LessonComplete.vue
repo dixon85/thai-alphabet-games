@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { LessonRef } from '#shared/types/content'
-import { isGradedUnit, lessonsOf, unitById } from '#content/curriculum'
+import { countLessonsDone, isGradedUnit, lessonsOf, unitById } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
 import { lessonsToday } from '~/utils/lessonPlan'
@@ -32,9 +32,17 @@ const nextTo = computed(() => (next.value ? stepPath(next.value) : localePath('/
 // Save reminders: at the end of a concept unit (a set's come on its results page), and in Safari on iPhone and
 // iPad after the very first lesson.
 const unitEnd = !isGradedUnit(unit) && lessonsOf(unit).at(-1)?.id === props.lesson.id
-const firstLesson = computed(() => Object.keys(progress.data.lessons).length === 1)
+const firstLesson = computed(() => countLessonsDone(progress.data.lessons) === 1)
 const heading = ref<HTMLElement | null>(null)
-onMounted(() => heading.value?.focus())
+
+// The backup file (Chrome and Edge on computers) is updated after every lesson, without asking. If Chrome wants
+// permission again (after a restart), nothing is asked here: the save card at the end of the set asks once.
+const file = useProgressFile()
+const backedUp = ref(false)
+onMounted(async () => {
+  heading.value?.focus()
+  if (!unitEnd) backedUp.value = (await file.autoBackup()) === 'written'
+})
 </script>
 
 <template>
@@ -59,12 +67,19 @@ onMounted(() => heading.value?.focus())
         <NuxtLink :to="localePath(`/lessons/${unit.id}`)" class="btn">{{ t('lesson.backTo', { unit: unitName(unit) }) }}</NuxtLink>
       </template>
     </p>
+    <p v-if="backedUp" class="complete__backup"><span aria-hidden="true">✓</span> {{ t('progressFile.backupUpdated') }}</p>
     <SaveCard v-if="unitEnd" reason="unit" />
     <SaveCard v-else-if="firstLesson" reason="safariFirst" />
   </div>
 </template>
 
 <style scoped lang="scss">
+.complete__backup {
+  margin: 0;
+  color: var(--muted);
+  font-size: $text-sm;
+}
+
 .complete {
   display: grid;
   justify-items: center;

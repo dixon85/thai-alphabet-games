@@ -38,6 +38,8 @@ const env = ref({ backup: false, share: false, safari: false })
 let undoState: { progress: ProgressData, settings: Settings } | null = null
 const canUndo = ref(false)
 
+const jsonCopy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
+
 function saveMeta() {
   saveStored(META_KEY, META_VERSION, meta.value)
 }
@@ -186,7 +188,10 @@ export function useProgressFile() {
 
   /** Combines a read file with the browser's progress. Undo restores what was there before. */
   function apply(parsed: Extract<ParseResult, { ok: true }>) {
-    undoState = { progress: structuredClone(toRaw(progress.data)), settings: structuredClone(toRaw(settings.settings)) }
+    // A JSON copy, not structuredClone: once anything has changed during the visit, the stores hold Vue's
+    // tracked objects inside plain ones, which structuredClone can't copy (it threw, and Load did nothing).
+    // Both stores are saved as JSON, so a JSON copy is always exact.
+    undoState = { progress: jsonCopy(progress.data), settings: jsonCopy(settings.settings) }
     progress.replace(mergeProgress(progress.data, parsed.file.progress))
     const personal = mergePersonalSettings(personalSettings(settings.settings), parsed.file.settings)
     settings.replace({ ...settings.settings, ...personal })

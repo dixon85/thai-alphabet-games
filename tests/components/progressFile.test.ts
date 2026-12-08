@@ -119,3 +119,26 @@ describe('settings that travel with the learner', () => {
     settings.update({ theme: 'system' })
   })
 })
+
+describe('loading after playing', () => {
+  it('works after lessons in the same visit, twice, and Undo restores the first state', async () => {
+    const progress = useProgressStore()
+    // Finishing lessons leaves Vue's tracked objects inside the store's data; the Undo copy must cope.
+    progress.completeLesson('set-1/kho_khai', 1, 1)
+    progress.completeLesson('set-1/ngo_ngu', 1, 1)
+    const before = Object.keys(progress.data.lessons).sort()
+    const w = await mountSuspended(ProgressFileSettings)
+    const input = w.find('input[type="file"]')
+    for (const id of ['set-1/cho_chan', 'set-1/kho_khwai']) {
+      Object.defineProperty(input.element, 'files', { value: [fileWith({ [id]: lesson(T0 + 5) })], configurable: true })
+      await input.trigger('change')
+      await flushPromises()
+      await w.findAll('button').find(b => b.text() === 'Load and combine')!.trigger('click')
+      expect(progress.data.lessons).toHaveProperty(id)
+    }
+    await w.findAll('button').find(b => b.text() === 'Undo')!.trigger('click')
+    expect(Object.keys(progress.data.lessons)).not.toContain('set-1/kho_khwai')
+    expect(Object.keys(progress.data.lessons)).toContain('set-1/cho_chan')
+    expect(before.every(id => id in progress.data.lessons)).toBe(true)
+  })
+})

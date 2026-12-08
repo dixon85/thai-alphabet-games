@@ -59,9 +59,27 @@ function speak(text: string, voiceName: string | null, rate: number): boolean {
   }
 }
 
+/** The clip playing now. Each new sound stops it, so fast typing never layers clips. */
+let current: HTMLAudioElement | null = null
+
+/** Stops whatever is sounding: a clip, or the device voice. */
+function stopAll() {
+  if (current) {
+    current.pause()
+    current = null
+  }
+  try {
+    const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
+    if (synth && (synth.speaking || synth.pending)) synth.cancel()
+  }
+  catch { /* no speech */ }
+}
+
 async function playRecording(itemId: string): Promise<boolean> {
   try {
-    await new Audio(`/audio/${itemId}.mp3`).play()
+    const audio = new Audio(`/audio/${itemId}.mp3`)
+    current = audio
+    await audio.play()
     return true
   }
   catch {
@@ -109,6 +127,7 @@ export function useAudio() {
     const mine = ++playCount
     await keepAwakeReady()
     if (mine !== playCount) return 'none'
+    stopAll()
     if (recordedItems.has(itemId) && await playRecording(itemId)) return 'recording'
     const spoken = text ?? spokenText(itemId)
     if (spoken && speak(spoken, settings.settings.voiceName, settings.settings.speechRate)) return 'voice'

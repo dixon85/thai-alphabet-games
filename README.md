@@ -31,6 +31,8 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.2 AI voice clips | Generation script (Google Cloud Chirp 3 HD), voice audition, clip review page for the Thai friend; Worker renamed `thai-alphabet-games` | Done |
 | 5.2.1 Clearer review page, sara for AI voices | The first voice in the audition starts open; the empty clip list says the clips come once a voice is chosen. The AI clips read vowel names as สระอา (Chirp 3 HD read สะหระ as sà-hà-rà); `pnpm voices try` compares spellings | Done |
 | 5.3 Progress file | Save and load (combine, then Undo), Send to myself, backup file, save card, Safari reminders, persistent storage; last saved on the home page | Done |
+| 5.3.1 Progress file fixes | Load and combine works after playing (the Undo copy); backup file updated after every lesson; id guard test (tests/unit/ids.test.ts); Lessons done counts only lessons that exist; a new sound stops the last (no overlapping clips) | Done |
+| 5.3.2 Lesson practice | Listening Quiz keys; Class Sort and the other lesson games mix letters (the new one about half the time, never three in a row); Typing Dojo's support fades within the step; sound-only clips | |
 | 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to (also on Safari's save cards) | |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
 | 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |

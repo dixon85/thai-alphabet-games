@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { allLessons, unitById } from '#content/curriculum'
+import { allLessons, countLessonsDone, unitById } from '#content/curriculum'
 import { bestResult } from '~/utils/lessonPlan'
 import { timeAgo } from '~/utils/relativeTime'
 
@@ -13,7 +13,7 @@ const next = useNextStep()
 const { stepPath, stepLabel, unitName } = usePathNames()
 
 const started = computed(() => progress.loaded && (Object.keys(progress.data.lessons).length > 0 || progress.data.placement !== null))
-const done = computed(() => Object.keys(progress.data.lessons).length)
+const done = computed(() => countLessonsDone(progress.data.lessons))
 const learned = computed(() => {
   const lessons = allLessons.filter(l => progress.data.lessons[l.id])
   return { letters: lessons.filter(l => l.kind === 'letter').length, vowels: lessons.filter(l => l.kind === 'vowel').length }

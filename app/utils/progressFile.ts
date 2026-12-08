@@ -6,6 +6,7 @@
 // `progress` and `settings` use the same envelope as browser storage (utils/storage.ts). Settings hold the
 // personal settings only; device settings (voice, speech speed, keep speakers awake, keyboard layout) stay on
 // the device. A lesson or set practice left part-way isn't saved: it resumes only where it was left.
+import { countLessonsDone } from '#content/curriculum'
 import type { Attempt, AttemptContext, GameId, LessonRecord, Mastery, PlacementResult, UnitResult } from '#shared/types/progress'
 import type { ProgressData } from '~/stores/progress'
 import type { PersonalSettings } from '~/stores/settings'
@@ -255,7 +256,7 @@ export interface ProgressSummary {
 export function summarize(progress: Pick<SavedProgress, 'lessons' | 'results'>): ProgressSummary {
   const times = Object.values(progress.lessons).map(l => l.at)
   return {
-    lessons: Object.keys(progress.lessons).length,
+    lessons: countLessonsDone(progress.lessons),
     sets: new Set(progress.results.map(r => r.unitId)).size,
     lastStudied: times.length ? Math.max(...times) : null,
   }

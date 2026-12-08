@@ -1344,8 +1344,8 @@
     "loaded": "Progress loaded. Lessons done now: {lessons}.",
     "undo": "Undo",
     "backupSetting": "Keep my backup file up to date",
-    "backupHint": "Your first save asks where to keep the file. After that, it's updated at the end of each set without asking.",
-    "backupFile": "Backup file: {name}. Updated at the end of each set.",
+    "backupHint": "Your first save asks where to keep the file. After that, it's updated after every lesson and set without asking.",
+    "backupFile": "Backup file: {name}. Updated after every lesson and set.",
     "changeFile": "Change file",
     "card": {
       "unitHeading": "Keep your progress safe",
@@ -1357,6 +1357,7 @@
       "safariAwayBody": "It's been {days} days since your last visit. Safari deletes a website's saved data after 7 days away, so save a progress file to keep yours safe.",
       "backedUpHeading": "Progress backed up",
       "doneHeading": "Progress saved"
-    }
+    },
+    "backupUpdated": "Backup file updated."
   }
 }
