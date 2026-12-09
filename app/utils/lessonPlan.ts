@@ -8,7 +8,7 @@ import { words } from '#content/words'
 import { needScore } from '#shared/utils/mastery'
 import { drill } from './drills'
 import type { TypingHelp, TypingPart } from './typing'
-import { isCombining, isConsonant } from './thaiText'
+import { noRepeats, poolsFrom, syllableGroup } from './syllableDrill'
 import { keyForChar } from './kedmanee'
 import { matchableVowels } from './questions'
 import { shuffle, type Rng } from './random'
@@ -250,30 +250,39 @@ export function mixWith(newChars: readonly string[], known: readonly string[], w
 }
 
 /**
- * One stage of a lesson's typing: the new character(s) every other key, never twice in a row, with other
- * known keys between, chosen with the weakest first more often. Space-separated, so each key is said and
- * marked on its own. The first stage starts with the new character; later ones start with another key, so
- * the new one never follows itself across the space between stages. A mark (่ ิ) sits on a consonant.
+ * One stage of a lesson's typing (Stage 5.3.4): groups of 2–4 keys in syllable shapes (utils/syllableDrill.ts),
+ * a group with the new key, then one of other known keys (the weakest most often), and so on, so the new key
+ * comes up three times (twice each for a vowel typed with several keys) and never twice running, even across
+ * a space. The first stage starts with the new key; later ones with a known group. `after` is the last key of
+ * the stage before.
  */
 export function stageText(newChars: readonly string[], others: readonly string[], startWithNew: boolean, rng: Rng = Math.random, after?: string): string {
   const count = newChars.length === 1 ? TARGETS_PER_STAGE : newChars.length * 2
   const targets = Array.from({ length: count }, (_, i) => newChars[i % newChars.length]!)
-  const fillers = others.length ? others : HOME_ROW.split('').filter(c => !newChars.includes(c))
-  const out: string[] = []
-  // The key typed just before this stage (the last of the one before), so it isn't repeated across the gap.
-  let last: string | undefined = after ? [...after].at(-1) : undefined
-  const filler = () => {
-    // Earlier entries (the weak keys) are twice as likely; never the same filler twice running.
-    const weighted = fillers.flatMap((c, i) => (i < 3 ? [c, c] : [c])).filter(c => c !== last || fillers.length === 1)
-    last = weighted[Math.floor(rng() * weighted.length)]!
-    return last
+  const pools = poolsFrom(others.length ? others : HOME_ROW.split('').filter(c => !newChars.includes(c)))
+  let text = ''
+  for (let tries = 0; tries < 30; tries++) {
+    const groups: string[] = []
+    let last = after ? [...after].at(-1) : undefined
+    const add = (key: string | null) => {
+      const g = syllableGroup(key, pools, rng, last)
+      groups.push(g)
+      last = [...g].at(-1)
+    }
+    for (const target of targets) {
+      if (startWithNew) {
+        add(target)
+        add(null)
+      }
+      else {
+        add(null)
+        add(target)
+      }
+    }
+    text = groups.join(' ')
+    if (noRepeats(`${after ?? ''}${text}`)) break
   }
-  for (const target of targets) {
-    if (startWithNew) out.push(target, filler())
-    else out.push(filler(), target)
-  }
-  const consonants = [...fillers, ...newChars].filter(isConsonant)
-  return out.map(c => (isCombining(c) ? `${consonants.length ? consonants[Math.floor(rng() * consonants.length)]! : 'ก'}${c}` : c)).join(' ')
+  return text
 }
 
 /** Keyboard basics drills: home row in finger order, reach-and-return, then home-row words. */
@@ -426,19 +435,25 @@ export function practiceGames(unit: Unit, carry: readonly string[], listening: b
 
 /**
  * Set practice's typing: on your own throughout (each lesson already ended that way), every key of the set
- * twice, shuffled so no key comes twice in a row, each name said after it's typed. A mark sits on one of the
- * set's consonants.
+ * twice, each in a group of 2–4 keys shaped like a syllable around the set's own letters, shuffled so no key
+ * comes twice running. Each name is said after it's typed.
  */
 export function practiceTypingText(chars: readonly string[], rng: Rng = Math.random): TypingPart[] {
   const unique = [...new Set(chars)]
-  let order: string[] = []
-  // A few shuffles find an order without neighbours; with one key there is no other choice.
-  for (let tries = 0; tries < 20; tries++) {
-    order = shuffle([...unique, ...unique], rng)
-    if (unique.length < 2 || order.every((c, i) => c !== order[i - 1])) break
+  const pools = poolsFrom([...unique, ...HOME_ROW])
+  let text = ''
+  for (let tries = 0; tries < 30; tries++) {
+    const order = shuffle([...unique, ...unique], rng)
+    const groups: string[] = []
+    let last: string | undefined
+    for (const key of order) {
+      const g = syllableGroup(key, pools, rng, last)
+      groups.push(g)
+      last = [...g].at(-1)
+    }
+    text = groups.join(' ')
+    if (noRepeats(text)) break
   }
-  const consonants = unique.filter(isConsonant)
-  const text = order.map(c => (isCombining(c) ? `${consonants.length ? consonants[Math.floor(rng() * consonants.length)]! : 'ก'}${c}` : c)).join(' ')
   return [{ text, say: 'keys', help: 'hard', sayAfter: true }]
 }
 

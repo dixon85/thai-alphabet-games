@@ -623,7 +623,8 @@
       "medium": "Keyboard only: find the key",
       "hard": "On your own",
       "expert": "On your own"
-    }
+    },
+    "homeNote": "Fingers back on the bumps (F and J), then find the key with the finger of its colour."
   },
   "letterRain": {
     "poolLabel": "Letters",
@@ -773,7 +774,8 @@
     "index": "index finger",
     "thumb": "thumb",
     "and": "+",
-    "homeRow": "Each finger on the home-row key of its own colour"
+    "homeRow": "Each finger on the home-row key of its own colour",
+    "legend": "Each colour is one finger"
   },
   "inputMethod": {
     "keys": "keyboard",

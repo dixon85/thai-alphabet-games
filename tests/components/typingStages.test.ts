@@ -84,3 +84,63 @@ describe('Typing Dojo in a lesson: support that fades', () => {
     w.unmount()
   })
 })
+
+describe('Typing Dojo in a lesson: never a key without its finger', () => {
+  const coloured = (w: { find: (s: string) => { exists: () => boolean } }) => w.find('.kb [class*="finger-"]').exists()
+
+  it('Keyboard only: keys coloured by finger, the hands as a key to the colours, then key and finger together', async () => {
+    vi.useFakeTimers()
+    const w = await mountSuspended(TypingDojo, { props: { mode: 'lesson', text: [{ text: 'กา', say: 'keys', help: 'medium' }] }, attachTo: document.body })
+    await flushPromises()
+    expect(coloured(w)).toBe(true)
+    expect(w.find('.hands').text()).toContain('Each colour is one finger')
+    expect(w.find('.kb .is-next').exists()).toBe(false)
+    vi.advanceTimersByTime(2100)
+    await flushPromises()
+    expect(w.find('.kb .is-next').exists()).toBe(true)
+    expect(w.find('.hands').text()).toContain('Left middle finger')
+    w.unmount()
+    vi.useRealTimers()
+  })
+
+  it('On your own: a mistake brings back the keyboard, the key, its finger and the home-row reminder', async () => {
+    const w = await mountSuspended(TypingDojo, { props: { mode: 'lesson', text: [{ text: 'กา', say: 'keys', help: 'hard', sayAfter: true }] }, attachTo: document.body })
+    await flushPromises()
+    expect(w.find('.kb').exists()).toBe(false)
+    expect(w.find('.hands').exists()).toBe(false)
+    press('KeyF', 'f') // ด: wrong
+    await flushPromises()
+    expect(w.find('.kb .is-next').exists()).toBe(true)
+    expect(w.find('.hands').text()).toContain('Left middle finger')
+    expect(w.find('.home-note').text()).toContain('Fingers back on the bumps')
+    press('KeyD', 'd') // ก: right, so the help goes again
+    await flushPromises()
+    expect(w.find('.kb').exists()).toBe(false)
+    expect(w.find('.home-note').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it('gives the lesson\'s own key Guided help again after two misses on your own', async () => {
+    const w = await mountSuspended(TypingDojo, {
+      props: { mode: 'lesson', focusChars: ['ก'], text: [{ text: 'กา กา', say: 'keys', help: 'hard', sayAfter: true }] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    press('KeyF', 'f') // wrong
+    press('KeyF', 'f') // wrong again
+    press('KeyD', 'd') // ก
+    press('KeyK', 'k') // า
+    press('Space', ' ')
+    await flushPromises()
+    // The next ก: Guided.
+    expect(w.find('.stage').text()).toBe('Guided: the key is marked')
+    expect(w.find('.kb .is-next').exists()).toBe(true)
+    w.unmount()
+  })
+
+  it('shows accuracy, not speed, in lessons', async () => {
+    const w = await mountSuspended(TypingDojo, { props: { mode: 'lesson', text: 'กา' }, attachTo: document.body })
+    expect(w.text()).not.toContain('wpm')
+    w.unmount()
+  })
+})

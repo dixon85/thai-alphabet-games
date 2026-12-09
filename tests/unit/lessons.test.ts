@@ -4,6 +4,7 @@ import { allLessons, lessonById, unitById } from '#content/curriculum'
 import { applyAnswer, INTERVALS, isWeak, masteryFrom, needScore, typingWeakest, weakest } from '#shared/utils/mastery'
 import { carryOverItems, findKeyDrill, learnedItems, lessonSteps, lookAlikesOf, nextStep, placementQuestions, placementResult, practiceGames, practiceTypingText, resumeStep, typeableWords, unitStatus, warmupItems, type PathState } from '~/utils/lessonPlan'
 import { quickQuestion, repeatQuestions } from '~/utils/quickQuiz'
+import { noRepeats } from '~/utils/syllableDrill'
 import { seeded } from '~/utils/random'
 
 const DAY = 86_400_000
@@ -83,31 +84,39 @@ describe('lessons', () => {
     expect(lessonSteps(lessonById.get('concept-1/final_sounds')!, { mastery: {}, now, listening: false }).map(s => s.kind)).toEqual(['warmup', 'slides', 'quiz', 'complete'])
     expect(lessonSteps(lessonById.get('keyboard/home-position')!, { mastery: {}, now, listening: false }).map(s => s.kind)).toEqual(['slides', 'typing', 'complete'])
   })
-  it('drills a new key in three stages whose help fades, mixed with other keys, then real words', () => {
-    for (let seed = 1; seed < 20; seed++) {
+  it('drills a new key in three stages whose help fades, in syllable-shaped groups, then real words', () => {
+    for (let seed = 1; seed < 40; seed++) {
       const parts = findKeyDrill(['ข'], 'set-1/kho_khai', seeded(seed), ['ด'])
       const stages = parts.filter(p => p.say === 'keys')
       expect(stages.map(p => [p.help, !!p.sayAfter])).toEqual([['easy', false], ['medium', false], ['hard', true]])
-      expect(stages[0]!.text.startsWith('ข')).toBe(true)
-      const keys = stages.map(p => p.text).join(' ').split(' ')
-      // The new key three times a stage, never twice running, even across the space between stages.
-      for (const p of stages) expect(p.text.split(' ').filter(k => k === 'ข')).toHaveLength(3)
-      keys.forEach((k, i) => i > 0 && expect(k).not.toBe(keys[i - 1]))
+      expect(stages[0]!.text.startsWith('ข') || stages[0]!.text.split(' ')[0]!.includes('ข')).toBe(true)
+      for (const p of stages) {
+        // The new key three times a stage, in groups of 2–4 keys.
+        expect([...p.text].filter(k => k === 'ข'), p.text).toHaveLength(3)
+        for (const g of p.text.split(' ')) expect([...g].length, g).toBeGreaterThanOrEqual(2)
+        for (const g of p.text.split(' ')) expect([...g].length, g).toBeLessThanOrEqual(4)
+      }
+      // Never the same key twice running, even across the spaces and stages.
+      expect(noRepeats(stages.map(p => p.text).join(' ')), stages.map(p => p.text).join(' | ')).toBe(true)
       // Real words (if any) come last, on your own, said whole.
       for (const p of parts.filter(p => p.say !== 'keys')) expect(p).toMatchObject({ say: 'words', help: 'hard' })
     }
   })
   it('puts a new mark on a consonant in the drill', () => {
     const parts = findKeyDrill(['่'], 'concept-2/mai_ek', seeded(1))
-    for (const p of parts.filter(p => p.say === 'keys')) for (const k of p.text.split(' ')) expect(k === '่').toBe(false)
+    for (const p of parts.filter(p => p.say === 'keys')) {
+      for (const g of p.text.split(' ')) {
+        const keys = [...g]
+        keys.forEach((k, i) => k === '่' && expect(keys[i - 1] && /[ก-ฮ]/.test(keys[i - 1]!), g).toBe(true))
+      }
+    }
   })
-  it('makes set practice typing unaided, every key twice, never twice running', () => {
-    for (let seed = 1; seed < 20; seed++) {
+  it('makes set practice typing unaided: every key at least twice, never twice running', () => {
+    for (let seed = 1; seed < 40; seed++) {
       const [part] = practiceTypingText(['ก', 'ข', 'ค', 'า'], seeded(seed))
       expect(part).toMatchObject({ help: 'hard', sayAfter: true, say: 'keys' })
-      const keys = part!.text.split(' ')
-      expect(keys).toHaveLength(8)
-      keys.forEach((k, i) => i > 0 && expect(k).not.toBe(keys[i - 1]))
+      for (const k of ['ก', 'ข', 'ค', 'า']) expect([...part!.text].filter(c => c === k).length, `${k} in ${part!.text}`).toBeGreaterThanOrEqual(2)
+      expect(noRepeats(part!.text), part!.text).toBe(true)
     }
   })
   it('lists only words the learner can type', () => {

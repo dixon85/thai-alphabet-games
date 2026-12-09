@@ -7,6 +7,11 @@ const props = defineProps<{
   fingers: readonly Finger[]
   /** Words in place of the finger names, when listing them all would be too long (all eight on the home row). */
   caption?: string
+  /**
+   * With no finger to show: the hands as a key to the keyboard's colours (each finger in its colour, none lit),
+   * so a learner who looks at a key can tell its finger (Typing Dojo's Keyboard only stage).
+   */
+  legend?: boolean
 }>()
 const { t } = useI18n()
 
@@ -21,13 +26,13 @@ const SHAPES: { finger: FingerName, x: number, y: number, h: number, rotate?: nu
 
 const isActive = (hand: Hand, finger: FingerName) => props.fingers.some(f => f.hand === hand && f.finger === finger)
 
-const words = computed(() => props.caption ?? props.fingers
+const words = computed(() => props.caption ?? (props.legend && !props.fingers.length ? t('fingers.legend') : props.fingers
   .map(f => t('fingers.one', { hand: t(`fingers.${f.hand}`), finger: t(`fingers.${f.finger}`) }))
-  .join(` ${t('fingers.and')} `))
+  .join(` ${t('fingers.and')} `)))
 </script>
 
 <template>
-  <figure v-if="fingers.length" class="hands">
+  <figure v-if="fingers.length || legend" class="hands">
     <svg viewBox="-4 0 244 92" class="hands__svg" aria-hidden="true" focusable="false">
       <g v-for="hand in (['left', 'right'] as const)" :key="hand" :transform="hand === 'right' ? 'translate(236 0) scale(-1 1)' : undefined">
         <rect x="2" y="50" width="94" height="38" rx="16" class="hands__palm" />

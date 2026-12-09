@@ -44,7 +44,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <TypingDojo v-if="typing" mode="lesson" :text="text" :unit-id="unitId" :full-names="fullNames ?? []" @complete="emit('complete', $event)" />
+  <TypingDojo v-if="typing" mode="lesson" :text="text" :unit-id="unitId" :full-names="fullNames ?? []" :focus-chars="chars" @complete="emit('complete', $event)" />
   <LessonStage v-else>
     <!-- The key is the heading ("า: press K"); the finger is named under the hands picture. -->
     <h2 class="find__keys">

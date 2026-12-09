@@ -21,7 +21,9 @@ const props = withDefaults(defineProps<GameProps & {
   lessonId?: string
   /** Letters (item ids) always said by their full name, never the sound only: a lesson's or set's own letters. */
   fullNames?: readonly string[]
-}>(), { mode: 'freestyle', unitId: null, lessonId: 'home', text: undefined, fullNames: () => [] })
+  /** A lesson's own characters: missed twice on your own, they get Guided help again (useTypingHelp). */
+  focusChars?: readonly string[]
+}>(), { mode: 'freestyle', unitId: null, lessonId: 'home', text: undefined, fullNames: () => [], focusChars: () => [] })
 const emit = defineEmits<{ complete: [outcome: GameOutcome] }>()
 
 const { t } = useI18n()
@@ -53,9 +55,10 @@ const lesson = computed<string>({
 // Difficulty is how much help you get. Freestyle uses the chosen level. Lessons and set practice set it per
 // stretch of text (TypingPart.help): a lesson's support fades from Easy to Hard as it goes (Stage 5.3.2).
 const levelPref = useGameOption<Level>('typing-dojo', 'level', 'easy', { remember: freestyle, allowed: LEVELS })
-const level = computed<Level>(() => (props.mode === 'freestyle' ? levelPref.value : plan.value.help[state.value.pos] ?? plan.value.help.at(-1) ?? 'easy'))
+const baseLevel = computed<Level>(() => (props.mode === 'freestyle' ? levelPref.value : plan.value.help[state.value.pos] ?? plan.value.help.at(-1) ?? 'easy'))
 /** The stage badge, when the text changes help part-way: "Guided", "Keyboard only", "On your own". */
-const stage = computed(() => (props.mode !== 'freestyle' && new Set(plan.value.help).size > 1 ? t(`typingDojo.stage.${level.value}`) : null))
+// Also when the help differs from the stretch's own (Guided help back after two misses: useTypingHelp).
+const stage = computed(() => (props.mode !== 'freestyle' && (new Set(plan.value.help).size > 1 || level.value !== baseLevel.value) ? t(`typingDojo.stage.${level.value}`) : null))
 /** Tapping or typing: decides which help applies, and which bests a round counts towards. */
 const onScreen = computed(() => tally.likely.value === 'screen')
 const phase = ref<GamePhase>(props.mode === 'freestyle' && !props.text ? 'ready' : 'playing')
@@ -85,7 +88,7 @@ function load(source: TypingText) {
   plan.value = typingPlan(source)
   state.value = newTypingState(plan.value.text)
   finished.value = null
-  mistakeHelp.value = false
+  help.reset()
 }
 
 // The lesson of the round being played, fixed when it starts. The start card's default ("the first lesson
@@ -195,7 +198,7 @@ function input(char: string, method: InputMethod) {
     flashWrong.value = true
     setTimeout(() => (flashWrong.value = false), 250)
   }
-  if (result === 'wrong') showMistakeHelp()
+  if (result === 'wrong') help.onWrong()
   if (result === 'done') finish()
 }
 
@@ -205,56 +208,11 @@ function backspace(method: InputMethod) {
   state.value = deleteBack(state.value).state
 }
 
-// --- Help, by difficulty -------------------------------------------------------------------------------
-// Easy: the next key is lit and named, with the finger to use (on a physical keyboard).
-// Medium: the same help, but only after a 2-second pause on one character.
-// Hard: on a keyboard, no on-screen keyboard and the key's name only after a mistake; when tapping, the
-//   right key flashes after a mistake.
-// Expert: no help, and a mistake must be deleted with Backspace before going on.
-const HESITATION_MS = 2000
-const hesitated = ref(false)
-let hesitationTimer: ReturnType<typeof setTimeout> | undefined
-watch(() => [state.value.pos, state.value.text, phase.value] as const, () => {
-  hesitated.value = false
-  clearTimeout(hesitationTimer)
-  if (level.value === 'medium' && phase.value === 'playing') hesitationTimer = setTimeout(() => (hesitated.value = true), HESITATION_MS)
-})
-/** Hard: help after a mistake, until the right key is pressed (when tapping, the lit key is a short flash). */
-const mistakeHelp = ref(false)
-const mistakeFlash = ref(false)
-let flashTimer: ReturnType<typeof setTimeout> | undefined
-function showMistakeHelp() {
-  if (level.value !== 'hard') return
-  mistakeHelp.value = true
-  mistakeFlash.value = true
-  clearTimeout(flashTimer)
-  flashTimer = setTimeout(() => (mistakeFlash.value = false), 1200)
-}
-watch(() => state.value.pos, () => {
-  mistakeHelp.value = false
-  mistakeFlash.value = false
-})
-
-/** Show the on-screen keyboard: always when tapping; on a keyboard, on Easy and Medium only. */
-const showKeyboard = computed(() => onScreen.value || level.value === 'easy' || level.value === 'medium')
-const lightKey = computed(() => {
-  switch (level.value) {
-    case 'easy': return true
-    case 'medium': return hesitated.value
-    case 'hard': return onScreen.value && mistakeFlash.value
-    default: return false
-  }
-})
-const showHint = computed(() => {
-  switch (level.value) {
-    case 'easy': return true
-    case 'medium': return hesitated.value
-    case 'hard': return mistakeHelp.value
-    default: return false
-  }
-})
-/** Which finger: Easy on a physical keyboard only (a thumb tapping a phone needs no finger guide). */
-const fingerGuide = computed(() => level.value === 'easy' && !onScreen.value)
+// --- Help --------------------------------------------------------------------------------------------------
+// What help the next key gets, and in lessons the rule that a key is never shown without its finger:
+// composables/useTypingHelp.ts.
+const help = useTypingHelp({ baseLevel, guided: props.mode !== 'freestyle', onScreen, state, phase, focusChars: () => props.focusChars })
+const { level, showKeyboard, lightKey, showHint, fingerColours, hands, homeNote } = help
 
 function finish() {
   for (const r of consonantResults(state.value)) session.record(r.letterId, r.correct)
@@ -426,13 +384,13 @@ const bestLabel = computed(() => t('typingDojo.bestLabel', { lesson: lessonName.
 const levelDescriptions = computed(() => `games.typingDojo.levels.${onScreen.value ? 'screen' : 'keys'}`)
 
 // Speed and accuracy live in the game bar; progress shows in the text itself.
+// Lessons and set practice show accuracy only: speed would reward racing, and racing builds the habit of
+// reaching with any finger (Stage 5.3.4). Freestyle shows both.
 const barStats = computed(() => {
   const speed = wpm(state.value, now.value)
   const acc = Math.round(accuracy(state.value) * 100)
-  return [
-    { text: `${speed} ${t('typingDojo.wpmShort')}`, label: `${speed} ${t('typingDojo.wpm')}` },
-    { text: `${acc}%`, label: t('gameUi.accuracy', { percent: acc }) },
-  ]
+  const accStat = { text: `${acc}%`, label: t('gameUi.accuracy', { percent: acc }) }
+  return props.mode === 'freestyle' ? [{ text: `${speed} ${t('typingDojo.wpmShort')}`, label: `${speed} ${t('typingDojo.wpm')}` }, accStat] : [accStat]
 })
 
 const NBSP = '\u00A0'
@@ -488,8 +446,8 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
       <GameResult
         v-if="finished"
         :attempts="finished.outcome.attempts"
-        :headline="t('typingDojo.done', { wpm: finished.outcome.score })"
-        :detail="resultDetail"
+        :headline="mode === 'freestyle' ? t('typingDojo.done', { wpm: finished.outcome.score }) : t('gameUi.accuracy', { percent: Math.round(accuracy(state) * 100) })"
+        :detail="mode === 'freestyle' ? resultDetail : undefined"
         :is-best="finished.isBest"
         :level-label="bestLabel"
         :best-text="finished.best !== undefined ? t('typingDojo.bestAt', { best: finished.best, lesson: bestLabel }) : accuracy(state) < 0.9 && !customActive ? t('typingDojo.bestNeedsAccuracy') : undefined"
@@ -516,7 +474,8 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
             <template #key><kbd class="hint__key">{{ hint.key }}</kbd></template>
           </I18nT>
         </p>
-        <FingerHands v-if="fingerGuide" :fingers="nextFingers" />
+        <p v-if="homeNote" class="home-note">{{ t('typingDojo.homeNote') }}</p>
+        <FingerHands v-if="hands" :fingers="hands === 'finger' ? nextFingers : []" legend />
         <p class="device">
           <button type="button" class="btn" @click="useDeviceKeyboard">{{ t('typingDojo.deviceKeyboard') }}</button>
           <input ref="hiddenInput" class="device__input" type="text" lang="th" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" :aria-label="t('typingDojo.deviceInputLabel')" aria-describedby="device-tip" @input="onHiddenInput" @focus="deviceMode = true" @blur="onDeviceBlur">
@@ -543,7 +502,7 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
       v-show="!pause.paused.value"
       dock
       :next="lightKey ? nextChar : null"
-      :fingers="fingerGuide"
+      :fingers="fingerColours"
       :backspace="level === 'expert'"
       @press="input($event, 'screen')"
       @backspace="backspace('screen')"
@@ -676,6 +635,12 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
 }
 
 // Lessons: how much help this stretch gets, so a keyboard that disappears doesn't look like a fault.
+.home-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: $text-sm;
+}
+
 .stage {
   justify-self: start;
   margin: 0;
