@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { phraseId } from '#content/phrases'
 import type { ConsonantClass } from '#shared/types/content'
 import { chants, chantText, chantWordFor } from '#content/chants'
 
@@ -24,7 +25,7 @@ const match = computed(() => (props.letter ? chantWordFor(props.letter, props.cl
       <template v-for="(w, i) in words" :key="w.roman + i">{{ w.optional && !words[i - 1]?.optional ? '(' : '' }}<mark v-if="match?.index === i" class="chant__hit">{{ w.roman }}</mark><template v-else>{{ w.roman }}</template>{{ w.optional && !words[i + 1]?.optional ? ')' : '' }}{{ i < words.length - 1 ? ' ' : '' }}</template>
     </span>
     </span>
-    <PlayButton icon :item-id="`chant-${cls}`" :text="chantText(cls)" :label="t('classSort.hearChant', { class: t(`content.class.${cls}`).toLowerCase() })" :show-note="false" />
+    <PlayButton icon :item-id="phraseId(chantText(cls))" :text="chantText(cls)" :label="t('classSort.hearChant', { class: t(`content.class.${cls}`).toLowerCase() })" :show-note="false" />
     <span v-if="match?.soundsLike" class="chant__note">
       <ThaiText>{{ letter }}</ThaiText>{{ ` ${t('classSort.soundsLikeJoin')} ` }}<ThaiText>{{ match.soundsLike }}</ThaiText>
     </span>

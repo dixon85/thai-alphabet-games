@@ -1,0 +1,60 @@
+// Shared by the two review pages (/review/voices and /review/clips), included in each page's scoped styles.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.clip-review {
+  &__steps {
+    margin: 0;
+    padding-left: $space-5;
+  }
+
+  &__part {
+    display: grid;
+    gap: $space-4;
+
+    > h2,
+    > p {
+      margin: 0;
+    }
+  }
+
+  &__voice {
+    @include surface;
+    padding: $space-2 $space-4;
+
+    summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: $space-2;
+      min-height: 44px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    &[open] summary {
+      margin-bottom: $space-3;
+    }
+  }
+
+  &__badge {
+    padding: 0 $space-2;
+    border: 2px solid var(--accent);
+    border-radius: $radius-pill;
+    font-size: $text-sm;
+  }
+
+  &__favourite {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    min-height: 44px;
+    font-weight: 700;
+    cursor: pointer;
+
+    input {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+}

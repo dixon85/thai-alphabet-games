@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { phraseId } from '#content/phrases'
 import type { GamePhase } from '~/utils/gameFrame'
 import { LEVELS, type Level } from '~/utils/difficulty'
 import type { ConsonantClass, Tone, ToneMark } from '#shared/types/content'
@@ -228,7 +229,7 @@ const answerText = (s: Step, value: string) =>
         <template v-else>
           <FeedbackLine v-if="!reveal" :state="failedAt ? 'wrong' : 'correct'">
             {{ ruleLine }}
-            <PlayButton v-if="failedAt" icon :item-id="`syllable-${syllable.id}`" :text="syllable.thai" :label="t('gameUi.hearAnswer', { name: syllable.roman })" :show-note="false" />
+            <PlayButton v-if="failedAt" icon :item-id="phraseId(syllable.thai)" :text="syllable.thai" :label="t('gameUi.hearAnswer', { name: syllable.roman })" :show-note="false" />
           </FeedbackLine>
           <p v-else class="rule">{{ ruleLine }}</p>
           <ul class="reasons">

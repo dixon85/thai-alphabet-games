@@ -122,7 +122,7 @@ Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
    secret: there is no Worker code to read one.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 332 tests, then generate, about 2 minutes), then the deploy.
+   lint, 339 tests, then generate, about 2 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
@@ -190,25 +190,29 @@ pnpm voices audition    # 14 tricky names in each voice → public/voice-review/
 git add public/voice-review && git commit -m "Voice audition" && git push
 ```
 
-Send your Thai friend `https://thai-alphabet-games.<your-subdomain>.workers.dev/review/clips`. They listen to each
-voice, mark names it gets wrong, choose a favourite and press **Copy my notes**, then send you the notes. To
-audition only some voices: `pnpm voices audition --voices Kore,Aoede`.
+Send your Thai friend the **Choose a voice** page, `https://thai-alphabet-games.<your-subdomain>.workers.dev/review/voices`.
+They listen to each voice, mark names it gets wrong, choose a favourite and press **Copy my notes**, then send you
+the notes. That page shows only the audition, so the clips you've already made in another voice don't confuse
+anything. To audition only some voices: `pnpm voices audition --voices Kore,Aoede`.
 
 ### Make every clip
 
 ```bash
-pnpm voices generate --voice Kore    # every letter name and sound, vowel and key name → public/audio/, content/recorded.json
+pnpm voices generate --voice Kore    # about 260 clips: every name and sound, and every word, syllable,
+                                     # example and chant → public/audio/, content/recorded.json (about 1,200 characters)
 pnpm check                           # the tests check every clip matches the app's text
 git add public/audio content/recorded.json && git commit -m "Voice clips" && git push
 ```
 
-Once pushed, the app plays these clips instead of the device voice, and the review page's section 2 lists them
-all for your friend to check. For each one they mark wrong:
+Once pushed, the app plays these clips instead of the device voice. Then send your friend the **Check every clip**
+page, `…/review/clips`, which lists them all (it remembers where they got to, and can show only the unchecked ones).
+For each one they mark wrong:
 
 1. Try spellings until one sounds right: `pnpm voices try "ฝอ ฝา" "ฝอ ฝ๋า" --voices Kore` writes each into
    `voice-try/` (not committed); open it from Windows with `explorer.exe voice-try`. Then add the one that works
-   for its id to `respellings` in `content/audio.ts`, with a comment saying what the voice did wrong. It changes
-   the clip only; device voices keep the normal text. Or, if a fresh take might be enough, skip this step.
+   for its id to `respellings` in `content/audio.ts` (a word, syllable or chant: to `phraseRespellings` in
+   `content/phrases.ts`, keyed by its Thai text), with a comment saying what the voice did wrong. It changes the clip
+   only; device voices keep the normal text. Or, if a fresh take might be enough, skip this step.
 2. `pnpm voices generate --only fo_fa,do_dek` (the ids are in the notes).
 3. Commit and push. The regenerated clips show as unchecked again on the review page.
 

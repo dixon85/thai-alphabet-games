@@ -38,6 +38,9 @@ describe('Typing Dojo in a lesson: support that fades', () => {
     expect(played).toEqual(['ko_kai'])
 
     press('KeyD', 'd') // ก
+    await flushPromises()
+    // Guided: the space bar is named too (เว้นวรรค).
+    expect(played.at(-1)).toBe('key-space')
     press('Space', ' ')
     await flushPromises()
     // ด comes straight after (typed fast), so Auto says the sound only (ด isn't one of the lesson's letters).
@@ -55,6 +58,24 @@ describe('Typing Dojo in a lesson: support that fades', () => {
     await flushPromises()
     expect(played.slice(before)).toEqual(['ko_kai'])
     w.unmount()
+  })
+
+  it('names the space bar outside Guided help only after a pause on it', async () => {
+    vi.useFakeTimers()
+    played.length = 0
+    const w = await mountSuspended(TypingDojo, {
+      props: { mode: 'lesson', text: [{ text: 'ก ด', say: 'keys', help: 'medium' }] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    press('KeyD', 'd') // ก: now the space is next
+    await flushPromises()
+    expect(played).not.toContain('key-space')
+    vi.advanceTimersByTime(1600)
+    await flushPromises()
+    expect(played.at(-1)).toBe('key-space')
+    w.unmount()
+    vi.useRealTimers()
   })
 
   it('shows no stage badge when the help doesn\'t change', async () => {

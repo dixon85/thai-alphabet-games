@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { phraseId } from '#content/phrases'
 import type { GamePhase } from '~/utils/gameFrame'
 import { LEVELS, type Level } from '~/utils/difficulty'
 import { fingersFor } from '~/utils/fingers'
@@ -185,7 +186,8 @@ function input(char: string, method: InputMethod) {
   // Confirmation in on-your-own stretches: the name of the key just typed correctly.
   if ((result === 'correct' || result === 'done') && plan.value.sayAfter[typedAt] && sayLetters.value) {
     const said = plan.value.say[typedAt]
-    if (said?.kind === 'key') sayKey(said.item, true)
+    // A space needs no confirming: it would be said every few keys.
+    if (said?.kind === 'key' && said.item !== SPACE_ITEM) sayKey(said.item, true)
   }
   lastKeyAt = Date.now()
   state.value = next
@@ -372,11 +374,27 @@ function sayNext(again = false) {
     }
   }
   if (!say) return
-  if (say.kind === 'word') return void audio.play(`word-${say.text}`, say.text)
+  if (say.kind === 'word') return void audio.play(phraseId(say.text), say.text)
   // On-your-own stretches say the name after the key, as confirmation, not before it.
   if (plan.value.sayAfter[pos]) return
+  // Space only in Guided help (and Keyboard basics, which plays Easy); otherwise only after a pause on it.
+  if (say.item === SPACE_ITEM && level.value !== 'easy' && !again) return
   sayKey(say.item)
 }
+
+// A pause on a space says its name (เว้นวรรค), wherever it isn't said straight away.
+const SPACE_ITEM = 'key-space'
+const SPACE_PAUSE_MS = 1500
+let spaceTimer: ReturnType<typeof setTimeout> | undefined
+watch(() => [state.value.pos, state.value.text, phase.value] as const, () => {
+  clearTimeout(spaceTimer)
+  const say = plan.value.say[state.value.pos]
+  if (say?.kind !== 'key' || say.item !== SPACE_ITEM || level.value === 'easy') return
+  spaceTimer = setTimeout(() => {
+    if (phase.value === 'playing' && !finished.value && !pause.paused.value && sayLetters.value) sayKey(SPACE_ITEM, true)
+  }, SPACE_PAUSE_MS)
+})
+onBeforeUnmount(() => clearTimeout(spaceTimer))
 
 /** A key's name or sound (Auto: the sound only once the learner types faster than the name can be said). */
 let lastKeyAt: number | null = null
@@ -490,7 +508,7 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
             aria-hidden="true"
           ><span v-if="p.status === 'current' && state.pending !== null" class="target__pending">{{ displayChar(state.pending) }}</span><template v-if="p.typed && canSplitClusters"><span class="target__typed">{{ p.typed }}</span>{{ p.rest }}</template><template v-else>{{ p.text === ' ' ? NBSP : p.text }}</template></span>
         </p>
-        <PlayButton v-if="sentence" :key="sentence.start" class="sentence-play" :item-id="`sentence-${sentence.text}`" :text="sentence.text" :label="t('typingDojo.hearSentence')" />
+        <PlayButton v-if="sentence" :key="sentence.start" class="sentence-play" :item-id="phraseId(sentence.text)" :text="sentence.text" :label="t('typingDojo.hearSentence')" />
         <p class="hint" aria-live="polite">
           <template v-if="hint && 'fix' in hint">{{ t('typingDojo.fixMistake') }}</template>
           <I18nT v-else-if="hint" :keypath="hint.char ? 'typingDojo.hint' : 'typingDojo.hintSpace'" scope="global">

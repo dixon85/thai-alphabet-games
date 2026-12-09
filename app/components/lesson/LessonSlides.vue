@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { phraseId } from '#content/phrases'
 import { letterByChar } from '#content/letters'
+import { slideExamples } from '#content/slides'
 
 // A few explanation slides (a concept lesson, a Keyboard basics step), one at a time, with examples to hear.
 // Text lives in i18n (lessonSlides.<kind>.<item>); some keyboard slides add a picture of the keyboard.
@@ -10,11 +12,13 @@ const { t, tm, rt } = useI18n()
 interface Example { thai: string, roman: string, note?: string }
 interface Slide { title: string, body: string, examples: Example[] }
 const read = (v: unknown) => rt(v as Parameters<typeof rt>[0])
-const slides = computed<Slide[]>(() => ((tm(`lessonSlides.${props.kind}.${props.item}`) as unknown[]) ?? []).map((raw) => {
+// The Thai examples are content (content/slides.ts); their English notes sit with the slide's text in i18n.
+const slides = computed<Slide[]>(() => ((tm(`lessonSlides.${props.kind}.${props.item}`) as unknown[]) ?? []).map((raw, i) => {
   const s = raw as Record<string, unknown>
-  const examples = ((s.examples as unknown[] | undefined) ?? []).map((e) => {
-    const ex = e as Record<string, unknown>
-    return { thai: read(ex.thai), roman: read(ex.roman), note: ex.note ? read(ex.note) : undefined }
+  const notes = (s.notes as unknown[] | undefined) ?? []
+  const examples = (slideExamples[`${props.kind}/${props.item}`]?.[i] ?? []).map((ex, j) => {
+    const note = notes[j] ? read(notes[j]) : ''
+    return { ...ex, note: note || undefined }
   })
   return { title: read(s.title), body: read(s.body), examples }
 }))
@@ -41,8 +45,8 @@ function next() {
   else index.value += 1
 }
 
-// An example word is spoken by the device voice; a single letter uses its letter name.
-const itemIdFor = (thai: string) => letterByChar.get(thai)?.id ?? `word-${thai}`
+// A single letter uses its letter-name clip; a word its phrase clip (content/phrases.ts), or the device voice.
+const itemIdFor = (thai: string) => letterByChar.get(thai)?.id ?? phraseId(thai)
 </script>
 
 <template>

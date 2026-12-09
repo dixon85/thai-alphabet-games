@@ -1,6 +1,6 @@
 import {
   clipKey, emptyReview, parseReview, REVIEW_STORAGE_KEY, REVIEW_STORAGE_VERSION,
-  type ClipMark, type ClipReviewState, type Verdict,
+  type ClipMark, type ClipReviewState, type NotesLabels, type ReviewPage, type Verdict,
 } from '~/utils/clipReview'
 import { loadStored, saveStored } from '~/utils/storage'
 
@@ -48,11 +48,21 @@ export function useClipReview() {
     if (mark) mark.note = note
   }
 
-  function clear() {
-    state.value = emptyReview()
+  /** Clears one page's marks and comment (the voices page also its favourite), leaving the other page's. */
+  function clear(page: ReviewPage, keys: readonly string[]) {
+    const drop = new Set(keys)
+    state.value = {
+      marks: Object.fromEntries(Object.entries(state.value.marks).filter(([k]) => !drop.has(k))),
+      favourite: page === 'voices' ? null : state.value.favourite,
+      comments: { ...state.value.comments, [page]: '' },
+    }
   }
 
-  return { state, markOf, setVerdict, setNote, clear }
+  function setComment(page: ReviewPage, text: string) {
+    state.value.comments = { ...state.value.comments, [page]: text }
+  }
+
+  return { state, markOf, setVerdict, setNote, setComment, clear }
 }
 
 const playing = ref<string | null>(null)
@@ -106,4 +116,23 @@ export function useClipPlayer() {
   }
 
   return { playing: readonly(playing), playingList: readonly(playingList), play, playAll, stop }
+}
+
+/** Today, as the notes' title shows it (8 December 2026). */
+export function today(): string {
+  return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+/** The notes' wording, from the translations. */
+export function reviewLabels(t: (key: string, params?: Record<string, unknown>) => string, title: string): NotesLabels {
+  return {
+    title,
+    audition: t('clipReview.notes.audition'),
+    favourite: t('clipReview.notes.favourite'),
+    clips: t('clipReview.notes.clipsNoVoice'),
+    checked: counts => t('clipReview.notes.checked', counts),
+    wrong: t('clipReview.notes.wrong'),
+    noNote: t('clipReview.notes.noNote'),
+    comment: t('clipReview.notes.comment'),
+  }
 }

@@ -7,13 +7,16 @@ export interface ClipMark {
   note: string
 }
 
+/** The two review pages (Stage 5.3.3): choosing a voice, then checking every clip in it. */
+export type ReviewPage = 'voices' | 'clips'
+
 export interface ClipReviewState {
   /** Keyed by clipKey(). */
   marks: Record<string, ClipMark>
   /** The audition voice the checker likes best (short name, e.g. 'Kore'). */
   favourite: string | null
-  /** Anything else they want to say. */
-  comment: string
+  /** Anything else they want to say, per page. */
+  comments: Partial<Record<ReviewPage, string>>
 }
 
 /** Stored through utils/storage (tag:v1:clip-review), on the checker's device only. */
@@ -21,7 +24,7 @@ export const REVIEW_STORAGE_KEY = 'clip-review'
 export const REVIEW_STORAGE_VERSION = 1
 
 export function emptyReview(): ClipReviewState {
-  return { marks: {}, favourite: null, comment: '' }
+  return { marks: {}, favourite: null, comments: {} }
 }
 
 /**
@@ -36,7 +39,7 @@ export function clipKey(clip: { id: string, voice?: string, hash?: string }): st
 export function parseReview(data: unknown): ClipReviewState {
   const state = emptyReview()
   if (!data || typeof data !== 'object') return state
-  const d = data as Partial<Record<keyof ClipReviewState, unknown>>
+  const d = data as Partial<Record<keyof ClipReviewState | 'comment', unknown>>
   if (d.marks && typeof d.marks === 'object') {
     for (const [key, mark] of Object.entries(d.marks as Record<string, unknown>)) {
       const m = mark as Partial<ClipMark> | null
@@ -46,7 +49,15 @@ export function parseReview(data: unknown): ClipReviewState {
     }
   }
   if (typeof d.favourite === 'string') state.favourite = d.favourite
-  if (typeof d.comment === 'string') state.comment = d.comment
+  if (d.comments && typeof d.comments === 'object') {
+    for (const page of ['voices', 'clips'] as const) {
+      const c = (d.comments as Record<string, unknown>)[page]
+      if (typeof c === 'string') state.comments[page] = c
+    }
+  }
+  // Before 5.3.3 there was one page and one comment.
+  const old = (d as { comment?: unknown }).comment
+  if (typeof old === 'string' && old && !state.comments.clips) state.comments.clips = old
   return state
 }
 
@@ -84,7 +95,7 @@ function wrongLines(clips: readonly NotesClip[], state: ClipReviewState, noNote:
  * Plain-text notes for the checker to paste into a message: the favourite voice, every clip marked wrong with
  * its id (so it can be respelled and regenerated) and the text the voice read, and how many were checked.
  */
-export function reviewNotes(audition: readonly NotesClip[], clips: readonly NotesClip[], state: ClipReviewState, labels: NotesLabels): string {
+export function reviewNotes(audition: readonly NotesClip[], clips: readonly NotesClip[], state: ClipReviewState, labels: NotesLabels, comment = ''): string {
   const out = [labels.title]
   if (audition.length) {
     out.push('', `${labels.audition}`)
@@ -99,6 +110,6 @@ export function reviewNotes(audition: readonly NotesClip[], clips: readonly Note
     const wrong = wrongLines(clips, state, labels.noNote)
     if (wrong.length) out.push(labels.wrong, ...wrong)
   }
-  if (state.comment.trim()) out.push('', `${labels.comment}:`, state.comment.trim())
+  if (comment.trim()) out.push('', `${labels.comment}:`, comment.trim())
   return out.join('\n')
 }

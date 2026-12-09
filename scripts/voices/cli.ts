@@ -3,7 +3,7 @@
 //
 //   pnpm voices list                        the female Thai Chirp 3 HD voices
 //   pnpm voices audition [--voices A,B]     the tricky names in each of them → public/voice-review/
-//   pnpm voices generate --voice Kore       every clip → public/audio/, and content/recorded.json
+//   pnpm voices generate --voice Kore       every clip (names, words, syllables, examples, chants) → public/audio/, and content/recorded.json
 //   pnpm voices generate --only fo_fa,do_dek    regenerate a few (after a respelling)
 //   pnpm voices generate --force            regenerate all
 //   pnpm voices try "สระอา" "สระ อา" [--voices Kore,Aoede]   hear any spellings → voice-try/ (not committed)
@@ -11,7 +11,8 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { recordableItems, recordedClips, spokenText } from '../../content/audio'
+import { recordedClips, spokenText } from '../../content/audio'
+import { allClips } from '../../content/clips'
 import {
   AUDITION_IDS, auditionVoices, fullVoiceName, nextRecorded, planGeneration, shortVoiceName, unknownIds,
   type AuditionManifest, type Clip,
@@ -85,9 +86,10 @@ async function generate(voiceArg: string | undefined, onlyArg: string | undefine
   if (!voiceName) throw new Error('Choose the voice the first time: pnpm voices generate --voice <Name>')
   const voice = fullVoiceName(voiceName)
   const only = onlyArg?.split(',').map(s => s.trim()).filter(Boolean)
-  const items = clipsFor(recordableItems())
+  // Every letter, sound, vowel and key name, and every word, syllable, example and chant (content/clips.ts).
+  const items: Clip[] = allClips().map(c => ({ id: c.id, text: c.text }))
   const unknown = only ? unknownIds(only, items) : []
-  if (unknown.length) throw new Error(`Not a spoken item: ${unknown.join(', ')}. Ids are in content/letters.ts, vowels.ts and keyNames.ts.`)
+  if (unknown.length) throw new Error(`Not a clip: ${unknown.join(', ')}. The ids are in the review notes (letters, vowels and keys also in content/letters.ts, vowels.ts and keyNames.ts).`)
   if (only && recordedClips.voice && recordedClips.voice !== voice) {
     throw new Error(`The clips are in ${shortVoiceName(recordedClips.voice)}. Changing voice regenerates every clip: run without --only.`)
   }

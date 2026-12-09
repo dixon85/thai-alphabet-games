@@ -33,6 +33,8 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.3 Progress file | Save and load (combine, then Undo), Send to myself, backup file, save card, Safari reminders, persistent storage; last saved on the home page | Done |
 | 5.3.1 Progress file fixes | Load and combine works after playing (the Undo copy); backup file updated after every lesson; id guard test (tests/unit/ids.test.ts); Lessons done counts only lessons that exist; a new sound stops the last (no overlapping clips) | Done |
 | 5.3.2 Lesson practice | × on Lesson complete no longer leaves a Resume; Listening Quiz keys (any key starts, Space replays); lesson games mix letters (the new one first, then about half the time, never three in a row, weak ones more often); Find the key's support fades in three stages; set practice typing on your own; Typing Dojo sound: Auto, Full name, Sound only, Off; 44 sound-only clips | Done |
+| 5.3.3 Voices and every word | Review split into Choose a voice (`/review/voices`) and Check every clip (`/review/clips`); clips for every word, syllable, example and chant; the space bar named (เว้นวรรค) in Guided help, Keyboard basics or after a pause; slide examples moved to `content/slides.ts` | Done |
+| 5.3.4 Find the key, revised | Groups of 2–4 keys in syllable shapes; every key shown with its finger; help after a mistake shows the keyboard and the finger; adaptive fallback | |
 | 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to (also on Safari's save cards) | |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
 | 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
@@ -124,7 +126,9 @@ wrangler.jsonc       The Cloudflare Worker (static assets only)
 
 Every letter, vowel and key name has an AI voice clip in `public/audio/<item id>.mp3`, made by `pnpm voices generate` (DEPLOY.md → Voice clips) and listed with its voice in `content/recorded.json`. Items without a clip (words, syllables, sentences, and every name until the clips are made) use the device's own Thai voice. The text comes from `spokenText` in `content/audio.ts`, which spells some names differently for the two (vowel names are สะหระ อา for device voices and สระอา for the clips). If a clip is misread, compare spellings with `pnpm voices try`, add the one that works to `respellings`, then regenerate the clip.
 
-The Thai friend who checks the clips uses `/review/clips` on the trial site: it plays the voice audition and every clip, takes an OK or Wrong mark and a note for each, and copies the notes into a message. It isn't linked anywhere, and a build for the real domain leaves it out.
+The Thai friend who checks the clips uses two pages on the trial site: `/review/voices` to choose a voice from the audition, then `/review/clips` to check every clip in it. Each takes an OK or Wrong mark and a note for each clip, and copies the notes into a message. They aren't linked anywhere, and a build for the real domain leaves them out.
+
+Every word, syllable, example and chant the app says has a clip too, one per distinct Thai text (`phrase-<hash>`, `content/phrases.ts`); `content/clips.ts` lists every clip. The Thai examples on lesson slides live in `content/slides.ts`, with their English notes in i18n.
 
 ## Adding a language later
 

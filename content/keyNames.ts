@@ -49,6 +49,10 @@ export const keyNames: readonly KeyName[] = [
   { char: 'ๆ', id: 'key-mai-yamok', thai: 'ไม้ยมก', english: 'mai yamok (repeat)' },
   { char: 'ฯ', id: 'key-paiyan-noi', thai: 'ไปยาลน้อย', english: 'paiyan noi (abbreviation)' },
   { char: '฿', id: 'key-baht', thai: 'บาท', english: 'baht' },
+  // The space bar (Stage 5.3.3): เว้นวรรค, "leave a space", what Thai calls the gap between words and phrases.
+  // Typing Dojo says it only in Guided help and Keyboard basics, or when the learner pauses on it; elsewhere a
+  // space every few keys would drown out the letters. Thai friend to confirm the word.
+  { char: ' ', id: 'key-space', thai: 'เว้นวรรค', english: 'space' },
   // Thai digits.
   { char: '๐', id: 'key-digit-0', thai: 'ศูนย์', english: 'zero' },
   { char: '๑', id: 'key-digit-1', thai: 'หนึ่ง', english: 'one' },

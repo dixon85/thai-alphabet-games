@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { phraseId } from '#content/phrases'
 import type { Vowel } from '#shared/types/content'
 import { vowelById } from '#content/vowels'
 import { slugOf } from '~/utils/slugs'
@@ -19,7 +20,8 @@ const player = ref<{ play: () => void } | null>(null)
 // A lesson plays the name from the keyboard (Space).
 defineExpose({ play: () => player.value?.play() })
 const audio = useAudio()
-const playWord = (id: string, thai: string) => void audio.play(`example-${id}`, thai)
+// One clip per Thai text (content/phrases.ts), shared with every other place that says the same word.
+const playWord = (_id: string, thai: string) => void audio.play(phraseId(thai), thai)
 const localePath = useLocalePath()
 
 const partner = computed(() => (props.vowel.pairId ? vowelById.get(props.vowel.pairId) : undefined))

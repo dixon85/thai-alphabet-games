@@ -228,15 +228,17 @@ describe('fitGrid on a large screen', () => {
 describe('what Typing Dojo says', () => {
   const said = (plan: ReturnType<typeof typingPlan>) => plan.say.map(x => (x ? (x.kind === 'key' ? x.item : `"${x.text}"`) : '·'))
 
-  it('says each key in key practice, lone letters and groups alike', () => {
+  it('says each key in key practice, lone letters and groups alike, spaces included', () => {
+    // A space's name (เว้นวรรค) is in the plan; Typing Dojo decides when to say it (Guided help, or a pause).
     const plan = typingPlan([{ text: 'ฟ ฟหก ่า', say: 'keys' }])
-    expect(said(plan)).toEqual(['fo_fan', '·', 'fo_fan', 'ho_hip', 'ko_kai', '·', 'key-mai-ek', 'sara_aa'])
+    expect(said(plan)).toEqual(['fo_fan', 'key-space', 'fo_fan', 'ho_hip', 'ko_kai', 'key-space', 'key-mai-ek', 'sara_aa'])
   })
 
   it('says real words whole as each begins, after key practice', () => {
     const plan = typingPlan([{ text: 'ก ด', say: 'keys' }, { text: 'กา ดี', say: 'words' }])
     expect(plan.text).toBe('ก ด กา ดี')
-    expect(said(plan)).toEqual(['ko_kai', '·', 'do_dek', '·', '"กา"', '·', '·', '"ดี"', '·'])
+    // The space between two stretches, and spaces between words, stay silent.
+    expect(said(plan)).toEqual(['ko_kai', 'key-space', 'do_dek', '·', '"กา"', '·', '·', '"ดี"', '·'])
   })
 
   it('splits a sentence into words (given, or found by the browser) and offers it whole', () => {

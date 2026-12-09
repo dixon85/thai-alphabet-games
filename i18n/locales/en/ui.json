@@ -951,49 +951,24 @@
       "final_sounds": [
         {
           "title": "Only 8 final sounds",
-          "body": "At the end of a syllable, Thai consonants collapse into just 8 sounds: k, t, p, ng, n, m, y and w. Many letters share each one.",
-          "examples": []
+          "body": "At the end of a syllable, Thai consonants collapse into just 8 sounds: k, t, p, ng, n, m, y and w. Many letters share each one."
         },
         {
           "title": "Stops: k, t, p",
           "body": "Final k, t and p are cut short: the mouth closes but doesn't release the sound. ก ข ค end as k; ด ต จ ช ส end as t; บ ป พ ฟ end as p.",
-          "examples": [
-            {
-              "thai": "มาก",
-              "roman": "mâak",
-              "note": "ends as k"
-            },
-            {
-              "thai": "บาท",
-              "roman": "bàat",
-              "note": "ends as t"
-            },
-            {
-              "thai": "ภาพ",
-              "roman": "pâap",
-              "note": "ends as p"
-            }
+          "notes": [
+            "ends as k",
+            "ends as t",
+            "ends as p"
           ]
         },
         {
           "title": "Sonorants: ng, n, m, y, w",
           "body": "These keep sounding. ร ล ญ ณ all end as n, not as their starting sound.",
-          "examples": [
-            {
-              "thai": "งาน",
-              "roman": "ngaan",
-              "note": "ends as ng"
-            },
-            {
-              "thai": "ลม",
-              "roman": "lom",
-              "note": "ends as m"
-            },
-            {
-              "thai": "อาหาร",
-              "roman": "aa-hǎan",
-              "note": "ร ends as n"
-            }
+          "notes": [
+            "ends as ng",
+            "ends as m",
+            "ร ends as n"
           ]
         }
       ],
@@ -1001,142 +976,70 @@
         {
           "title": "Live syllables",
           "body": "A syllable is live if it ends in a long vowel, or in ng, n, m, y or w. It can be sung.",
-          "examples": [
-            {
-              "thai": "มา",
-              "roman": "maa",
-              "note": "long vowel"
-            },
-            {
-              "thai": "งาน",
-              "roman": "ngaan",
-              "note": "ends in n"
-            }
+          "notes": [
+            "long vowel",
+            "ends in n"
           ]
         },
         {
           "title": "Dead syllables",
           "body": "A syllable is dead if it ends in a short vowel, or in k, t or p. It stops abruptly.",
-          "examples": [
-            {
-              "thai": "จะ",
-              "roman": "jà",
-              "note": "short vowel"
-            },
-            {
-              "thai": "มาก",
-              "roman": "mâak",
-              "note": "ends in k"
-            }
+          "notes": [
+            "short vowel",
+            "ends in k"
           ]
         },
         {
           "title": "Why it matters",
           "body": "With no tone mark, the class and whether a syllable is live or dead decide its tone. Mid live: mid tone. High live: rising. Low live: mid. Any class dead: low, except low class, which goes high (short) or falling (long).",
-          "examples": [
-            {
-              "thai": "กา",
-              "roman": "gaa",
-              "note": "mid, live: mid"
-            },
-            {
-              "thai": "ขา",
-              "roman": "kǎa",
-              "note": "high, live: rising"
-            },
-            {
-              "thai": "รัก",
-              "roman": "rák",
-              "note": "low, dead short: high"
-            }
+          "notes": [
+            "mid, live: mid",
+            "high, live: rising",
+            "low, dead short: high"
           ]
         }
       ],
       "mai_ek": [
         {
           "title": "Mai ek ◌่",
-          "body": "The first tone mark sits above the consonant (or above its vowel mark).",
-          "examples": [
-            {
-              "thai": "ไก่",
-              "roman": "gài"
-            }
-          ]
+          "body": "The first tone mark sits above the consonant (or above its vowel mark)."
         },
         {
           "title": "Mid and high class + mai ek",
           "body": "Mid and high class letters with mai ek take a low tone.",
-          "examples": [
-            {
-              "thai": "ไก่",
-              "roman": "gài",
-              "note": "mid: low"
-            },
-            {
-              "thai": "ข่า",
-              "roman": "kàa",
-              "note": "high: low"
-            }
+          "notes": [
+            "mid: low",
+            "high: low"
           ]
         },
         {
           "title": "Low class + mai ek",
           "body": "Low class letters with mai ek take a falling tone.",
-          "examples": [
-            {
-              "thai": "พ่อ",
-              "roman": "pɔ̂ɔ",
-              "note": "father"
-            },
-            {
-              "thai": "แม่",
-              "roman": "mɛ̂ɛ",
-              "note": "mother"
-            }
+          "notes": [
+            "father",
+            "mother"
           ]
         }
       ],
       "mai_tho": [
         {
           "title": "Mai tho ◌้",
-          "body": "The second tone mark looks like a small 2 above the consonant.",
-          "examples": [
-            {
-              "thai": "บ้าน",
-              "roman": "bâan"
-            }
-          ]
+          "body": "The second tone mark looks like a small 2 above the consonant."
         },
         {
           "title": "Mid and high class + mai tho",
           "body": "Mid and high class letters with mai tho take a falling tone.",
-          "examples": [
-            {
-              "thai": "บ้าน",
-              "roman": "bâan",
-              "note": "mid: falling"
-            },
-            {
-              "thai": "ข้าว",
-              "roman": "kâao",
-              "note": "high: falling"
-            }
+          "notes": [
+            "mid: falling",
+            "high: falling"
           ]
         },
         {
           "title": "Low class + mai tho",
           "body": "Low class letters with mai tho take a high tone.",
-          "examples": [
-            {
-              "thai": "ม้า",
-              "roman": "máa",
-              "note": "horse"
-            },
-            {
-              "thai": "น้ำ",
-              "roman": "náam",
-              "note": "water"
-            }
+          "notes": [
+            "horse",
+            "water"
           ]
         }
       ],
@@ -1144,17 +1047,9 @@
         {
           "title": "Mai tri ◌๊",
           "body": "Used only with mid class letters, and always gives a high tone. It is rare, mostly in loanwords and sounds.",
-          "examples": [
-            {
-              "thai": "โต๊ะ",
-              "roman": "dtó",
-              "note": "table"
-            },
-            {
-              "thai": "ก๊อก",
-              "roman": "gɔ́k",
-              "note": "tap"
-            }
+          "notes": [
+            "table",
+            "tap"
           ]
         }
       ],
@@ -1162,17 +1057,9 @@
         {
           "title": "Mai chattawa ◌๋",
           "body": "Used only with mid class letters, and always gives a rising tone. Also rare.",
-          "examples": [
-            {
-              "thai": "จ๋า",
-              "roman": "jǎa",
-              "note": "a sweet \"yes?\""
-            },
-            {
-              "thai": "ตั๋ว",
-              "roman": "dtǔa",
-              "note": "ticket"
-            }
+          "notes": [
+            "a sweet \"yes?\"",
+            "ticket"
           ]
         }
       ],
@@ -1180,49 +1067,25 @@
         {
           "title": "A silent ห in front",
           "body": "Low class letters with no high class partner (ง ญ น ม ย ร ล ว) borrow high class rules by writing a silent ห in front.",
-          "examples": [
-            {
-              "thai": "หนู",
-              "roman": "nǔu",
-              "note": "mouse: rising"
-            },
-            {
-              "thai": "หมา",
-              "roman": "mǎa",
-              "note": "dog: rising"
-            }
+          "notes": [
+            "mouse: rising",
+            "dog: rising"
           ]
         },
         {
           "title": "It changes the tone, not the sound",
           "body": "The ห isn't pronounced. The syllable follows high class rules, so with no mark a live syllable is rising.",
-          "examples": [
-            {
-              "thai": "หลาย",
-              "roman": "lǎai",
-              "note": "many"
-            },
-            {
-              "thai": "หญิง",
-              "roman": "yǐng",
-              "note": "woman"
-            }
+          "notes": [
+            "many",
+            "woman"
           ]
         },
         {
           "title": "อ in front of ย",
           "body": "In four common words a silent อ in front of ย makes it follow mid class rules.",
-          "examples": [
-            {
-              "thai": "อยู่",
-              "roman": "yùu",
-              "note": "to be at"
-            },
-            {
-              "thai": "อย่า",
-              "roman": "yàa",
-              "note": "don't"
-            }
+          "notes": [
+            "to be at",
+            "don't"
           ]
         }
       ]
@@ -1231,37 +1094,31 @@
       "home-position": [
         {
           "title": "Sit and look",
-          "body": "Sit up, feet flat, wrists level, and look at the screen, not your hands. Your fingers will learn where the keys are.",
-          "examples": []
+          "body": "Sit up, feet flat, wrists level, and look at the screen, not your hands. Your fingers will learn where the keys are."
         },
         {
           "title": "Find the bumps",
-          "body": "Feel for the small bumps on the F and J keys: ด and ◌่ on the Thai keyboard. Rest your index fingers there, then your other fingers on the keys beside them: ฟ ห ก ด and ◌่ า ส ว. Thumbs rest on the space bar.",
-          "examples": []
+          "body": "Feel for the small bumps on the F and J keys: ด and ◌่ on the Thai keyboard. Rest your index fingers there, then your other fingers on the keys beside them: ฟ ห ก ด and ◌่ า ส ว. Thumbs rest on the space bar."
         },
         {
           "title": "A colour for each finger",
-          "body": "Each finger has its keys, shown in its colour: little finger pink, ring finger blue, middle finger green, index finger yellow. The same finger on each hand has the same colour.",
-          "examples": []
+          "body": "Each finger has its keys, shown in its colour: little finger pink, ring finger blue, middle finger green, index finger yellow. The same finger on each hand has the same colour."
         }
       ],
       "reach": [
         {
           "title": "Reach and return",
-          "body": "To press a key above or below the home row, reach with the finger of that colour, then go straight back to the home key. Your index fingers never lose their bumps for long.",
-          "examples": []
+          "body": "To press a key above or below the home row, reach with the finger of that colour, then go straight back to the home key. Your index fingers never lose their bumps for long."
         },
         {
           "title": "Slow and right beats fast",
-          "body": "Type every key with its own finger, even when another feels quicker. Speed comes by itself once the movements are automatic.",
-          "examples": []
+          "body": "Type every key with its own finger, even when another feels quicker. Speed comes by itself once the movements are automatic."
         }
       ],
       "first-words": [
         {
           "title": "Real words",
-          "body": "Now type real Thai words using only the home and top rows. Keep your fingers on their home keys between words.",
-          "examples": []
+          "body": "Now type real Thai words using only the home and top rows. Keep your fingers on their home keys between words."
         }
       ]
     }
@@ -1271,7 +1128,7 @@
     "title": "Check the voice clips",
     "description": "A page for checking that each AI voice clip says the Thai letter, vowel or key name correctly.",
     "heading": "Check the voice clips",
-    "lede": "Thank you for helping. Every clip here is an AI voice reading a Thai letter, vowel or key name. Please listen to each one and tell me whether a Thai speaker would say it that way.",
+    "lede": "Thank you for helping. Every clip here is the AI voice you chose, reading a Thai letter, vowel, key name, word or syllable from the app. Please listen to each one and tell me whether a Thai speaker would say it that way.",
     "steps": {
       "listen": "Play a clip with ▶, or use Play all to hear a whole list.",
       "mark": "Mark each clip OK or Wrong. For a wrong one, say what you heard or how it should sound.",
@@ -1290,24 +1147,27 @@
     "whatsWrong": "What's wrong?",
     "notePlaceholder": "For example: the tone is wrong, or it says ดอ twice",
     "audition": {
-      "heading": "1. Choose a voice",
+      "heading": "1. Listen to each voice",
       "intro": "{count} voices read the same tricky names. Which one sounds most natural and clear? Mark any name a voice gets wrong, and choose your favourite.",
       "voice": "Voice: {voice}",
       "favourite": "This is my favourite voice",
       "favouriteBadge": "Favourite"
     },
     "clips": {
-      "heading": "2. Check every clip",
+      "heading": "1. Check every clip",
       "intro": "{count} clips, all read by {voice}.",
-      "none": "Nothing here yet: the clips are made once a voice is chosen.",
-      "letter": "Letters",
+      "none": "There are no clips to check yet.",
+      "letter": "Letter names",
       "vowel": "Vowels",
-      "key": "Marks, signs and numbers",
+      "key": "Marks, signs, numbers and the space bar",
       "afterAudition": "Nothing here yet: the clips are made once a voice is chosen in part 1, above.",
-      "sound": "Letter sounds (without the picture word)"
+      "sound": "Letter sounds (without the picture word)",
+      "word": "Words",
+      "syllable": "Syllables (the Tone Calculator)",
+      "chant": "Class chants"
     },
     "send": {
-      "heading": "3. Send your notes",
+      "heading": "{n}. Send your notes",
       "comment": "Anything else? (optional)",
       "preview": "Your notes",
       "copy": "Copy my notes",
@@ -1328,7 +1188,20 @@
       "noNote": "(no note)",
       "comment": "Other comments"
     },
-    "nothing": "There's nothing to check yet. The voice audition will appear here once Ben has made it."
+    "voices": {
+      "crumb": "Choose a voice",
+      "title": "Choose a voice",
+      "description": "A page for choosing the AI voice that reads the Thai letters, vowels and words in the app.",
+      "heading": "Choose a voice",
+      "lede": "Thank you for helping. Each voice below is an AI voice reading the same Thai letter and vowel names. Please choose the one that sounds most natural and clear to you, and tell me any names it says wrong.",
+      "steps": {
+        "listen": "Open a voice and play its names with ▶, or Play all.",
+        "mark": "Mark any name a voice says wrong, and say what you heard.",
+        "choose": "Choose your favourite voice."
+      },
+      "none": "The voices to compare aren't ready yet.",
+      "notesTitle": "Voice choice notes, {date}"
+    }
   },
   "progressFile": {
     "heading": "Progress file",

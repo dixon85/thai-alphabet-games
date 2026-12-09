@@ -20,7 +20,7 @@ describe('spoken names for keys', () => {
     expect(spokenText(itemForChar('า')!)).toBe('สะหระ อา')
     expect(spokenText(itemForChar('่')!)).toBe('ไม้เอก')
     expect(spokenText(itemForChar('๕')!)).toBe('ห้า')
-    expect(itemForChar(' ')).toBeUndefined()
+    expect(spokenText(itemForChar(' ')!)).toBe('เว้นวรรค')
   })
 
   it('tells ใ and ไ apart by their full names', () => {

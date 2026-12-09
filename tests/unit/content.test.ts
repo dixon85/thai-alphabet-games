@@ -5,6 +5,7 @@ import { units, unitById, itemsTaughtThrough, conceptIds, lessonsOf, allLessons,
 import { words } from '#content/words'
 import content from '../../i18n/locales/en/content.json'
 import ui from '../../i18n/locales/en/ui.json'
+import { slideExamples } from '#content/slides'
 
 describe('letters', () => {
   it('has all 44 consonants, once each, in ก–ฮ order', () => {
@@ -137,5 +138,18 @@ describe('class chants', () => {
     }
     expect(chantWordFor('ฐ', 'high')?.soundsLike).toBe('ถ')
     expect(chantWordFor('ฎ', 'mid')?.soundsLike).toBeUndefined()
+  })
+})
+
+describe('lesson slide examples', () => {
+  it('line up with the slides and their notes in i18n', () => {
+    const text = (ui as { lessonSlides: Record<string, Record<string, { notes?: string[] }[]>> }).lessonSlides
+    for (const [key, perSlide] of Object.entries(slideExamples)) {
+      const [kind, item] = key.split('/') as [string, string]
+      const slides = text[kind]?.[item]
+      expect(slides, key).toBeDefined()
+      expect(perSlide.length, `${key}: one list per slide`).toBe(slides!.length)
+      slides!.forEach((s, i) => expect((s.notes ?? []).length, `${key} slide ${i}: a note per example at most`).toBeLessThanOrEqual(perSlide[i]!.length))
+    }
   })
 })

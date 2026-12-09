@@ -8,9 +8,10 @@ import { isIndexableSite } from './shared/utils/siteIndexing'
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 const indexable = isIndexableSite(siteUrl)
 
-// Pages for the people checking the app before launch (Stage 5.2: /review/clips, the voice-clip check). They
+// Pages for the people checking the app before launch (/review/voices to choose a voice, then /review/clips to
+// check every clip: Stage 5.2, split in 5.3.3). They
 // are built for the trial site, previews and local work, and left out of a build for a real domain.
-const reviewRoutes = indexable ? [] : ['/review/clips']
+const reviewRoutes = indexable ? [] : ['/review/voices', '/review/clips']
 
 // Lessons, set practice and results render in the browser only (they depend on saved progress). Each one is
 // still generated as its own app-shell file, so every lesson address exists on the static host and an unknown

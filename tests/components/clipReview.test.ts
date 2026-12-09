@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import ClipReviewList from '~/components/review/ClipReviewList.vue'
+import { emptyReview } from '~/utils/clipReview'
 
 const clips = [
   { id: 'fo_fa', written: 'ฝ', name: 'fɔ̌ɔ fǎa', text: 'ฝอ ฝา', src: '/audio/fo_fa.mp3', hash: 'abc' },
@@ -10,8 +11,7 @@ const clips = [
 describe('ClipReviewList', () => {
   it('marks clips, asks what is wrong, and counts what is checked', async () => {
     localStorage.clear()
-    const { clear } = useClipReview()
-    clear()
+    useClipReview().state.value = emptyReview()
     const w = await mountSuspended(ClipReviewList, { props: { listId: 'letter', title: 'Letters', clips } })
     expect(w.text()).toContain('0 of 2 checked')
 
@@ -32,11 +32,24 @@ describe('ClipReviewList', () => {
   })
 
   it('can show only the clips still to check', async () => {
-    useClipReview().clear()
+    useClipReview().state.value = emptyReview()
     const w = await mountSuspended(ClipReviewList, { props: { listId: 'letter', title: 'Letters', clips } })
     await w.find('.clip .verdict--ok').trigger('click')
     await w.find('.clips__filter input').setValue(true)
     expect(w.findAll('.clip')).toHaveLength(1)
     expect(w.find('.clip').text()).toContain('gɔɔ gài')
+  })
+})
+
+describe('clearing one review page', () => {
+  it('clears that page\'s marks and comment, and leaves the other page\'s', () => {
+    const review = useClipReview()
+    review.state.value = {
+      marks: { 'audition:Kore:fo_fa': { verdict: 'wrong', note: '' }, 'clip:fo_fa:abc': { verdict: 'ok', note: '' } },
+      favourite: 'Kore',
+      comments: { voices: 'nice', clips: 'all good' },
+    }
+    review.clear('voices', ['audition:Kore:fo_fa'])
+    expect(review.state.value).toEqual({ marks: { 'clip:fo_fa:abc': { verdict: 'ok', note: '' } }, favourite: null, comments: { voices: '', clips: 'all good' } })
   })
 })

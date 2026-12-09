@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { recordableItems, recordedClips, recordedItems, spokenItemInfo, spokenText } from '#content/audio'
+import { allClips, phraseClips } from '#content/clips'
+import { phraseId } from '#content/phrases'
 import { letters } from '#content/letters'
 import { vowels } from '#content/vowels'
 import type { AuditionManifest } from '#shared/types/voices'
@@ -35,6 +37,30 @@ describe('spoken items', () => {
 
 // These keep content/recorded.json, public/audio and the app's spoken text in step: if one fails after a text
 // change (a respelling, say), run `pnpm voices generate` to remake the clips it names.
+describe('phrases', () => {
+  it('has one clip per distinct text, with ids that never collide', () => {
+    const phrases = phraseClips()
+    expect(new Set(phrases.map(p => p.text)).size).toBe(phrases.length)
+    const ids = allClips().map(c => c.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('makes the same id from the same text, in the same form', () => {
+    expect(phraseId('ไก่')).toBe(phraseId('ไก่'))
+    expect(phraseId('ไก่')).toMatch(/^phrase-[0-9a-f]{8}$/)
+    expect(phraseId('ไก่')).not.toBe(phraseId('ไข่'))
+  })
+
+  it('covers the words, syllables, examples, chants and slide examples', () => {
+    const kinds = new Set(phraseClips().map(p => p.kind))
+    expect([...kinds].sort()).toEqual(['chant', 'syllable', 'word'])
+    const texts = new Set(phraseClips().map(p => p.text))
+    for (const t of ['สวัสดี', 'ไก่', 'บ้าน']) expect(texts.has(t), t).toBe(true)
+    // A single letter plays its letter name instead.
+    expect(texts.has('ก')).toBe(false)
+  })
+})
+
 describe('recorded clips', () => {
   const audioDir = new URL('public/audio/', root)
   const files = existsSync(audioDir) ? readdirSync(audioDir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)) : []
@@ -43,11 +69,11 @@ describe('recorded clips', () => {
     expect([...files].sort()).toEqual([...recordedItems].sort())
   })
 
-  it('records clips only for spoken items, made from their current text', () => {
-    const known = new Set(recordableItems())
+  it('records clips only for things the app says, made from their current text', () => {
+    const text = new Map(allClips().map(c => [c.id, c.text]))
     for (const [id, hash] of Object.entries(recordedClips.clips)) {
-      expect(known.has(id), `${id} is not a spoken item`).toBe(true)
-      expect(hash, `${id} was made from older text: regenerate it`).toBe(clipHash(recordedClips.voice!, spokenText(id, 'recording')!))
+      expect(text.has(id), `${id} is no longer said anywhere: run pnpm voices generate to remove it`).toBe(true)
+      expect(hash, `${id} was made from older text: regenerate it`).toBe(clipHash(recordedClips.voice!, text.get(id)!))
     }
     if (recordedItems.size) expect(recordedClips.voice).toMatch(/^th-TH-Chirp3-HD-/)
   })
@@ -137,22 +163,25 @@ describe('clip review notes', () => {
 
   it('reads stored marks defensively', () => {
     expect(parseReview(null)).toEqual(emptyReview())
-    expect(parseReview({ marks: { a: { verdict: 'ok', note: '' }, b: { verdict: 'maybe' }, c: null }, favourite: 'Kore', comment: 7 }))
-      .toEqual({ marks: { a: { verdict: 'ok', note: '' } }, favourite: 'Kore', comment: '' })
+    expect(parseReview({ marks: { a: { verdict: 'ok', note: '' }, b: { verdict: 'maybe' }, c: null }, favourite: 'Kore', comments: { voices: 7, clips: 'ok' } }))
+      .toEqual({ marks: { a: { verdict: 'ok', note: '' } }, favourite: 'Kore', comments: { clips: 'ok' } })
+  })
+
+  it('keeps the one comment from before the pages were split, as the clips page\'s', () => {
+    expect(parseReview({ marks: {}, comment: 'Lovely' }).comments).toEqual({ clips: 'Lovely' })
   })
 
   it('lists the favourite voice, counts and every wrong clip with its id and text', () => {
     const state = {
       ...emptyReview(),
       favourite: 'Kore',
-      comment: ' Lovely voice ',
       marks: {
         [clipKey(fofa)]: { verdict: 'wrong' as const, note: 'says ฝอ twice' },
         [clipKey(kokai)]: { verdict: 'ok' as const, note: '' },
         'audition:Aoede:fo_fa': { verdict: 'wrong' as const, note: '' },
       },
     }
-    const notes = reviewNotes([{ ...fofa, voice: 'Aoede', hash: undefined }], [fofa, kokai], state, labels)
+    const notes = reviewNotes([{ ...fofa, voice: 'Aoede', hash: undefined }], [fofa, kokai], state, labels, ' Lovely voice ')
     expect(notes).toBe([
       'Notes',
       '',
