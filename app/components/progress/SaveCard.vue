@@ -92,6 +92,8 @@ const done = computed(() => backup.value === 'written' || outcome.value?.kind ==
     <p class="save-card__actions">
       <button v-if="!done" type="button" class="btn btn--primary" :disabled="busy" @click="run(file.save)">{{ saveLabel }}</button>
       <button v-if="file.env.value.share" type="button" class="btn" :disabled="busy" @click="run(file.send)">{{ t('progressFile.send') }}</button>
+      <!-- Safari on iPhone and iPad: an installed app keeps its data, so the 7-day rule doesn't apply to it. -->
+      <InstallButton v-if="reason !== 'unit'" />
       <NuxtLink v-if="!done" :to="`${localePath('/settings')}#progress-file`" class="btn btn--link">{{ t('progressFile.more') }}</NuxtLink>
     </p>
     <p role="status" class="save-card__status">{{ status }}</p>

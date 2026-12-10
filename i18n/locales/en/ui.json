@@ -1235,7 +1235,7 @@
     },
     "refused": {
       "damaged": "This file can't be loaded: it isn't a progress file, or it's damaged. Nothing has changed.",
-      "newer": "This file was saved by a newer version of the app. Reload this page to get the newest version, then try again. Nothing has changed."
+      "newer": "This file was saved by a newer version of the app. Get the newest version, then load the file again. Nothing has changed."
     },
     "loaded": "Progress loaded. Lessons done now: {lessons}.",
     "undo": "Undo",
@@ -1254,6 +1254,28 @@
       "backedUpHeading": "Progress backed up",
       "doneHeading": "Progress saved"
     },
-    "backupUpdated": "Backup file updated."
+    "backupUpdated": "Backup file updated.",
+    "getNewest": "Get the newest version",
+    "update": {
+      "latest": "This is already the newest version here.",
+      "offline": "You're offline. Connect to the internet, then try again."
+    }
+  },
+  "install": {
+    "button": "Add to Home Screen",
+    "cardHeading": "Put Thai Alphabet on your home screen",
+    "cardBody": "It opens like an app, without the browser around it, and works offline.",
+    "dismiss": "No thanks",
+    "settingsHeading": "App",
+    "settingsBody": "Add Thai Alphabet to your home screen or desktop: it opens like an app and works offline.",
+    "howTo": {
+      "heading": "Add to Home Screen",
+      "share": "In Safari, tap Share: the square with an arrow pointing up. If you can't see it, tap ••• first.",
+      "add": "Scroll down the list and tap Add to Home Screen.",
+      "confirm": "Tap Add. Thai Alphabet appears on your home screen and opens like an app, even offline.",
+      "progressHeading": "Bring your progress with you",
+      "progressBody": "The app keeps its own progress, separate from Safari's, so it starts empty. Save a progress file now, then in the app go to Settings and choose Load a progress file.",
+      "close": "Close"
+    }
   }
 }

@@ -122,7 +122,7 @@ Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
    secret: there is no Worker code to read one.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 363 tests, then generate, about 2 minutes), then the deploy.
+   lint, 371 tests, then generate, about 2 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
@@ -135,7 +135,12 @@ Open `https://thai-alphabet-games.<your-subdomain>.workers.dev` on your computer
 - open a made-up address: you should see "We couldn't find that page";
 - DevTools → Network → select the page → **Response Headers**: `content-security-policy` (with three
   `sha256-…` hashes) and `x-robots-tag: noindex`;
-- the Console shows no "Refused to execute" (Content-Security-Policy) errors.
+- the Console shows no "Refused to execute" (Content-Security-Policy) errors;
+- **offline (Stage 5.4):** DevTools → Application → Service workers shows `sw.js` *activated and running*, and
+  Cache storage a `site-…` cache with about 500 entries (more with the clips). Then tick **Offline** on the Network
+  tab and open other pages: they still load;
+- **installing:** Chrome or Edge on a computer: the home page shows *Put Thai Alphabet on your home screen*, and
+  Add to Home Screen opens the browser's install box. On an iPhone, in Safari, it opens the how-to instead.
 
 ## 7. Day to day
 
@@ -144,6 +149,11 @@ Open `https://thai-alphabet-games.<your-subdomain>.workers.dev` on your computer
 - **Trying a change first:** push a branch (`git switch -c try-x`, then `git push -u origin try-x`). Cloudflare
   builds it at its own preview address (listed on the Worker's **Deployments**), without touching the live site.
 - **Going back:** **Worker → Deployments**, pick an earlier version, **Rollback**.
+- **How a deploy reaches people (Stage 5.4):** a browser that has visited before keeps a copy of the whole site
+  and checks for a new version on each visit. It downloads only the files that changed, in the background, then
+  switches at the next page change. So right after a deploy, the first page you open may still be the old
+  version; open another page (or reload) and you have the new one. An installed app left open checks when it
+  comes back to the screen, at most once an hour.
 - **A Cloudflare build failed:** open it under **Deployments** to read the log.
   - *The name in your Wrangler configuration file must match…*: the Worker's name and `wrangler.jsonc` differ.
     Change `name` in `wrangler.jsonc` to the Worker's name and push: the repository's name doesn't matter.

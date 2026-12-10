@@ -91,8 +91,15 @@ export default defineNuxtConfig({
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'theme-color', content: '#10241f' },
+        // The name under the icon on an iPhone or iPad home screen (Safari reads it from here, not the manifest).
+        { name: 'apple-mobile-web-app-title', content: 'Thai Alphabet' },
       ],
-      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+      // Installing (Stage 5.4): the manifest, and the icon Safari puts on the home screen (square: iOS rounds it).
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
       // Applies the saved theme and motion choice before the first paint. Settings otherwise load after the
       // page has hydrated, so a learner who chose Dark on a light-mode device would see a white flash.
       // Tiny, synchronous and wrapped in try: storage may be blocked.

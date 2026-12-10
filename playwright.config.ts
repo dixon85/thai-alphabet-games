@@ -18,6 +18,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     trace: 'on-first-retry',
+    // Each test starts without the service worker (it would cache the whole site first); offline.spec.ts allows it.
+    serviceWorkers: 'block',
   },
   webServer: {
     command: `pnpm exec wrangler dev --port ${port}`,

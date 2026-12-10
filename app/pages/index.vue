@@ -35,6 +35,7 @@ const preview = letters.slice(0, 12)
         <p class="lede">{{ t('home.lede') }}</p>
         <HomeHero />
         <SaveCard reason="safariAway" class="home__save" />
+        <InstallButton variant="card" class="home__save" />
       </div>
       <ul class="hero__letters" aria-hidden="true">
         <li v-for="l in preview" :key="l.id" :class="`cls-${l.class}`">

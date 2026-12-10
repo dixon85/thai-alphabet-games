@@ -8,6 +8,7 @@ usePageSeo({ titleKey: 'settings.title', descriptionKey: 'settings.description',
 const { t } = useI18n()
 const localePath = useLocalePath()
 const store = useSettingsStore()
+const { kind: installKind } = useInstall()
 const progress = useProgressStore()
 const { thaiVoices, voicesLoaded } = useAudio()
 
@@ -114,6 +115,14 @@ function resetProgress() {
       </fieldset>
 
       <ProgressFileSettings />
+
+      <ClientOnly>
+        <fieldset v-if="installKind">
+          <legend>{{ t('install.settingsHeading') }}</legend>
+          <p>{{ t('install.settingsBody') }}</p>
+          <p><InstallButton /></p>
+        </fieldset>
+      </ClientOnly>
 
       <fieldset>
         <legend>{{ t('settings.progress') }}</legend>

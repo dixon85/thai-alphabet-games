@@ -46,6 +46,14 @@ const saveLabel = computed(() => {
   return file.meta.value.backupName ? t('progressFile.updateBackup') : t('progressFile.chooseBackup')
 })
 
+// A file from a newer version: get that version (the page reloads once it's in).
+const updating = ref<'idle' | 'checking' | 'latest' | 'offline'>('idle')
+async function getNewest() {
+  updating.value = 'checking'
+  const result = await updateApp()
+  if (result !== 'updating') updating.value = result
+}
+
 // Loading
 const input = useTemplateRef<HTMLInputElement>('input')
 const read = ref<ParseResult | null>(null)
@@ -98,9 +106,13 @@ onBeforeUnmount(() => file.clearUndo())
         <button type="button" class="btn" @click="read = null">{{ t('progressFile.preview.cancel') }}</button>
       </p>
     </div>
-    <p v-else-if="read && !read.ok" class="progress-file__panel progress-file__panel--error" role="alert">
-      {{ t(`progressFile.refused.${read.reason}`) }}
-    </p>
+    <div v-else-if="read && !read.ok" class="progress-file__panel progress-file__panel--error" role="alert">
+      <p>{{ t(`progressFile.refused.${read.reason}`) }}</p>
+      <p v-if="read.reason === 'newer'">
+        <button type="button" class="btn btn--small" :disabled="updating === 'checking'" @click="getNewest">{{ t('progressFile.getNewest') }}</button>
+        <span v-if="updating === 'latest' || updating === 'offline'" role="status"> {{ t(`progressFile.update.${updating}`) }}</span>
+      </p>
+    </div>
     <div v-if="loaded !== null" class="progress-file__panel" role="status">
       <p>{{ t('progressFile.loaded', { lessons: loaded }) }}</p>
       <p v-if="file.canUndo.value"><button type="button" class="btn btn--small" @click="undo">{{ t('progressFile.undo') }}</button></p>

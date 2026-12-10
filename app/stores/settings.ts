@@ -26,6 +26,8 @@ export interface Settings {
   gameOptions: GameOptions
   /** The learner's physical keyboard, for key names ("press D"). 'auto' asks the browser where it can. */
   keyboardLayout: KeyboardLayout
+  /** Add to Home Screen was dismissed on the home page (Stage 5.4); Settings still offers it. */
+  installDismissed: boolean
   /** One-time tips already shown (e.g. 'device-keyboard'), which then shrink to a ? button. */
   seenTips: string[]
   updatedAt: number
@@ -37,14 +39,14 @@ export interface Settings {
  * Settings that belong to the device, not the learner: they suit this device's speakers, voices and keyboard,
  * so they stay here and are left out of the progress file. Everything else is personal and travels with it.
  */
-export const DEVICE_SETTINGS = ['voiceName', 'speechRate', 'keepSpeakersAwake', 'keyboardLayout'] as const
+export const DEVICE_SETTINGS = ['voiceName', 'speechRate', 'keepSpeakersAwake', 'keyboardLayout', 'installDismissed'] as const
 type DeviceSetting = (typeof DEVICE_SETTINGS)[number]
 
 /** The settings saved in the progress file. */
 export type PersonalSettings = Omit<Settings, DeviceSetting | 'updatedAt'>
 
 export function personalSettings(settings: Settings): PersonalSettings {
-  const { voiceName: _v, speechRate: _r, keepSpeakersAwake: _k, keyboardLayout: _l, updatedAt: _u, ...personal } = settings
+  const { voiceName: _v, speechRate: _r, keepSpeakersAwake: _k, keyboardLayout: _l, installDismissed: _i, updatedAt: _u, ...personal } = settings
   return personal
 }
 
@@ -60,6 +62,7 @@ export const defaultSettings = (): Settings => ({
   listeningQuiz: true,
   gameOptions: {},
   keyboardLayout: 'auto',
+  installDismissed: false,
   seenTips: [],
   updatedAt: 0,
   personalUpdatedAt: 0,

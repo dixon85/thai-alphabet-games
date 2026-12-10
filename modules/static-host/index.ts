@@ -1,7 +1,9 @@
-import { rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile, rm, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineNuxtModule, useLogger } from 'nuxt/kit'
 import { headersFile, inlineScriptHashes } from './headers'
+import { precacheList, workerScript } from './serviceWorker'
 
 /**
  * Prepares the generated site for Cloudflare's static hosting (`pnpm generate`).
@@ -13,9 +15,13 @@ import { headersFile, inlineScriptHashes } from './headers'
  *   uses it, and that page isn't built there (nuxt.config.ts). Nitro skips ignored files when it copies public/.
  * - Removes Nuxt's `200.html` fallback: every browser-only page is generated as its own file, and anything
  *   else should get the real 404 page (`404.html`, served by Cloudflare with a 404 status).
+ * - Writes the service worker, `sw.js` (Stage 5.4): worker.js with the list of every file it caches for offline
+ *   use and a hash of each (serviceWorker.ts), written last so the list is the finished build.
  *
  * Uses only Nitro's `prerender:route` and `prerender:done` hooks, which Nitro v2 and v3 both have.
  */
+const here = dirname(fileURLToPath(import.meta.url))
+
 export default defineNuxtModule({
   meta: { name: 'static-host' },
   setup(_options, nuxt) {
@@ -41,7 +47,12 @@ export default defineNuxtModule({
         const dir = nitro.options.output.publicDir
         await writeFile(join(dir, '_headers'), headersFile({ scriptHashes: [...hashes].sort(), indexable }))
         await rm(join(dir, '200.html'), { force: true })
-        useLogger('static-host').success(`Wrote _headers: ${hashes.size} inline script hash(es), ${indexable ? 'indexable' : 'noindex'}.`)
+        const list = await precacheList(dir)
+        const worker = await readFile(join(here, 'worker.js'), 'utf8')
+        await writeFile(join(dir, 'sw.js'), workerScript(list, worker))
+        const logger = useLogger('static-host')
+        logger.success(`Wrote _headers: ${hashes.size} inline script hash(es), ${indexable ? 'indexable' : 'noindex'}.`)
+        logger.success(`Wrote sw.js: ${Object.keys(list).length} files for offline use.`)
       })
     })
   },

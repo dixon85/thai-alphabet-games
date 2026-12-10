@@ -71,5 +71,9 @@ export function headersFile({ scriptHashes, indexable }: HeadersOptions): string
     '/_nuxt/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '',
+    '# The service worker: always checked, so a deploy reaches installed apps on their next start.',
+    '/sw.js',
+    '  Cache-Control: no-cache',
+    '',
   ].join('\n')
 }

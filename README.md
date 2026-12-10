@@ -35,8 +35,8 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.3.2 Lesson practice | × on Lesson complete no longer leaves a Resume; Listening Quiz keys (any key starts, Space replays); lesson games mix letters (the new one first, then about half the time, never three in a row, weak ones more often); Find the key's support fades in three stages; set practice typing on your own; Typing Dojo sound: Auto, Full name, Sound only, Off; 44 sound-only clips | Done |
 | 5.3.3 Voices and every word | Review split into Choose a voice (`/review/voices`) and Check every clip (`/review/clips`); clips for every word, syllable, example and chant; the space bar named (เว้นวรรค) in Guided help, Keyboard basics or after a pause; slide examples moved to `content/slides.ts` | Done |
 | 5.3.4 Find the key, revised | Groups of 2–4 keys in syllable shapes; every key shown with its finger; help after a mistake shows the keyboard and the finger; adaptive fallback; a home-row note after a mistake; accuracy, not speed, in lessons and set practice | Done |
-| 5.3.5 Sound on time, phones | On your own says each name before its key, like the other stages; clips play through Web Audio, decoded in advance, and start at the voice (`pnpm voices trim`); no hands, finger colours or home-row note when typing on a phone, a two-thumbs tip instead | Done |
-| 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to (also on Safari's save cards) | |
+| 5.3.5 Sound on time, no finger teaching on phones | On your own says each name before its key, like the other stages; clips play through Web Audio, decoded in advance, and start at the voice (`pnpm voices trim`); no hands, finger colours or home-row note when typing on a phone, a two-thumbs tip instead | Done |
+| 5.4 Installable and offline | Manifest and icons; a service worker that caches the whole site and updates at the next page change; Add to Home Screen card, button in Settings and on Safari's save cards, and the iPhone and iPad how-to; Get the newest version for a newer progress file | Done |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
 | 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
 | 6.2 Performance, security and docs | Lighthouse CI budgets, Observatory A+, `pnpm audit` in CI, Nitro v3 or v2, handover docs | |
@@ -96,9 +96,9 @@ The end-to-end tests need Playwright's browsers once: `pnpm exec playwright inst
 | Kind | Tool | What it covers | Why this tool |
 | --- | --- | --- | --- |
 | Static checks | vue-tsc (`nuxt typecheck`), ESLint | Type errors in every `.ts` and `.vue` file; code rules (including the 300-line script limit) | Catch whole classes of mistakes without running anything |
-| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans and stages, question mixing, speech text and sounds, message rules, build headers; the progress file (format, checks, combining); the voice-clip plan, and that every clip matches the app's current text | No browser needed, so hundreds of tests run in seconds |
-| Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card, the keyboard, the save card, Settings → Progress file and the clip review list, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
-| End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address (the clip review page included) and after a refresh, 404s, headers, the Content-Security-Policy; a progress file saved in one browser and loaded in another | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
+| Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans and stages, question mixing, speech text and sounds, message rules, build headers; the progress file (format, checks, combining); the voice-clip plan, and that every clip matches the app's current text; the service worker's file list and versions | No browser needed, so hundreds of tests run in seconds |
+| Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card, the keyboard, the save card, Settings → Progress file, the clip review list and Add to Home Screen in each kind of browser, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
+| End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address (the clip review page included) and after a refresh, 404s, headers, the Content-Security-Policy; a progress file saved in one browser and loaded in another; the site offline after one visit (Chromium), the manifest and icons | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
 
 Stage 6 adds accessibility checks (axe in Playwright), Lighthouse CI, a pseudo-locale test and coverage.
 
@@ -110,9 +110,11 @@ app/                 Nuxt app (pages, components, composables, layouts, utils, S
 shared/              Types and pure functions (tone rules, grading, mastery, site indexing)
 content/             Language-neutral content: letters, vowels, words, curriculum, audio settings
 i18n/locales/en/     All English text: ui.json (interface), content.json (meanings, concepts)
-modules/static-host/ Writes Cloudflare's _headers at build time; leaves the voice audition out of a public build
+modules/static-host/ Writes Cloudflare's _headers and the service worker (sw.js, from worker.js) at build time;
+                     leaves the voice audition out of a public build
 scripts/voices/      pnpm voices: makes the AI voice clips with Google Cloud Text-to-Speech
-public/              Static files: favicon, robots.txt, audio/ (voice clips), voice-review/ (the voice audition)
+public/              Static files: favicon, robots.txt, manifest.webmanifest, apple-touch-icon.png, icons/,
+                     audio/ (voice clips), voice-review/ (the voice audition)
 tests/unit/          Vitest unit tests (pure logic)
 tests/components/    Vitest component tests (Nuxt environment, happy-dom), including every game
 tests/e2e/           Playwright tests against the built site
@@ -121,7 +123,16 @@ wrangler.jsonc       The Cloudflare Worker (static assets only)
 
 ## The site's name
 
-"Thai Alphabet" is a working name. It is one message, `site.name` in `i18n/locales/en/ui.json`; every other message that mentions it links to it, so a new name is a one-line change.
+"Thai Alphabet" is a working name. In the app it is one message, `site.name` in `i18n/locales/en/ui.json`; every other message that mentions it links to it. Installing uses it too: `name` and `short_name` in `public/manifest.webmanifest` and `apple-mobile-web-app-title` in `nuxt.config.ts` (the name under the home-screen icon). The install card's wording in `ui.json` (`install.*`) names it as well.
+
+The app icon is an orange ก on the dark green tile. The letter is drawn as an outline (Loma Bold's glyph), so the icon looks the same on devices without a Thai font. `public/favicon.svg` and `public/icons/icon.svg` and `icon-maskable.svg` are the sources. The PNGs were made from them with `rsvg-convert` (`sudo apt install librsvg2-bin`):
+
+```bash
+rsvg-convert -w 192 -h 192 public/icons/icon.svg -o public/icons/icon-192.png
+rsvg-convert -w 512 -h 512 public/icons/icon.svg -o public/icons/icon-512.png
+rsvg-convert -w 512 -h 512 public/icons/icon-maskable.svg -o public/icons/icon-maskable-512.png
+rsvg-convert -w 180 -h 180 public/icons/icon-maskable.svg -o public/apple-touch-icon.png
+```
 
 ## Letter sounds
 
