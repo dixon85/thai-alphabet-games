@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { recordableItems, recordedClips, recordedItems, spokenItemInfo, spokenText } from '#content/audio'
 import { allClips, phraseClips } from '#content/clips'
 import { phraseId } from '#content/phrases'
@@ -228,8 +228,13 @@ const hasFfmpeg = (() => {
 
 describe.skipIf(!hasFfmpeg)('trimming clips', () => {
   // A third of a second of silence, then a tone standing in for the voice, as Google sends it (WAV).
-  const clip = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=24000:cl=mono:d=0.3',
-    '-f', 'lavfi', '-i', 'sine=f=440:r=24000:d=0.5', '-filter_complex', '[0][1]concat=n=2:v=0:a=1', '-f', 'wav', 'pipe:1'])
+  // Made in beforeAll, not here: Vitest runs this body even when the suite is skipped, to list its tests,
+  // so building it here failed every run without ffmpeg (Cloudflare's build), and nothing was deployed.
+  let clip: Buffer
+  beforeAll(() => {
+    clip = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=24000:cl=mono:d=0.3',
+      '-f', 'lavfi', '-i', 'sine=f=440:r=24000:d=0.5', '-filter_complex', '[0][1]concat=n=2:v=0:a=1', '-f', 'wav', 'pipe:1'])
+  })
 
   it('starts the clip with the voice', async () => {
     expect(await leadingSilence(clip)).toBeGreaterThan(0.25)
