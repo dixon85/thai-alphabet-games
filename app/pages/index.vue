@@ -35,7 +35,6 @@ const preview = letters.slice(0, 12)
         <p class="lede">{{ t('home.lede') }}</p>
         <HomeHero />
         <SaveCard reason="safariAway" class="home__save" />
-        <InstallButton variant="card" class="home__save" />
       </div>
       <ul class="hero__letters" aria-hidden="true">
         <li v-for="l in preview" :key="l.id" :class="`cls-${l.class}`">
@@ -43,6 +42,9 @@ const preview = letters.slice(0, 12)
         </li>
       </ul>
     </section>
+
+    <!-- A slim banner between the hero and the games, once the learner has done a lesson (InstallButton). -->
+    <InstallButton variant="card" />
 
     <section aria-labelledby="games-heading">
       <h2 id="games-heading">{{ t('games.heading') }}</h2>

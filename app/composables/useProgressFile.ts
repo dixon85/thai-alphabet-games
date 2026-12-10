@@ -86,6 +86,8 @@ export function useProgressFile() {
   const unsaved = computed(() => metaLoaded.value && progress.loaded && hasUnsavedProgress(progress.data, meta.value.lastSavedAt))
   const backupOn = computed(() => env.value.backup && meta.value.backupEnabled)
   const daysAway = computed(() => meta.value.previousVisitAt === null ? 0 : Math.floor(((meta.value.lastVisitAt ?? 0) - meta.value.previousVisitAt) / DAY))
+  /** Safari's "may soon clear it" card is due: back after SAFARI_AWAY_DAYS or more with unsaved progress. */
+  const safariAwayDue = computed(() => env.value.safari && unsaved.value && daysAway.value >= SAFARI_AWAY_DAYS)
 
   function fileText(now: Date): string {
     return serializeProgressFile(buildProgressFile(progress.data, personalSettings(settings.settings), config.public.appVersion as string, now))
@@ -215,7 +217,7 @@ export function useProgressFile() {
   const browserSummary = computed<ProgressSummary>(() => summarize(progress.loaded ? progress.data : emptyProgress()))
 
   return {
-    meta: readonly(meta), metaLoaded: readonly(metaLoaded), env: readonly(env), unsaved, backupOn, daysAway, canUndo: readonly(canUndo), browserSummary,
+    meta: readonly(meta), metaLoaded: readonly(metaLoaded), env: readonly(env), unsaved, backupOn, daysAway, safariAwayDue, canUndo: readonly(canUndo), browserSummary,
     save, send, autoBackup, changeBackupFile, setBackupEnabled, read, apply, undo, clearUndo,
   }
 }

@@ -39,6 +39,21 @@ export async function precacheList(dir: string): Promise<Record<string, string>>
   return Object.fromEntries(list.sort(([a], [b]) => (a < b ? -1 : 1)))
 }
 
+/**
+ * The manifest as served (Stage 5.4.1): public/manifest.webmanifest plus `related_applications` naming the app
+ * itself by its full address, which only the build knows (it differs between workers.dev, the domain and branch
+ * previews). With it, a browser tab can ask `navigator.getInstalledRelatedApps()` whether this browser has the app
+ * installed (Chrome and Edge 140+ on computers, Chrome on Android), so Settings can say so.
+ */
+export function servedManifest(manifest: Record<string, unknown>, siteUrl: string): Record<string, unknown> {
+  const site = new URL(siteUrl)
+  const id = new URL(String(manifest.id ?? manifest.start_url ?? '/'), site).href
+  return {
+    ...manifest,
+    related_applications: [{ platform: 'webapp', url: new URL('/manifest.webmanifest', site).href, id }],
+  }
+}
+
 /** sw.js: the version and the list, then the worker. */
 export function workerScript(list: Record<string, string>, worker: string): string {
   const version = createHash('sha256').update(JSON.stringify(list)).digest('hex').slice(0, 16)

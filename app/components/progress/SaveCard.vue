@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SAFARI_AWAY_DAYS, type SaveOutcome } from '~/composables/useProgressFile'
+import type { SaveOutcome } from '~/composables/useProgressFile'
 import { timeAgo } from '~/utils/relativeTime'
 
 // The save reminder: a calm card in the page, never a pop-up (Functional tab → Progress file).
@@ -31,7 +31,7 @@ const show = computed(() => {
   if (!file.metaLoaded.value || !checked.value) return false
   if (outcome.value || backup.value === 'written') return true
   if (props.reason === 'safariFirst') return file.env.value.safari
-  if (props.reason === 'safariAway') return file.env.value.safari && file.unsaved.value && file.daysAway.value >= SAFARI_AWAY_DAYS
+  if (props.reason === 'safariAway') return file.safariAwayDue.value
   return file.unsaved.value
 })
 

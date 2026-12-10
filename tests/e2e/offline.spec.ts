@@ -49,6 +49,8 @@ test('the app can be installed: manifest and icons', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json()
   expect(manifest).toMatchObject({ name: 'Thai Alphabet', start_url: '/', display: 'standalone' })
   expect(manifest.icons.some((i: { purpose: string }) => i.purpose === 'maskable')).toBe(true)
+  // The app named by its own full address, for getInstalledRelatedApps (written by the build).
+  expect(manifest.related_applications).toEqual([expect.objectContaining({ platform: 'webapp', id: expect.stringMatching(/^https?:\/\/[^/]+\/$/) })])
   for (const icon of [...manifest.icons.map((i: { src: string }) => i.src), '/apple-touch-icon.png']) {
     expect((await request.get(icon)).status(), icon).toBe(200)
   }

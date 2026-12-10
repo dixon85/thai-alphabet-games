@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { addressOf, precached, precacheList, workerScript } from '../../modules/static-host/serviceWorker'
+import { addressOf, precached, precacheList, servedManifest, workerScript } from '../../modules/static-host/serviceWorker'
 
 describe('the service worker\'s list of files', () => {
   it('lists each file by the address it\'s served at', () => {
@@ -39,5 +39,19 @@ describe('the service worker\'s list of files', () => {
     const second = workerScript(await precacheList(d), '// worker')
     expect(version(first)).not.toBe(version(second))
     expect(second).toContain('// worker')
+  })
+})
+
+describe('the manifest as served', () => {
+  it('names the app by its full address, so a tab can tell it\'s installed', () => {
+    const served = servedManifest({ id: '/', start_url: '/', name: 'Thai Alphabet' }, 'https://thai-alphabet-games.example.workers.dev')
+    expect(served).toMatchObject({
+      name: 'Thai Alphabet',
+      related_applications: [{
+        platform: 'webapp',
+        url: 'https://thai-alphabet-games.example.workers.dev/manifest.webmanifest',
+        id: 'https://thai-alphabet-games.example.workers.dev/',
+      }],
+    })
   })
 })

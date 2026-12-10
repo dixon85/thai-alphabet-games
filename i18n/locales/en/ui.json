@@ -1263,8 +1263,8 @@
   },
   "install": {
     "button": "Add to Home Screen",
-    "cardHeading": "Put Thai Alphabet on your home screen",
-    "cardBody": "It opens like an app, without the browser around it, and works offline.",
+    "cardHeading": "Put Thai Alphabet on your home screen.",
+    "cardBody": "It opens like an app and works offline.",
     "dismiss": "No thanks",
     "settingsHeading": "App",
     "settingsBody": "Add Thai Alphabet to your home screen or desktop: it opens like an app and works offline.",
@@ -1276,6 +1276,13 @@
       "progressHeading": "Bring your progress with you",
       "progressBody": "The app keeps its own progress, separate from Safari's, so it starts empty. Save a progress file now, then in the app go to Settings and choose Load a progress file.",
       "close": "Close"
+    },
+    "installedApp": "You're using Thai Alphabet as an installed app. It works offline and updates itself whenever you're online.",
+    "installedBrowser": "Thai Alphabet is already installed in this browser. Open it from your home screen, Start menu or app list.",
+    "manual": {
+      "firefoxWindows": "In Firefox, click Add to taskbar, the button at the right of the address bar.",
+      "firefoxAndroid": "In Firefox, open the menu (⋮) and choose Add to Home screen.",
+      "macSafari": "In Safari, open the File menu and choose Add to Dock."
     }
   }
 }

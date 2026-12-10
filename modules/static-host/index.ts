@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineNuxtModule, useLogger } from 'nuxt/kit'
 import { headersFile, inlineScriptHashes } from './headers'
-import { precacheList, workerScript } from './serviceWorker'
+import { precacheList, servedManifest, workerScript } from './serviceWorker'
 
 /**
  * Prepares the generated site for Cloudflare's static hosting (`pnpm generate`).
@@ -15,6 +15,7 @@ import { precacheList, workerScript } from './serviceWorker'
  *   uses it, and that page isn't built there (nuxt.config.ts). Nitro skips ignored files when it copies public/.
  * - Removes Nuxt's `200.html` fallback: every browser-only page is generated as its own file, and anything
  *   else should get the real 404 page (`404.html`, served by Cloudflare with a 404 status).
+ * - Adds the app's own address to the manifest, so a tab can tell whether it's installed (Stage 5.4.1).
  * - Writes the service worker, `sw.js` (Stage 5.4): worker.js with the list of every file it caches for offline
  *   use and a hash of each (serviceWorker.ts), written last so the list is the finished build.
  *
@@ -47,6 +48,9 @@ export default defineNuxtModule({
         const dir = nitro.options.output.publicDir
         await writeFile(join(dir, '_headers'), headersFile({ scriptHashes: [...hashes].sort(), indexable }))
         await rm(join(dir, '200.html'), { force: true })
+        const manifestFile = join(dir, 'manifest.webmanifest')
+        const manifest = JSON.parse(await readFile(manifestFile, 'utf8')) as Record<string, unknown>
+        await writeFile(manifestFile, `${JSON.stringify(servedManifest(manifest, String(nuxt.options.runtimeConfig.public.siteUrl)), null, 2)}\n`)
         const list = await precacheList(dir)
         const worker = await readFile(join(here, 'worker.js'), 'utf8')
         await writeFile(join(dir, 'sw.js'), workerScript(list, worker))

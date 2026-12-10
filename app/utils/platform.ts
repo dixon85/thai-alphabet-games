@@ -18,3 +18,27 @@ export function detectPlatform(ua: string, maxTouchPoints = 0): Platform {
 export function isSafariTab(ua: string, maxTouchPoints: number, standalone: boolean): boolean {
   return !standalone && detectPlatform(ua, maxTouchPoints) === 'ios' && !/crios|fxios|edgios/i.test(ua)
 }
+
+/**
+ * How this browser installs a web app when the page can't offer a prompt (Stage 5.4.1), for a line of
+ * instructions in Settings. Chrome, Edge and Samsung Internet hand the page a prompt instead
+ * (composables/useInstall.ts), and Safari on iPhone and iPad gets the how-to.
+ * - 'firefoxWindows': the Add to taskbar button in the address bar (Firefox's web apps, Windows only);
+ * - 'firefoxAndroid': Firefox's menu, Add to Home screen;
+ * - 'macSafari': File → Add to Dock (Safari 17 and later on a Mac).
+ */
+export type ManualInstall = 'firefoxWindows' | 'firefoxAndroid' | 'macSafari'
+
+export function manualInstall(ua: string, maxTouchPoints: number): ManualInstall | null {
+  const platform = detectPlatform(ua, maxTouchPoints)
+  if (/firefox\//i.test(ua) && !/seamonkey/i.test(ua)) {
+    if (platform === 'windows') return 'firefoxWindows'
+    if (platform === 'android') return 'firefoxAndroid'
+    return null
+  }
+  if (platform === 'mac' && /safari\//i.test(ua) && !/chrome|chromium|edg\/|opr\/|firefox/i.test(ua)) {
+    const version = Number(/version\/(\d+)/i.exec(ua)?.[1] ?? 0)
+    return version >= 17 ? 'macSafari' : null
+  }
+  return null
+}

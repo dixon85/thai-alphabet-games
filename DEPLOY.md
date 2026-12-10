@@ -122,7 +122,7 @@ Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
    secret: there is no Worker code to read one.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 371 tests, then generate, about 2 minutes), then the deploy.
+   lint, 380 tests, then generate, about 2 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
@@ -139,8 +139,10 @@ Open `https://thai-alphabet-games.<your-subdomain>.workers.dev` on your computer
 - **offline (Stage 5.4):** DevTools → Application → Service workers shows `sw.js` *activated and running*, and
   Cache storage a `site-…` cache with about 500 entries (more with the clips). Then tick **Offline** on the Network
   tab and open other pages: they still load;
-- **installing:** Chrome or Edge on a computer: the home page shows *Put Thai Alphabet on your home screen*, and
-  Add to Home Screen opens the browser's install box. On an iPhone, in Safari, it opens the how-to instead.
+- **installing:** Chrome or Edge on a computer, after doing one lesson: the home page shows the banner *Put Thai
+  Alphabet on your home screen*, and Add to Home Screen opens the browser's install box. On an iPhone, in Safari,
+  it opens the how-to instead. Settings → App says when it's installed. That needs `NUXT_PUBLIC_SITE_URL` to be
+  exactly the address you're visiting, because the build writes it into the manifest.
 
 ## 7. Day to day
 
