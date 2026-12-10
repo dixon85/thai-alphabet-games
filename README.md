@@ -35,6 +35,7 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.3.2 Lesson practice | × on Lesson complete no longer leaves a Resume; Listening Quiz keys (any key starts, Space replays); lesson games mix letters (the new one first, then about half the time, never three in a row, weak ones more often); Find the key's support fades in three stages; set practice typing on your own; Typing Dojo sound: Auto, Full name, Sound only, Off; 44 sound-only clips | Done |
 | 5.3.3 Voices and every word | Review split into Choose a voice (`/review/voices`) and Check every clip (`/review/clips`); clips for every word, syllable, example and chant; the space bar named (เว้นวรรค) in Guided help, Keyboard basics or after a pause; slide examples moved to `content/slides.ts` | Done |
 | 5.3.4 Find the key, revised | Groups of 2–4 keys in syllable shapes; every key shown with its finger; help after a mistake shows the keyboard and the finger; adaptive fallback; a home-row note after a mistake; accuracy, not speed, in lessons and set practice | Done |
+| 5.3.5 Sound on time, phones | On your own says each name before its key, like the other stages; clips play through Web Audio, decoded in advance, and start at the voice (`pnpm voices trim`); no hands, finger colours or home-row note when typing on a phone, a two-thumbs tip instead | Done |
 | 5.4 Installable and offline | Manifest and icons, service worker, Add to Home Screen button and iOS how-to (also on Safari's save cards) | |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
 | 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
@@ -84,7 +85,7 @@ To try the dev server on your phone, start it with `pnpm dev --host` and turn on
 | `pnpm check` | Typecheck, lint and tests together |
 | `pnpm e2e` | End-to-end tests (Playwright) against the built site; run `pnpm generate` first |
 | `pnpm ci:build` | What Workers Builds runs: `check`, then `generate` |
-| `pnpm voices …` | Makes the AI voice clips with Google Cloud (`list`, `audition`, `generate`): DEPLOY.md → Voice clips |
+| `pnpm voices …` | Makes the AI voice clips with Google Cloud (`list`, `audition`, `generate`, `try`, `trim`; needs ffmpeg): DEPLOY.md → Voice clips |
 
 The end-to-end tests need Playwright's browsers once: `pnpm exec playwright install --with-deps` (it asks for your WSL password to install system libraries).
 
@@ -124,7 +125,7 @@ wrangler.jsonc       The Cloudflare Worker (static assets only)
 
 ## Letter sounds
 
-Every letter, vowel and key name has an AI voice clip in `public/audio/<item id>.mp3`, made by `pnpm voices generate` (DEPLOY.md → Voice clips) and listed with its voice in `content/recorded.json`. Items without a clip (words, syllables, sentences, and every name until the clips are made) use the device's own Thai voice. The text comes from `spokenText` in `content/audio.ts`, which spells some names differently for the two (vowel names are สะหระ อา for device voices and สระอา for the clips). If a clip is misread, compare spellings with `pnpm voices try`, add the one that works to `respellings`, then regenerate the clip.
+Every letter name and sound, vowel and key name, and every word, syllable, example and chant has an AI voice clip in `public/audio/<id>.mp3`, made by `pnpm voices generate` (DEPLOY.md → Voice clips) and listed with its voice in `content/recorded.json`. The app plays them through Web Audio, decoded in advance for typing, so a name sounds as its key comes up (`app/utils/clipPlayer.ts`). Anything without a clip (a learner's own sentence, and everything until the clips are made) uses the device's own Thai voice. The text comes from `spokenText` in `content/audio.ts`, which spells some names differently for the two (vowel names are สะหระ อา for device voices and สระอา for the clips). If a clip is misread, compare spellings with `pnpm voices try`, add the one that works to `respellings`, then regenerate the clip.
 
 The Thai friend who checks the clips uses two pages on the trial site: `/review/voices` to choose a voice from the audition, then `/review/clips` to check every clip in it. Each takes an OK or Wrong mark and a note for each clip, and copies the notes into a message. They aren't linked anywhere, and a build for the real domain leaves them out.
 

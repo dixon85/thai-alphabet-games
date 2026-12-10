@@ -88,7 +88,7 @@ describe('lessons', () => {
     for (let seed = 1; seed < 40; seed++) {
       const parts = findKeyDrill(['ข'], 'set-1/kho_khai', seeded(seed), ['ด'])
       const stages = parts.filter(p => p.say === 'keys')
-      expect(stages.map(p => [p.help, !!p.sayAfter])).toEqual([['easy', false], ['medium', false], ['hard', true]])
+      expect(stages.map(p => p.help)).toEqual(['easy', 'medium', 'hard'])
       expect(stages[0]!.text.startsWith('ข') || stages[0]!.text.split(' ')[0]!.includes('ข')).toBe(true)
       for (const p of stages) {
         // The new key three times a stage, in groups of 2–4 keys.
@@ -114,7 +114,7 @@ describe('lessons', () => {
   it('makes set practice typing unaided: every key at least twice, never twice running', () => {
     for (let seed = 1; seed < 40; seed++) {
       const [part] = practiceTypingText(['ก', 'ข', 'ค', 'า'], seeded(seed))
-      expect(part).toMatchObject({ help: 'hard', sayAfter: true, say: 'keys' })
+      expect(part).toMatchObject({ help: 'hard', say: 'keys' })
       for (const k of ['ก', 'ข', 'ค', 'า']) expect([...part!.text].filter(c => c === k).length, `${k} in ${part!.text}`).toBeGreaterThanOrEqual(2)
       expect(noRepeats(part!.text), part!.text).toBe(true)
     }

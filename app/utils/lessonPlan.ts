@@ -220,16 +220,12 @@ export function typeableWords(chars: readonly string[]): string[] {
 export function findKeyDrill(newChars: readonly string[], lessonId: string, rng: Rng = Math.random, weak: readonly string[] = []): TypingPart[] {
   const known = typedCharsBefore(lessonId)
   const others = mixWith(newChars, known, weak)
-  const stages: { help: TypingHelp, sayAfter: boolean }[] = [
-    { help: 'easy', sayAfter: false },
-    { help: 'medium', sayAfter: false },
-    { help: 'hard', sayAfter: true },
-  ]
+  const stages: TypingHelp[] = ['easy', 'medium', 'hard']
   let previous: string | undefined
   const parts: TypingPart[] = stages.map((stage, i) => {
     const text = stageText(newChars, others, i === 0, rng, previous)
     previous = text.split(' ').at(-1)
-    return { text, say: 'keys' as const, ...stage }
+    return { text, say: 'keys' as const, help: stage }
   })
   // Two real words to finish, on your own: the new key in use.
   const wordList = shuffle(typeableWords([...known, ...newChars]).filter(w => newChars.some(c => w.includes(c))), rng).slice(0, 2)
@@ -436,7 +432,7 @@ export function practiceGames(unit: Unit, carry: readonly string[], listening: b
 /**
  * Set practice's typing: on your own throughout (each lesson already ended that way), every key of the set
  * twice, each in a group of 2–4 keys shaped like a syllable around the set's own letters, shuffled so no key
- * comes twice running. Each name is said after it's typed.
+ * comes twice running. Each name is said before its key, as in lessons.
  */
 export function practiceTypingText(chars: readonly string[], rng: Rng = Math.random): TypingPart[] {
   const unique = [...new Set(chars)]
@@ -454,7 +450,7 @@ export function practiceTypingText(chars: readonly string[], rng: Rng = Math.ran
     text = groups.join(' ')
     if (noRepeats(text)) break
   }
-  return [{ text, say: 'keys', help: 'hard', sayAfter: true }]
+  return [{ text, say: 'keys', help: 'hard' }]
 }
 
 /** Items for "Next set with review": those under 70% in this result, weakest first, at most four. */

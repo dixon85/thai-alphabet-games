@@ -119,8 +119,8 @@ export function useTypingHelp(o: TypingHelpOptions) {
     if (!fingerColours.value) return null
     return lightKey.value ? 'finger' : 'legend'
   })
-  /** "Fingers back on the bumps": in lessons, after a wrong key. */
-  const homeNote = computed(() => o.guided && missed.value)
+  /** "Fingers back on the bumps": in lessons, after a wrong key, on a physical keyboard (a phone has no bumps). */
+  const homeNote = computed(() => o.guided && missed.value && !o.onScreen.value)
 
   return { level, showKeyboard, lightKey, showHint, fingerColours, hands, homeNote, onWrong, reset }
 }

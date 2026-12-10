@@ -122,7 +122,7 @@ Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
    secret: there is no Worker code to read one.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 349 tests, then generate, about 2 minutes), then the deploy.
+   lint, 363 tests, then generate, about 2 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
@@ -162,7 +162,10 @@ per address, so when the site moves to its domain, testers bring their progress 
 
 The letter, vowel and key names are AI clips from Google Cloud Text-to-Speech (Chirp 3 HD), made on your machine
 by `pnpm voices` and committed like any other file. Google's first 1 million Chirp 3 HD characters each month are
-free; all the clips together are about 1,000 characters and the audition about 1,600, so this costs nothing.
+free; all the clips together are about 1,200 characters and the audition about 1,600, so this costs nothing.
+
+The script needs **ffmpeg** on your machine (it trims the silence each clip starts with, so a name is heard as
+its key comes up): `sudo apt install -y ffmpeg` in WSL, once.
 
 ### Google Cloud setup (once)
 
@@ -215,6 +218,10 @@ For each one they mark wrong:
    only; device voices keep the normal text. Or, if a fresh take might be enough, skip this step.
 2. `pnpm voices generate --only fo_fa,do_dek` (the ids are in the notes).
 3. Commit and push. The regenerated clips show as unchecked again on the review page.
+
+Clips made before Stage 5.3.5 start with a short silence. `pnpm voices trim` trims them on your machine (no Google
+calls, no characters used), and a `pnpm check` failure ("run pnpm voices trim") says when it's needed. New clips
+are trimmed as they're made.
 
 `pnpm voices generate` with no options only makes clips whose text has changed (after editing `content/audio.ts`
 or the letters, say) and deletes clips for items that no longer exist. A `pnpm test` failure in

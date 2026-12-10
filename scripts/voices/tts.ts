@@ -1,5 +1,6 @@
 // Google Cloud Text-to-Speech over its REST API (v1), with Node's own fetch: no client library to install.
 import { execFileSync } from 'node:child_process'
+import { requireFfmpeg, trimmedMp3 } from './audio'
 import { LANGUAGE, type VoiceInfo } from './plan'
 
 const API = 'https://texttospeech.googleapis.com/v1'
@@ -47,15 +48,19 @@ export async function listVoices(): Promise<VoiceInfo[]> {
   return voices
 }
 
-/** Plain text in (not SSML: Chirp 3 HD voices read plain text), MP3 bytes out. */
+/**
+ * Plain text in (not SSML: Chirp 3 HD voices read plain text), MP3 bytes out. Asked for uncompressed audio,
+ * then trimmed and encoded once by ffmpeg (audio.ts), so the clip starts with the voice and isn't compressed twice.
+ */
 export async function synthesize(text: string, voice: string): Promise<Buffer> {
+  await requireFfmpeg()
   const { audioContent } = await call<{ audioContent: string }>('text:synthesize', {
     method: 'POST',
     body: JSON.stringify({
       input: { text },
       voice: { languageCode: LANGUAGE, name: voice },
-      audioConfig: { audioEncoding: 'MP3' },
+      audioConfig: { audioEncoding: 'LINEAR16' },
     }),
   })
-  return Buffer.from(audioContent, 'base64')
+  return trimmedMp3(Buffer.from(audioContent, 'base64'))
 }

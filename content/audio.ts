@@ -12,6 +12,11 @@ export interface RecordedClips {
   /** Google Cloud voice name, e.g. 'th-TH-Chirp3-HD-Kore'; null before any clip is generated. */
   voice: string | null
   clips: Record<string, string>
+  /**
+   * Every clip starts with the voice (leading silence trimmed, Stage 5.3.5): the trim method's version, set by
+   * `pnpm voices trim` and kept by `generate`, which trims what it makes. Missing: some clips aren't trimmed.
+   */
+  trimmed?: number
 }
 export const recordedClips: RecordedClips = recorded
 

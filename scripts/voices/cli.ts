@@ -7,16 +7,20 @@
 //   pnpm voices generate --only fo_fa,do_dek    regenerate a few (after a respelling)
 //   pnpm voices generate --force            regenerate all
 //   pnpm voices try "สระอา" "สระ อา" [--voices Kore,Aoede]   hear any spellings → voice-try/ (not committed)
+//   pnpm voices trim                        trim the silence clips made before 5.3.5 start with (no Google calls)
+//
+// Making and trimming clips needs ffmpeg (sudo apt install ffmpeg).
 import { existsSync } from 'node:fs'
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { recordedClips, spokenText } from '../../content/audio'
 import { allClips } from '../../content/clips'
 import {
-  AUDITION_IDS, auditionVoices, fullVoiceName, nextRecorded, planGeneration, shortVoiceName, unknownIds,
+  AUDITION_IDS, auditionVoices, fullVoiceName, nextRecorded, planGeneration, shortVoiceName, TRIM_VERSION, unknownIds,
   type AuditionManifest, type Clip,
 } from './plan'
+import { leadingSilence, requireFfmpeg, trimmedMp3 } from './audio'
 import { listVoices, synthesize } from './tts'
 
 const ROOT = join(import.meta.dirname, '..', '..')
@@ -121,6 +125,36 @@ async function generate(voiceArg: string | undefined, onlyArg: string | undefine
     }
   }
   console.log(`\n${shortVoiceName(voice)}: ${made.length} made, ${plan.unchanged.length} unchanged, ${stale.length} old file(s) deleted.`)
+  if (recordedClips.voice === voice && recordedClips.trimmed !== TRIM_VERSION && plan.unchanged.length) {
+    console.log('Some clips were made before trimming: run pnpm voices trim.')
+  }
+}
+
+/**
+ * Trims the silence at the start of the clips already in public/audio, on this machine (no Google calls).
+ * A clip that already starts with the voice is left as it is, so running it twice changes nothing.
+ */
+async function trim() {
+  await requireFfmpeg()
+  const ids = Object.keys(recordedClips.clips)
+  if (!ids.length) throw new Error('No clips yet: pnpm voices generate --voice <Name>')
+  let changed = 0
+  let removedS = 0
+  let done = 0
+  await inParallel(ids, async (id) => {
+    const file = join(AUDIO_DIR, `${id}.mp3`)
+    const before = await readFile(file)
+    const silence = await leadingSilence(before)
+    if (silence > 0.02) {
+      await writeFile(file, await trimmedMp3(before))
+      changed++
+      removedS += silence
+    }
+    process.stdout.write(`\r${++done} of ${ids.length} clips checked`)
+  })
+  await writeFile(RECORDED_FILE, `${JSON.stringify({ ...recordedClips, trimmed: TRIM_VERSION }, null, 2)}\n`)
+  const average = changed ? Math.round((removedS / changed) * 1000) : 0
+  console.log(`\n${changed} of ${ids.length} clips trimmed${changed ? `, ${average} ms of silence removed on average` : ''}.`)
 }
 
 async function main() {
@@ -143,7 +177,8 @@ async function main() {
   if (command === 'audition') return audition(values.voices)
   if (command === 'generate') return generate(values.voice, values.only, values.force)
   if (command === 'try') return tryTexts(positionals.slice(1), values.voices ?? values.voice)
-  console.log('Usage: pnpm voices list | audition [--voices A,B] | generate [--voice Name] [--only id,id] [--force] | try "text" "text" [--voices A,B]')
+  if (command === 'trim') return trim()
+  console.log('Usage: pnpm voices list | audition [--voices A,B] | generate [--voice Name] [--only id,id] [--force] | try "text" "text" [--voices A,B] | trim')
   process.exitCode = 1
 }
 

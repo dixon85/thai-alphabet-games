@@ -11,7 +11,7 @@ import type { InputMethod } from '~/utils/inputMethod'
 import { letterById } from '#content/letters'
 import { typingWeakest } from '#shared/utils/mastery'
 import { drill } from '~/utils/drills'
-import { keySound, SOUND_MODES, type SoundMode } from '~/utils/typingSound'
+import { keySound, SOUND_MODES, soundItem, type SoundMode } from '~/utils/typingSound'
 
 // Type drills and words on the Thai Kedmanee layout. A physical keyboard is mapped to Kedmanee, a Thai system layout
 // also works, phones can use their own Thai keyboard, and the on-screen keyboard works by touch.
@@ -122,6 +122,20 @@ const summary = computed(() => [
   t(`difficulty.${level.value}`),
   sayLetters.value && t(`typingDojo.sound.${soundMode.value}`),
 ].filter(Boolean).join(' · '))
+// Decode the clips this text will say before they're needed, so each name sounds as its key comes up, not
+// 50–100 ms later (utils/clipPlayer.ts).
+watch([plan, soundMode], ([p, mode]) => {
+  if (mode === 'off') return
+  const ids = new Set<string>()
+  for (const s of p.say) {
+    if (s?.kind === 'word') ids.add(phraseId(s.text))
+    else if (s) {
+      if (mode !== 'sound') ids.add(s.item)
+      if (mode !== 'name') ids.add(soundItem(s.item))
+    }
+  }
+  audio.preload(ids)
+}, { immediate: true })
 
 /** The learner's own text: words found by the browser's Thai word splitter, said as each begins. */
 const ownText = (): TypingText => [{ text: typeableText(customText.value), say: 'sentence' }]
@@ -184,14 +198,7 @@ watch(() => props.text, () => newRound())
 function input(char: string, method: InputMethod) {
   if (finished.value || phase.value !== 'playing' || pause.paused.value) return
   tally.count(method)
-  const typedAt = state.value.pos
   const { state: next, result } = typeChar(state.value, char, Date.now(), { mustFix: level.value === 'expert' })
-  // Confirmation in on-your-own stretches: the name of the key just typed correctly.
-  if ((result === 'correct' || result === 'done') && plan.value.sayAfter[typedAt] && sayLetters.value) {
-    const said = plan.value.say[typedAt]
-    // A space needs no confirming: it would be said every few keys.
-    if (said?.kind === 'key' && said.item !== SPACE_ITEM) sayKey(said.item, true)
-  }
   lastKeyAt = Date.now()
   state.value = next
   if (result === 'wrong' || result === 'blocked') {
@@ -333,8 +340,6 @@ function sayNext(again = false) {
   }
   if (!say) return
   if (say.kind === 'word') return void audio.play(phraseId(say.text), say.text)
-  // On-your-own stretches say the name after the key, as confirmation, not before it.
-  if (plan.value.sayAfter[pos]) return
   // Space only in Guided help (and Keyboard basics, which plays Easy); otherwise only after a pause on it.
   if (say.item === SPACE_ITEM && level.value !== 'easy' && !again) return
   sayKey(say.item)
@@ -349,16 +354,16 @@ watch(() => [state.value.pos, state.value.text, phase.value] as const, () => {
   const say = plan.value.say[state.value.pos]
   if (say?.kind !== 'key' || say.item !== SPACE_ITEM || level.value === 'easy') return
   spaceTimer = setTimeout(() => {
-    if (phase.value === 'playing' && !finished.value && !pause.paused.value && sayLetters.value) sayKey(SPACE_ITEM, true)
+    if (phase.value === 'playing' && !finished.value && !pause.paused.value && sayLetters.value) sayKey(SPACE_ITEM, null)
   }, SPACE_PAUSE_MS)
 })
 onBeforeUnmount(() => clearTimeout(spaceTimer))
 
 /** A key's name or sound (Auto: the sound only once the learner types faster than the name can be said). */
 let lastKeyAt: number | null = null
-function sayKey(item: string, afterTyping = false) {
-  const since = lastKeyAt === null ? null : Date.now() - lastKeyAt
-  const sound = keySound(item, soundMode.value, afterTyping ? null : since, props.fullNames.includes(item))
+/** `since`: time since the last key press, for Auto's sound-only at speed (null: say the full name). */
+function sayKey(item: string, since: number | null = lastKeyAt === null ? null : Date.now() - lastKeyAt) {
+  const sound = keySound(item, soundMode.value, since, props.fullNames.includes(item))
   if (sound) void audio.play(sound)
 }
 watch(() => [state.value.pos, state.value.text, phase.value] as const, () => sayNext())

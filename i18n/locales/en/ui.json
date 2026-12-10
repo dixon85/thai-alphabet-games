@@ -821,7 +821,8 @@
     "nextAnyway": "Next lesson anyway",
     "backTo": "Back to {unit}",
     "cardKeys": "Space to listen · Enter to continue",
-    "findKeyAnyKey": "or press any key"
+    "findKeyAnyKey": "or press any key",
+    "findKeyThumbs": "Type with both thumbs, each on its own half of the keyboard."
   },
   "practice": {
     "title": "{unit} practice",

@@ -7,11 +7,14 @@ import { displayChar } from '~/utils/thaiText'
 
 // "Find the key": where the new letter or vowel sits on the keyboard and which finger presses it, then a short
 // Typing Dojo drill of that key mixed with earlier keys (weakest most often) in three stages whose help fades:
-// the key marked, then the keyboard only, then on your own; then two real words.
+// the key marked, then the keyboard only, then on your own; then two real words. Typing on the screen (a phone),
+// there's no finger to teach: no hands, no finger colours, a tip to use both thumbs instead.
 const props = defineProps<{ chars: readonly string[], text: readonly TypingPart[], unitId: string, fullNames?: readonly string[] }>()
 const emit = defineEmits<{ complete: [outcome: GameOutcome] }>()
 const { t } = useI18n()
 const { keyName } = useKeyLabels()
+const likely = useLikelyInput()
+const onScreen = computed(() => likely.value === 'screen')
 
 const typing = ref(false)
 const keys = computed(() => props.chars.map((char) => {
@@ -51,11 +54,12 @@ onBeforeUnmount(() => {
       <span v-for="k in keys" :key="k.char" class="find__key">
         <ThaiText class="find__char">{{ k.shown }}</ThaiText>
         <span>{{ t('lesson.findKeyOn', { key: k.key }) }}</span>
-        <span class="visually-hidden">({{ k.finger }})</span>
+        <span v-if="!onScreen" class="visually-hidden">({{ k.finger }})</span>
       </span>
     </h2>
-    <KeyboardKedmanee v-if="first" :interactive="false" :next="first.char" fingers />
-    <FingerHands v-if="first" :fingers="first.fingers" />
+    <KeyboardKedmanee v-if="first" :interactive="false" :next="first.char" :fingers="!onScreen" />
+    <FingerHands v-if="first && !onScreen" :fingers="first.fingers" />
+    <p v-else-if="first" class="find__thumbs">{{ t('lesson.findKeyThumbs') }}</p>
     <p class="game__actions">
       <button type="button" class="btn btn--primary" @click="typing = true">{{ t('lesson.findKeyStart') }}</button>
       <span class="find__any">{{ t('lesson.findKeyAnyKey') }}</span>
@@ -89,6 +93,12 @@ onBeforeUnmount(() => {
     @media (pointer: coarse) {
       display: none;
     }
+  }
+
+  &__thumbs {
+    margin: 0;
+    color: var(--muted);
+    text-align: center;
   }
 
   &__char {

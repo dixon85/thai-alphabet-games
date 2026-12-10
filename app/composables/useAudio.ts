@@ -1,4 +1,5 @@
 import { recordedItems, spokenText } from '#content/audio'
+import { clipUrl, playClip, preloadClips, stopClip, unlockClipsOnInput } from '~/utils/clipPlayer'
 import { holdKeepAwake, keepAwakeReady, setKeepAwakeEnabled } from '~/utils/keepAwake'
 
 export type AudioSource = 'recording' | 'voice' | 'none'
@@ -59,11 +60,12 @@ function speak(text: string, voiceName: string | null, rate: number): boolean {
   }
 }
 
-/** The clip playing now. Each new sound stops it, so fast typing never layers clips. */
+/** The clip playing now through <audio> (only where Web Audio can't play it). Each new sound stops it. */
 let current: HTMLAudioElement | null = null
 
-/** Stops whatever is sounding: a clip, or the device voice. */
+/** Stops whatever is sounding: a clip, or the device voice. Each new sound stops the last, so fast typing never layers clips. */
 function stopAll() {
+  stopClip()
   if (current) {
     current.pause()
     current = null
@@ -76,8 +78,9 @@ function stopAll() {
 }
 
 async function playRecording(itemId: string): Promise<boolean> {
+  if (await playClip(itemId)) return true
   try {
-    const audio = new Audio(`/audio/${itemId}.mp3`)
+    const audio = new Audio(clipUrl(itemId))
     current = audio
     await audio.play()
     return true
@@ -112,7 +115,10 @@ export function useAudio() {
     onMounted(() => (release = holdKeepAwake()))
     onBeforeUnmount(() => release?.())
   }
-  if (import.meta.client) watchKeepAwakeSetting(settings)
+  if (import.meta.client) {
+    watchKeepAwakeSetting(settings)
+    unlockClipsOnInput()
+  }
 
   const hasThaiVoice = computed(() => thaiVoices.value.length > 0)
 
@@ -134,11 +140,17 @@ export function useAudio() {
     return 'none'
   }
 
+  /** Decode these items' clips now, so each plays at once (typing: every key's name as it comes up). */
+  function preload(itemIds: Iterable<string>) {
+    if (import.meta.client) preloadClips([...itemIds].filter(id => recordedItems.has(id)))
+  }
+
   return {
     thaiVoices: readonly(thaiVoices),
     voicesLoaded: readonly(voicesLoaded),
     hasThaiVoice,
     canPlay,
     play,
+    preload,
   }
 }

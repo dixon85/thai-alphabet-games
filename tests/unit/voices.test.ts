@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { recordableItems, recordedClips, recordedItems, spokenItemInfo, spokenText } from '#content/audio'
@@ -7,8 +8,9 @@ import { letters } from '#content/letters'
 import { vowels } from '#content/vowels'
 import type { AuditionManifest } from '#shared/types/voices'
 import {
-  AUDITION_IDS, auditionVoices, clipHash, fullVoiceName, nextRecorded, planGeneration, shortVoiceName, unknownIds,
+  AUDITION_IDS, auditionVoices, clipHash, fullVoiceName, nextRecorded, planGeneration, shortVoiceName, TRIM_VERSION, unknownIds,
 } from '../../scripts/voices/plan'
+import { leadingSilence, trimmedMp3 } from '../../scripts/voices/audio'
 import { clipKey, emptyReview, parseReview, reviewNotes, type NotesLabels } from '~/utils/clipReview'
 
 const root = new URL('../../', import.meta.url)
@@ -78,6 +80,10 @@ describe('recorded clips', () => {
     if (recordedItems.size) expect(recordedClips.voice).toMatch(/^th-TH-Chirp3-HD-/)
   })
 
+  it('has clips that start with the voice, not a silence', () => {
+    if (recordedItems.size) expect(recordedClips.trimmed, 'Some clips start with a silence: run pnpm voices trim').toBe(TRIM_VERSION)
+  })
+
   it('has a file for every audition clip', () => {
     const manifestFile = new URL('public/voice-review/audition.json', root)
     if (!existsSync(manifestFile)) return
@@ -139,6 +145,14 @@ describe('voice-clip plan', () => {
     expect(next.clips.c).toBe(clipHash(VOICE, 'คอ'))
     expect(nextRecorded(done, 'th-TH-Chirp3-HD-Aoede', [{ id: 'a', text: 'กอ' }], []).clips).toEqual({ a: clipHash('th-TH-Chirp3-HD-Aoede', 'กอ') })
   })
+
+  it('records the clips as trimmed only when every one of them is', () => {
+    // New clips are trimmed as they're made; clips kept from before are trimmed only if the file said so.
+    expect(nextRecorded(done, VOICE, [{ id: 'c', text: 'คอ' }], []).trimmed).toBeUndefined()
+    expect(nextRecorded({ ...done, trimmed: TRIM_VERSION }, VOICE, [{ id: 'c', text: 'คอ' }], []).trimmed).toBe(TRIM_VERSION)
+    expect(nextRecorded(done, VOICE, [{ id: 'a', text: 'กอ' }, { id: 'b', text: 'ขอ' }], ['gone']).trimmed).toBe(TRIM_VERSION)
+    expect(nextRecorded(done, 'th-TH-Chirp3-HD-Aoede', [{ id: 'a', text: 'กอ' }], []).trimmed).toBe(TRIM_VERSION)
+  })
 })
 
 describe('clip review notes', () => {
@@ -198,5 +212,34 @@ describe('clip review notes', () => {
       'Other comments:',
       'Lovely voice',
     ].join('\n'))
+  })
+})
+
+// Only where ffmpeg is installed (the voice script's machine); Cloudflare's build has none.
+const hasFfmpeg = (() => {
+  try {
+    execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' })
+    return true
+  }
+  catch {
+    return false
+  }
+})()
+
+describe.skipIf(!hasFfmpeg)('trimming clips', () => {
+  // A third of a second of silence, then a tone standing in for the voice, as Google sends it (WAV).
+  const clip = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=24000:cl=mono:d=0.3',
+    '-f', 'lavfi', '-i', 'sine=f=440:r=24000:d=0.5', '-filter_complex', '[0][1]concat=n=2:v=0:a=1', '-f', 'wav', 'pipe:1'])
+
+  it('starts the clip with the voice', async () => {
+    expect(await leadingSilence(clip)).toBeGreaterThan(0.25)
+    const mp3 = await trimmedMp3(clip)
+    expect(mp3.subarray(0, 3).toString() === 'ID3' || mp3[0] === 0xFF).toBe(true)
+    expect(await leadingSilence(mp3)).toBeLessThan(0.03)
+  })
+
+  it('leaves a clip that already starts with the voice as it is', async () => {
+    const once = await trimmedMp3(clip)
+    expect(await leadingSilence(await trimmedMp3(once))).toBeLessThan(0.03)
   })
 })

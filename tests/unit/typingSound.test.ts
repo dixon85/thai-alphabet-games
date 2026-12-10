@@ -33,14 +33,13 @@ describe('what Typing Dojo says for a key', () => {
 })
 
 describe('typing plan stages', () => {
-  it('carries each stretch\'s help and when to say its keys', () => {
+  it('carries each stretch\'s help', () => {
     const plan = typingPlan([
       { text: 'ก ด', say: 'keys', help: 'easy' },
-      { text: 'ก ส', say: 'keys', help: 'hard', sayAfter: true },
+      { text: 'ก ส', say: 'keys', help: 'hard' },
     ])
     expect(plan.text).toBe('ก ด ก ส')
     expect(plan.help).toEqual(['easy', 'easy', 'easy', 'easy', 'hard', 'hard', 'hard'])
-    expect(plan.sayAfter).toEqual([false, false, false, false, true, true, true])
   })
 
   it('leaves help to the chosen difficulty when a stretch sets none', () => {

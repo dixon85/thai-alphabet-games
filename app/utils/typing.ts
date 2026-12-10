@@ -162,8 +162,6 @@ export interface TypingPart {
    * hard = on your own (no keyboard on a computer, help only after a mistake). Default easy.
    */
   help?: TypingHelp
-  /** Say each key's name after it is typed correctly, as confirmation, instead of before it as a prompt. */
-  sayAfter?: boolean
 }
 
 export type TypingHelp = 'easy' | 'medium' | 'hard'
@@ -177,9 +175,8 @@ export interface TypingPlan {
   text: string
   /** Per position (UTF-16 index, as TypingState.pos): what to say when it becomes the next to type. */
   say: (Say | null)[]
-  /** Per position: the help it gets (null = the chosen difficulty), and whether its name comes after typing it. */
+  /** Per position: the help it gets (null = the chosen difficulty). */
   help: (TypingHelp | null)[]
-  sayAfter: boolean[]
   /** Sentence stretches, for "Hear the whole sentence". */
   sentences: { start: number, end: number, text: string }[]
 }
@@ -198,7 +195,6 @@ export function typingPlan(source: TypingText): TypingPlan {
   let text = ''
   const say: (Say | null)[] = []
   const help: (TypingHelp | null)[] = []
-  const sayAfter: boolean[] = []
   const sentences: TypingPlan['sentences'] = []
   parts.filter(p => p.text).forEach((part, i) => {
     if (i > 0 && text.length) {
@@ -206,10 +202,8 @@ export function typingPlan(source: TypingText): TypingPlan {
       text += ' '
       say.push(null)
       help.push(help.at(-1) ?? null)
-      sayAfter.push(false)
     }
     help.push(...Array.from({ length: part.text.length }, () => part.help ?? null))
-    sayAfter.push(...Array.from({ length: part.text.length }, () => !!part.sayAfter))
     const start = text.length
     const local: (Say | null)[] = Array.from({ length: part.text.length }, () => null)
     if (part.say === 'keys') {
@@ -232,7 +226,7 @@ export function typingPlan(source: TypingText): TypingPlan {
     text += part.text
     say.push(...local)
   })
-  return { text, say, help, sayAfter, sentences }
+  return { text, say, help, sentences }
 }
 
 /** Keep only characters the Kedmanee layout can type, and single spaces. */

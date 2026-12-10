@@ -18,6 +18,9 @@ export const AUDITION_IDS: readonly string[] = [
   'sara_aa', 'sara_ue', 'sara_am', 'sara_ai_maimuan', 'key-mai-ek', 'key-karan',
 ]
 
+/** The trim method (scripts/voices/audio.ts). Raise it if the method changes, so `pnpm voices trim` runs again. */
+export const TRIM_VERSION = 1
+
 export interface Clip {
   id: string
   text: string
@@ -97,11 +100,16 @@ export function unknownIds(only: readonly string[], items: readonly Clip[]): str
 /**
  * The new recorded.json after a run: the voice, and a hash for every clip that now exists, sorted by id so the
  * file's diff shows exactly which clips changed. A voice change starts from nothing, so no clip from the old
- * voice is kept unless it was regenerated.
+ * voice is kept unless it was regenerated. Made clips are trimmed, so all are when the kept ones already were
+ * (or none were kept).
  */
 export function nextRecorded(previous: RecordedClips, voice: string, made: readonly Clip[], removed: readonly string[]): RecordedClips {
   const gone = new Set(removed)
   const kept = previous.voice === voice ? Object.entries(previous.clips).filter(([id]) => !gone.has(id)) : []
+  const madeIds = new Set(made.map(c => c.id))
+  const untrimmedKept = kept.some(([id]) => !madeIds.has(id)) && previous.trimmed !== TRIM_VERSION
   const clips = new Map([...kept, ...made.map(clip => [clip.id, clipHash(voice, clip.text)] as const)])
-  return { voice, clips: Object.fromEntries([...clips].sort(([a], [b]) => a.localeCompare(b))) }
+  const next: RecordedClips = { voice, clips: Object.fromEntries([...clips].sort(([a], [b]) => a.localeCompare(b))) }
+  if (!untrimmedKept) next.trimmed = TRIM_VERSION
+  return next
 }
