@@ -50,14 +50,24 @@ export function contentSecurityPolicy(scriptHashes: readonly string[]): string {
   ].join('; ')
 }
 
-/** Cloudflare's `_headers` file: security headers on every response, long caching for hashed build files. */
+/** What the page may use: nothing that needs a permission, anywhere, except the microphone where `microphone`. */
+export function permissionsPolicy(microphone = false): string {
+  return `camera=(), microphone=(${microphone ? 'self' : ''}), geolocation=(), payment=(), usb=()`
+}
+
+/**
+ * Cloudflare's `_headers` file: security headers on every response, long caching for hashed build files.
+ * The audio latency test (/review/latency, Stage 5.4.3) needs the microphone: that page alone replaces the
+ * Permissions-Policy (`! Name` removes a header an earlier rule set). It exists only on the trial site and
+ * previews, so a build for the real domain has no such rule.
+ */
 export function headersFile({ scriptHashes, indexable }: HeadersOptions): string {
   const all = [
     `Content-Security-Policy: ${contentSecurityPolicy(scriptHashes)}`,
     'Strict-Transport-Security: max-age=31536000',
     'X-Content-Type-Options: nosniff',
     'Referrer-Policy: strict-origin-when-cross-origin',
-    'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    `Permissions-Policy: ${permissionsPolicy()}`,
     'Cross-Origin-Opener-Policy: same-origin',
     'X-Frame-Options: DENY',
     ...(indexable ? [] : ['X-Robots-Tag: noindex']),
@@ -75,5 +85,14 @@ export function headersFile({ scriptHashes, indexable }: HeadersOptions): string
     '/sw.js',
     '  Cache-Control: no-cache',
     '',
+    ...(indexable
+      ? []
+      : [
+          '# The audio latency test listens for its own clicks through the microphone.',
+          '/review/latency',
+          '  ! Permissions-Policy',
+          `  Permissions-Policy: ${permissionsPolicy(true)}`,
+          '',
+        ]),
   ].join('\n')
 }

@@ -17,7 +17,8 @@ if (siteProblem) throw new Error(siteProblem)
 // Pages for the people checking the app before launch (/review/voices to choose a voice, then /review/clips to
 // check every clip: Stage 5.2, split in 5.3.3). They
 // are built for the trial site, previews and local work, and left out of a build for a real domain.
-const reviewRoutes = indexable ? [] : ['/review/voices', '/review/clips']
+// /review/latency (Stage 5.4.3) measures how long sound takes to reach a speaker, e.g. a car's Bluetooth.
+const reviewRoutes = indexable ? [] : ['/review/voices', '/review/clips', '/review/latency']
 
 // Lessons, set practice and results render in the browser only (they depend on saved progress). Each one is
 // still generated as its own app-shell file, so every lesson address exists on the static host and an unknown

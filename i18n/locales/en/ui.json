@@ -1285,5 +1285,49 @@
       "firefoxAndroid": "In Firefox, open the menu (⋮) and choose Add to Home screen.",
       "macSafari": "In Safari, open the File menu and choose Add to Dock."
     }
+  },
+  "latencyTest": {
+    "crumb": "Audio latency test",
+    "title": "Audio latency test",
+    "description": "Measure how long a sound takes to reach your speaker, for example a car's Bluetooth.",
+    "heading": "How long does sound take to reach your speaker?",
+    "lede": "The page plays short clicks and listens for them with the microphone, timing how long each takes to come back. Bluetooth speakers and car stereos hold sound back before playing it; this measures by how much.",
+    "step1": "Unplug or disconnect any headphones and Bluetooth, so the phone plays through its own speaker. Turn the volume up, then run the baseline: six clicks.",
+    "step2": "Connect the speaker you want to test, keep the phone near it and the volume up, then run the clicks 1.5 seconds apart (eight), and 6 seconds apart (four), which shows whether a speaker that sleeps between sounds is slower to answer.",
+    "runBaseline": "Run the baseline",
+    "runShort": "Clicks 1.5 s apart",
+    "runLong": "Clicks 6 s apart",
+    "privacy": "The browser asks to use the microphone. Its sound stays in this page: nothing is recorded, saved or sent.",
+    "keepAwake": "Keep speakers awake is {state} (Settings → Sound), as it will be in the app.",
+    "on": "on",
+    "off": "off",
+    "running": "{round}: click {n} of {of}…",
+    "round": {
+      "baseline": "Phone speaker (baseline)",
+      "short": "Clicks 1.5 s apart",
+      "long": "Clicks 6 s apart"
+    },
+    "col": {
+      "round": "Round",
+      "typical": "Typical",
+      "range": "Range",
+      "missed": "Not heard"
+    },
+    "added": {
+      "short": "This speaker adds about {ms} ms to the phone's own speaker.",
+      "long": "After a 6-second gap, it adds about {ms} ms."
+    },
+    "missed": "{n} not heard",
+    "missedHelp": "Some clicks weren't heard: turn the volume up, keep the phone closer to the speaker, and keep the room quiet.",
+    "copy": "Copy the results",
+    "copied": "Copied.",
+    "reportHeading": "Audio latency test, {date}",
+    "reportSetting": "Keep speakers awake: {state}",
+    "reportLine": "typical {median} ms, range {min}–{max} ms",
+    "error": {
+      "denied": "The microphone wasn't allowed, so the test can't hear its clicks. Allow it in the browser's site settings, then try again.",
+      "unsupported": "This browser can't run the test: it needs the microphone and Web Audio. Try Chrome, Edge or Safari.",
+      "policy": "Reloading the page so it may use the microphone…"
+    }
   }
 }
