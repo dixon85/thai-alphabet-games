@@ -4,7 +4,8 @@ import { isSafariTab, manualInstall, type ManualInstall } from '~/utils/platform
  * Installing the app (Stages 5.4 and 5.4.1): whether it's installed, and how this browser can install it.
  *
  * `installed`:
- * - 'app': running as the installed app;
+ * - 'app': running as the installed app. Watched, not just read at the start: on a computer, installing moves the
+ *   open tab into the new app window without reloading it, so the page becomes the app while it runs;
  * - 'browser': a tab of a browser that has it installed (Chrome and Edge 140+ on computers, Chrome on Android:
  *   `navigator.getInstalledRelatedApps`, with the manifest naming the app itself; the build writes it);
  * - null: not installed, or the browser can't tell (Safari, Firefox).
@@ -30,8 +31,15 @@ const manual = ref<ManualInstall | null>(null)
 
 /** Called once, as early as possible: the prompt can fire before any page has mounted. */
 export function listenForInstall(): void {
-  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+  const standaloneQuery = matchMedia('(display-mode: standalone)')
+  const standalone = standaloneQuery.matches || (navigator as { standalone?: boolean }).standalone === true
   installed.value = standalone ? 'app' : null
+  standaloneQuery.addEventListener?.('change', (event) => {
+    if (event.matches) {
+      installed.value = 'app'
+      deferred.value = null
+    }
+  })
   safariTab.value = isSafariTab(navigator.userAgent, navigator.maxTouchPoints, standalone)
   manual.value = standalone ? null : manualInstall(navigator.userAgent, navigator.maxTouchPoints)
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -40,7 +48,8 @@ export function listenForInstall(): void {
     deferred.value = event as InstallPromptEvent
   })
   window.addEventListener('appinstalled', () => {
-    installed.value = 'browser'
+    // The tab may be about to become the app window (above); 'app' is never downgraded.
+    if (installed.value !== 'app') installed.value = 'browser'
     deferred.value = null
   })
   const related = (navigator as { getInstalledRelatedApps?: () => Promise<{ platform: string }[]> }).getInstalledRelatedApps
@@ -69,7 +78,7 @@ export function useInstall() {
     deferred.value = null
     await event.prompt()
     const { outcome } = await event.userChoice
-    if (outcome === 'accepted') installed.value = 'browser'
+    if (outcome === 'accepted' && installed.value !== 'app') installed.value = 'browser'
     return outcome === 'accepted'
   }
 

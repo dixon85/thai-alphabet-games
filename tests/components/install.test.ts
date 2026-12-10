@@ -147,6 +147,23 @@ describe('Settings → App', () => {
     expect(w.find('button').exists()).toBe(false)
   })
 
+  it('becomes the installed app when installing moves the tab into the app window', async () => {
+    // Chrome and Edge on a computer: the page isn't reloaded; it gets appinstalled, then its display mode changes.
+    let modeChanged: ((e: { matches: boolean }) => void) | undefined
+    browser(DESKTOP_CHROME)
+    vi.spyOn(window, 'matchMedia').mockImplementation(q => ({ matches: false, media: q, addEventListener: (_: string, f: (e: { matches: boolean }) => void) => (modeChanged = f), removeEventListener() {} }) as unknown as MediaQueryList)
+    resetInstall()
+    listenForInstall()
+    offerInstall()
+    const w = await app()
+    expect(w.get('button').text()).toBe('Add to Home Screen')
+    window.dispatchEvent(new Event('appinstalled'))
+    modeChanged!({ matches: true })
+    window.dispatchEvent(new Event('appinstalled')) // in either order
+    await flushPromises()
+    expect(w.text()).toContain('You\'re using Thai Alphabet as an installed app')
+  })
+
   it('says when this browser already has it installed', async () => {
     browser(DESKTOP_CHROME, { related: [{ platform: 'webapp' }] })
     const w = await app()

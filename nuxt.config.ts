@@ -1,12 +1,18 @@
 import { fileURLToPath } from 'node:url'
 import { allLessons, isGradedUnit, units } from './content/curriculum'
 import { version } from './package.json'
-import { isIndexableSite } from './shared/utils/siteIndexing'
+import { readFileSync } from 'node:fs'
+import { isIndexableSite, siteUrlProblem } from './shared/utils/siteIndexing'
 
 // The site's public address, set in the build environment (Workers Builds: NUXT_PUBLIC_SITE_URL). It is used for
 // canonical links, and it decides indexing: only a real domain is indexable, never workers.dev or localhost.
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000'
 const indexable = isIndexableSite(siteUrl)
+// A workers.dev address must be this Worker's own (Stage 5.4.2): a wrong one once named the app by another
+// Worker's address, so no browser could tell it was installed. Stop the build rather than deploy that.
+const workerName = /"name"\s*:\s*"([^"]+)"/.exec(readFileSync(new URL('./wrangler.jsonc', import.meta.url), 'utf8'))?.[1] ?? ''
+const siteProblem = siteUrlProblem(siteUrl, workerName)
+if (siteProblem) throw new Error(siteProblem)
 
 // Pages for the people checking the app before launch (/review/voices to choose a voice, then /review/clips to
 // check every clip: Stage 5.2, split in 5.3.3). They

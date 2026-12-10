@@ -1258,7 +1258,8 @@
     "getNewest": "Get the newest version",
     "update": {
       "latest": "This is already the newest version here.",
-      "offline": "You're offline. Connect to the internet, then try again."
+      "offline": "You're offline. Connect to the internet, then try again.",
+      "later": "The newest version is downloaded and starts the next time you open Thai Alphabet. Close every tab or window it's open in, then open it again."
     }
   },
   "install": {

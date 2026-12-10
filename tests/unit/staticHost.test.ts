@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { contentSecurityPolicy, headersFile, inlineScriptHashes } from '../../modules/static-host/headers'
-import { isIndexableSite } from '#shared/utils/siteIndexing'
+import { isIndexableSite, siteUrlProblem } from '#shared/utils/siteIndexing'
 
 const sha = (text: string) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`
 
@@ -65,5 +65,23 @@ describe('headersFile', () => {
 
   it('caches hashed build files for a year', () => {
     expect(headersFile({ scriptHashes: [], indexable: true })).toMatch(/\/_nuxt\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/)
+  })
+})
+
+describe('siteUrlProblem', () => {
+  it('accepts this Worker\'s address, its previews, a domain and local builds', () => {
+    for (const url of [
+      'https://thai-alphabet-games.ben-dixon-dev.workers.dev',
+      'https://try-x-thai-alphabet-games.ben-dixon-dev.workers.dev',
+      'https://thaialphabet.example',
+      'http://localhost:3000',
+    ]) expect(siteUrlProblem(url, 'thai-alphabet-games'), url).toBeNull()
+  })
+
+  it('refuses another Worker\'s address, saying what to set', () => {
+    const problem = siteUrlProblem('https://thai-alphabet.ben-dixon-dev.workers.dev', 'thai-alphabet-games')
+    expect(problem).toContain('"thai-alphabet"')
+    expect(problem).toContain('https://thai-alphabet-games.<your-subdomain>.workers.dev')
+    expect(siteUrlProblem('not a url', 'thai-alphabet-games')).toContain('isn\'t a web address')
   })
 })

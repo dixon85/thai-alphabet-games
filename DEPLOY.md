@@ -122,7 +122,7 @@ Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
    secret: there is no Worker code to read one.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 380 tests, then generate, about 2 minutes), then the deploy.
+   lint, 383 tests, then generate, about 2 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
@@ -153,13 +153,18 @@ Open `https://thai-alphabet-games.<your-subdomain>.workers.dev` on your computer
 - **Going back:** **Worker → Deployments**, pick an earlier version, **Rollback**.
 - **How a deploy reaches people (Stage 5.4):** a browser that has visited before keeps a copy of the whole site
   and checks for a new version on each visit. It downloads only the files that changed, in the background, then
-  switches at the next page change. So right after a deploy, the first page you open may still be the old
-  version; open another page (or reload) and you have the new one. An installed app left open checks when it
-  comes back to the screen, at most once an hour.
+  switches when the app next starts (a reload, or opening the installed app again) or at the next page change.
+  So right after a deploy, the first page you open may still be the old version; click to another page, or
+  reload, and you normally have the new one. Now and then the browser holds the switch back: then it happens
+  once every tab of the site is closed. To check which version a page is running: DevTools → Application →
+  Service workers shows "waiting to activate" while a newer one is ready. An installed app left open checks when
+  it comes back to the screen, at most once an hour.
 - **A Cloudflare build failed:** open it under **Deployments** to read the log.
   - *The name in your Wrangler configuration file must match…*: the Worker's name and `wrangler.jsonc` differ.
     Change `name` in `wrangler.jsonc` to the Worker's name and push: the repository's name doesn't matter.
   - Type check, lint or a test failed: run `pnpm check` locally, fix, push.
+  - *NUXT_PUBLIC_SITE_URL (…) is the address of a Worker called "…"*: the build variable names another Worker.
+    Set it to `https://thai-alphabet-games.<your-subdomain>.workers.dev` (section 5), then retry the build.
   - `ERR_PNPM_OUTDATED_LOCKFILE`: run `pnpm install` locally and commit `pnpm-lock.yaml`.
 - **End-to-end tests failed on GitHub:** **Actions → the run → Artifacts → playwright-report**. Unzip it and run
   `pnpm exec playwright show-report <folder>` to see each failure with a trace.

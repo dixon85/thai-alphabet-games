@@ -47,7 +47,7 @@ const saveLabel = computed(() => {
 })
 
 // A file from a newer version: get that version (the page reloads once it's in).
-const updating = ref<'idle' | 'checking' | 'latest' | 'offline'>('idle')
+const updating = ref<'idle' | 'checking' | 'latest' | 'offline' | 'later'>('idle')
 async function getNewest() {
   updating.value = 'checking'
   const result = await updateApp()
@@ -110,7 +110,7 @@ onBeforeUnmount(() => file.clearUndo())
       <p>{{ t(`progressFile.refused.${read.reason}`) }}</p>
       <p v-if="read.reason === 'newer'">
         <button type="button" class="btn btn--small" :disabled="updating === 'checking'" @click="getNewest">{{ t('progressFile.getNewest') }}</button>
-        <span v-if="updating === 'latest' || updating === 'offline'" role="status"> {{ t(`progressFile.update.${updating}`) }}</span>
+        <span v-if="updating === 'latest' || updating === 'offline' || updating === 'later'" role="status"> {{ t(`progressFile.update.${updating}`) }}</span>
       </p>
     </div>
     <div v-if="loaded !== null" class="progress-file__panel" role="status">
