@@ -81,6 +81,9 @@ body {
   font-family: $font-body;
   font-size: $text-base;
   line-height: 1.5;
+  // A word wider than its line (a long heading word on a 320px phone, a German compound, an address) breaks
+  // rather than pushing the page sideways (WCAG 1.4.10 Reflow). Words that fit are never split.
+  overflow-wrap: break-word;
 }
 
 h1,
