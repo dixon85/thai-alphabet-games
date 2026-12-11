@@ -55,3 +55,40 @@ export function fallbackClusters(text: string): Cluster[] {
   }
   return out
 }
+
+export type TypedClusterStatus = 'done' | 'current' | 'todo'
+
+export interface TypedCluster extends Cluster {
+  status: TypedClusterStatus
+  /** Part-way through a combined character (ก then ่): the typed part, so each keystroke shows at once. */
+  typed: string
+  rest: string
+}
+
+/** The text to type as characters as they're drawn (combined characters kept whole), and how far each is typed. */
+export function typedClusters(text: string, pos: number): TypedCluster[] {
+  return clusters(text).map((c) => {
+    const status: TypedClusterStatus = c.end <= pos ? 'done' : c.start <= pos ? 'current' : 'todo'
+    const typed = status === 'current' ? c.text.slice(0, pos - c.start) : ''
+    return { ...c, status, typed, rest: c.text.slice(typed.length) }
+  })
+}
+
+/**
+ * Whether this browser keeps a consonant and its mark joined when they're in two spans (to colour the typed
+ * part apart). Chrome and Firefox do; some browsers (older Safari) split them and draw the mark on a ◌. Measured:
+ * if the split version is wider than the whole, it doesn't.
+ */
+export function canSplitClusters(doc: Document = document): boolean {
+  const probe = doc.createElement('span')
+  probe.lang = 'th'
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:40px'
+  probe.className = 'thai'
+  probe.innerHTML = '<span>ก่</span>'
+  doc.body.appendChild(probe)
+  const whole = probe.getBoundingClientRect().width
+  probe.innerHTML = '<span>ก</span><span style="color:red">่</span>'
+  const split = probe.getBoundingClientRect().width
+  probe.remove()
+  return whole > 0 && split <= whole + 1
+}

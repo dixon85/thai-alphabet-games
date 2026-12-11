@@ -65,7 +65,9 @@ const positions = computed(() =>
     <!-- Example words, always shown: each row is one button that plays the word (no heading needed). -->
     <ul v-if="vowel.examples.length" class="vowel-card__examples" :aria-label="t('vowelCard.examples')">
       <li v-for="ex in vowel.examples" :key="ex.id">
-        <button type="button" class="vowel-card__example" :aria-label="t('vowelCard.playExampleFull', { word: ex.roman, meaning: t(`content.vowelExample.${ex.id}`) })" @click="playWord(ex.id, ex.thai)">
+        <!-- Named by what it shows (WCAG 2.5.3 Label in Name), after a hidden "Hear". -->
+        <button type="button" class="vowel-card__example" @click="playWord(ex.id, ex.thai)">
+          <span class="visually-hidden">{{ t('vowelCard.hear') }} </span>
           <ThaiText class="vowel-card__word">{{ ex.thai }}</ThaiText>
           <span class="vowel-card__gloss">{{ ex.roman }} · {{ t(`content.vowelExample.${ex.id}`) }}</span>
           <span class="vowel-card__speaker" aria-hidden="true">🔊</span>

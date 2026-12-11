@@ -272,7 +272,7 @@
     "playName": "Hear the vowel",
     "playExample": "Hear {word}",
     "examplesCount": "Example words ({n})",
-    "playExampleFull": "Hear {word}: {meaning}"
+    "hear": "Hear"
   },
   "keyboard": {
     "label": "Thai Kedmanee keyboard",
@@ -702,7 +702,6 @@
     "customGo": "Practise this",
     "customError": "There is no Thai text to type. Paste or type some Thai first.",
     "hearSentence": "Hear the whole sentence",
-    "targetLabel": "Text to type: {text}",
     "hint": "Next: {char}, press {key}",
     "hintSpace": "Next: press {key}",
     "wpm": "WPM",
@@ -743,7 +742,8 @@
       "hard": "On your own",
       "expert": "On your own"
     },
-    "homeNote": "Fingers back on the bumps (F and J), then find the key with the finger of its colour."
+    "homeNote": "Fingers back on the bumps (F and J), then find the key with the finger of its colour.",
+    "targetIntro": "Text to type:"
   },
   "letterRain": {
     "poolLabel": "Letters",

@@ -62,10 +62,10 @@ function backUp(key: string) {
   }
 }
 
-/** Run `fn` at most once per `ms`, after the last call. */
 /** A debounced function with `flush()`, which runs a pending call now (used when the page is closing). */
 export type Debounced<A extends unknown[]> = ((...args: A) => void) & { flush: () => void }
 
+/** Runs `fn` once calls have stopped for `ms`, with the last call's arguments. */
 export function debounce<A extends unknown[]>(fn: (...args: A) => void, ms: number): Debounced<A> {
   let timer: ReturnType<typeof setTimeout> | undefined
   let pending: A | undefined

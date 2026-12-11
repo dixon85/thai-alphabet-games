@@ -11,14 +11,37 @@ test.describe('offline', () => {
     const errors: string[] = []
     page.on('pageerror', e => errors.push(e.message))
 
-    await page.goto('/')
-    // The worker has cached the whole site and taken charge of this page (clients.claim).
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready
-      if (!navigator.serviceWorker.controller) {
-        await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }))
-      }
+    // What the worker failed to fetch while installing, to say why if it gives up (it throws inside the worker,
+    // where the test can't see the error; its requests are visible here in Chromium).
+    const workerFailures: string[] = []
+    context.on('response', (r) => {
+      if (r.request().serviceWorker() && !r.ok()) workerFailures.push(`${r.status()} ${new URL(r.url()).pathname}`)
     })
+    context.on('requestfailed', (r) => {
+      if (r.serviceWorker()) workerFailures.push(`${r.failure()?.errorText} ${new URL(r.url()).pathname}`)
+    })
+
+    await page.goto('/')
+    // The worker has cached the whole site and taken charge of this page (clients.claim). If its install fails,
+    // say so at once with the reason, rather than wait for the test's time limit.
+    const outcome = await page.evaluate(async () => {
+      const sw = navigator.serviceWorker
+      let reg: ServiceWorkerRegistration | undefined
+      for (let waited = 0; !reg && waited < 15_000; waited += 100) {
+        reg = await sw.getRegistration()
+        if (!reg) await new Promise(resolve => setTimeout(resolve, 100))
+      }
+      if (!reg) return 'never registered'
+      if (sw.controller) return 'ok'
+      return new Promise<string>((resolve) => {
+        sw.addEventListener('controllerchange', () => resolve('ok'), { once: true })
+        const worker = reg.installing ?? reg.waiting
+        worker?.addEventListener('statechange', () => {
+          if (worker.state === 'redundant') resolve('install failed')
+        })
+      })
+    })
+    expect(outcome, `the service worker didn't take charge (${outcome}): ${workerFailures.join(', ') || 'no failed request seen'}`).toBe('ok')
 
     await context.setOffline(true)
 

@@ -4,14 +4,11 @@ import type { GamePhase } from '~/utils/gameFrame'
 import { LEVELS, type Level } from '~/utils/difficulty'
 import { fingersFor } from '~/utils/fingers'
 import { keyForChar, thaiCharFromEvent } from '~/utils/kedmanee'
-import { clusters, displayChar } from '~/utils/thaiText'
-import { accuracy, consonantResults, deleteBack, lessonText, newTypingState, pauseClock, resumeClock, typeableText, typeChar, typingLessons, typingPlan, wpm, type TypingPlan, type TypingState, type TypingText } from '~/utils/typing'
+import { canSplitClusters as measureClusterSplit, displayChar, typedClusters } from '~/utils/thaiText'
+import { accuracy, consonantResults, deleteBack, newTypingState, pauseClock, resumeClock, typeableText, typeChar, typingPlan, wpm, type TypingPlan, type TypingState, type TypingText } from '~/utils/typing'
 import type { GameOutcome, GameProps } from '~/composables/useGameSession'
 import type { InputMethod } from '~/utils/inputMethod'
-import { letterById } from '#content/letters'
-import { typingWeakest } from '#shared/utils/mastery'
-import { drill } from '~/utils/drills'
-import { keySound, SOUND_MODES, soundItem, type SoundMode } from '~/utils/typingSound'
+import { SOUND_MODES, type SoundMode } from '~/utils/typingSound'
 
 // Type drills and words on the Thai Kedmanee layout. A physical keyboard is mapped to Kedmanee, a Thai system layout
 // also works, phones can use their own Thai keyboard, and the on-screen keyboard works by touch.
@@ -29,28 +26,12 @@ const emit = defineEmits<{ complete: [outcome: GameOutcome] }>()
 const { t } = useI18n()
 const localePath = useLocalePath()
 const settings = useSettingsStore()
-const progress = useProgressStore()
 const session = useGameSession('typing-dojo', props)
 const tally = useInputTally()
 const { keyName, source: keyNamesFrom } = useKeyLabels()
 
 const freestyle = computed(() => props.mode === 'freestyle' && !props.text)
-const WEAKEST = 'weakest'
-const storedLesson = useGameOption('typing-dojo', 'lesson', props.lessonId, { remember: freestyle, allowed: [...typingLessons.map(l => l.id), WEAKEST] })
-// "Practise my weakest" appears once there is enough typing to know the weak letters (about 50 typed).
-const typedSoFar = computed(() => progress.data.attempts.filter(a => a.game === 'typing-dojo').length)
-// From typing answers only: the letters whose keys are missed most often lately.
-const weakChars = computed(() => typingWeakest(progress.data.attempts).map(id => letterById.get(id)?.char).filter((c): c is string => !!c).slice(0, 8))
-const hasWeakest = computed(() => typedSoFar.value >= 50 && weakChars.value.length >= 3)
-// Until a lesson is picked: Practise my weakest when it's available, otherwise the first lesson without a best.
-const firstUnfinished = computed(() => typingLessons.find(l => !progress.hasBestFor('typing-dojo', `${l.id}/`))?.id ?? typingLessons[0]!.id)
-const lesson = computed<string>({
-  get: () => {
-    if (freestyle.value && settings.settings.gameOptions['typing-dojo']?.lesson === undefined) return hasWeakest.value ? WEAKEST : firstUnfinished.value
-    return storedLesson.value === WEAKEST && !hasWeakest.value ? firstUnfinished.value : storedLesson.value
-  },
-  set: (v) => { storedLesson.value = v },
-})
+const { lesson, options: lessonOptions, textFor } = useTypingLessonChoice(freestyle, props.lessonId)
 
 // Difficulty is how much help you get. Freestyle uses the chosen level. Lessons and set practice set it per
 // stretch of text (TypingPart.help): a lesson's support fades from Easy to Hard as it goes (Stage 5.3.2).
@@ -65,10 +46,6 @@ const phase = ref<GamePhase>(props.mode === 'freestyle' && !props.text ? 'ready'
 const frame = ref<{ start: () => void } | null>(null)
 /** Typing the learner's own text instead of a lesson. Not remembered. */
 const customActive = ref(false)
-const lessonOptions = computed(() => [
-  ...(hasWeakest.value ? [{ value: WEAKEST, label: t('typingDojo.lessons.weakest') }] : []),
-  ...typingLessons.map(l => ({ value: l.id, label: t(`typingDojo.lessons.${l.id}`) })),
-])
 const inputWord = computed(() => t(`inputMethod.${tally.method.value}`))
 const customText = ref('')
 const customError = ref(false)
@@ -98,45 +75,22 @@ const roundLesson = ref<string>(lesson.value)
 
 function newRound(lessonId: string = lesson.value) {
   if (props.text) return load(props.text)
-  if (lessonId === WEAKEST && hasWeakest.value) {
-    roundLesson.value = WEAKEST
-    return load([{ text: drill(weakChars.value.join(''), { groups: 10 }), say: 'keys' }])
-  }
-  const chosen = typingLessons.find(l => l.id === lessonId) ?? typingLessons[0]!
-  roundLesson.value = chosen.id
-  load(lessonText(chosen))
+  const round = textFor(lessonId)
+  roundLesson.value = round.id
+  load(round.text)
 }
 
-// "Say each key": hear what comes next *before* typing it, which ties the sound to the key. Each new sound
-// cuts off the last, so the voice never falls behind a fast typist. Freestyle remembers the choice (Auto,
-// Full name, Sound only, Off; Off until chosen, as before 5.3.2, when it was a checkbox: on becomes Auto);
-// lessons always use Auto.
+// "Say each key": freestyle remembers the choice (Auto, Full name, Sound only, Off; Off until chosen, as before
+// 5.3.2, when it was a checkbox: on becomes Auto); lessons always use Auto. Saying it: useTypingVoice.
 const oldSay = settings.settings.gameOptions['typing-dojo']?.say
 const soundPref = useGameOption<SoundMode>('typing-dojo', 'sound', oldSay === true ? 'auto' : 'off', { remember: () => props.mode === 'freestyle', allowed: SOUND_MODES })
 const soundMode = computed<SoundMode>(() => (props.mode === 'freestyle' ? soundPref.value : 'auto'))
-const sayLetters = computed(() => soundMode.value !== 'off')
-const audio = useAudio()
 const lessonName = computed(() => lessonOptions.value.find(o => o.value === roundLesson.value)?.label ?? '')
 const summary = computed(() => [
   customActive.value ? t('typingDojo.customSummary') : lessonOptions.value.find(o => o.value === lesson.value)?.label,
   t(`difficulty.${level.value}`),
-  sayLetters.value && t(`typingDojo.sound.${soundMode.value}`),
+  soundMode.value !== 'off' && t(`typingDojo.sound.${soundMode.value}`),
 ].filter(Boolean).join(' · '))
-// Decode the clips this text will say before they're needed, so each name sounds as its key comes up, not
-// 50–100 ms later (utils/clipPlayer.ts).
-watch([plan, soundMode], ([p, mode]) => {
-  if (mode === 'off') return
-  const ids = new Set<string>()
-  for (const s of p.say) {
-    if (s?.kind === 'word') ids.add(phraseId(s.text))
-    else if (s) {
-      if (mode !== 'sound') ids.add(s.item)
-      if (mode !== 'name') ids.add(soundItem(s.item))
-    }
-  }
-  audio.preload(ids)
-}, { immediate: true })
-
 /** The learner's own text: words found by the browser's Thai word splitter, said as each begins. */
 const ownText = (): TypingText => [{ text: typeableText(customText.value), say: 'sentence' }]
 
@@ -175,7 +129,7 @@ const pause = useGamePause({
   },
   onResume: () => {
     state.value = resumeClock(state.value, Date.now())
-    sayNext(true)
+    voice.sayNext(true)
   },
 })
 function restart() {
@@ -199,7 +153,7 @@ function input(char: string, method: InputMethod) {
   if (finished.value || phase.value !== 'playing' || pause.paused.value) return
   tally.count(method)
   const { state: next, result } = typeChar(state.value, char, Date.now(), { mustFix: level.value === 'expert' })
-  lastKeyAt = Date.now()
+  voice.keyPressed()
   state.value = next
   if (result === 'wrong' || result === 'blocked') {
     flashWrong.value = true
@@ -220,6 +174,12 @@ function backspace(method: InputMethod) {
 // composables/useTypingHelp.ts.
 const help = useTypingHelp({ baseLevel, guided: props.mode !== 'freestyle', onScreen, state, phase, focusChars: () => props.focusChars })
 const { level, showKeyboard, lightKey, showHint, fingerColours, hands, homeNote } = help
+
+const voice = useTypingVoice({
+  plan, state, phase, level, soundMode,
+  stopped: () => !!finished.value || pause.paused.value,
+  fullNames: () => props.fullNames,
+})
 
 function finish() {
   for (const r of consonantResults(state.value)) session.record(r.letterId, r.correct)
@@ -255,118 +215,23 @@ function onKeydown(e: KeyboardEvent) {
   input(char, method)
 }
 
-// Phone keyboards and input methods send text through `input` events instead of usable key codes.
-// A web page can't choose the phone's keyboard language, so Latin letters mean the Thai keyboard isn't selected:
-// they're ignored (not marked wrong) and the tip is shown again.
-const deviceMode = ref(false)
-const latinTyped = ref(false)
-// The phone keyboard tip is shown in full the first time, then shrinks to a ? button.
-const tipWasSeen = computed(() => settings.settings.seenTips.includes('device-keyboard'))
-const tipOpen = ref(false)
-const showTip = computed(() => latinTyped.value || tipOpen.value || (deviceMode.value && !tipWasSeen.value))
-function onDeviceBlur() {
-  if (deviceMode.value) settings.markTipSeen('device-keyboard')
-  deviceMode.value = false
-}
-// The hidden input always holds one invisible character, so a phone's ⌫ has something to delete:
-// an empty value means Backspace was pressed.
-const KEEP = '\u200B'
-function onHiddenInput(e: Event) {
-  const el = e.target as HTMLInputElement
-  if (el.value === '') backspace('screen')
-  for (const char of el.value) {
-    if (char === KEEP) continue
-    if (/^[\u0E00-\u0E7F ]$/u.test(char)) {
-      latinTyped.value = false
-      input(char, 'screen')
-    }
-    else {
-      latinTyped.value = true
-    }
-  }
-  el.value = KEEP
-}
-
-function useDeviceKeyboard() {
-  if (hiddenInput.value) hiddenInput.value.value = KEEP
-  hiddenInput.value?.focus()
-}
-
-const parts = computed(() => clusters(state.value.text).map((c) => {
-  const status = c.end <= state.value.pos ? 'done' : c.start <= state.value.pos ? 'current' : 'todo'
-  // Part-way through a combined character (ก then ่): the typed part, so each keystroke shows at once.
-  const typed = status === 'current' ? c.text.slice(0, state.value.pos - c.start) : ''
-  return { ...c, status, typed, rest: c.text.slice(typed.length) }
-}))
-
-// Colouring the consonant apart from its mark needs the browser to keep them joined across two spans.
-// Chrome and Firefox do; some browsers (older Safari) split them and draw the mark on a ◌. Checked once by
-// measuring: if the split version is wider, a partly typed character is shown whole in a "partly typed" style.
-const canSplitClusters = ref(false)
-onMounted(() => {
-  const probe = document.createElement('span')
-  probe.lang = 'th'
-  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:40px'
-  probe.className = 'thai'
-  probe.innerHTML = '<span>ก่</span>'
-  document.body.appendChild(probe)
-  const whole = probe.getBoundingClientRect().width
-  probe.innerHTML = '<span>ก</span><span style="color:red">่</span>'
-  const split = probe.getBoundingClientRect().width
-  probe.remove()
-  canSplitClusters.value = whole > 0 && split <= whole + 1
+// A phone's own Thai keyboard types into the hidden input: useDeviceKeyboard.
+const { active: deviceMode, latinTyped, tipWasSeen, tipOpen, showTip, open: openDeviceKeyboard, onBlur: onDeviceBlur, onInput: onHiddenInput } = useDeviceKeyboard({
+  input: hiddenInput,
+  type: char => input(char, 'screen'),
+  backspace: () => backspace('screen'),
 })
+
+const parts = computed(() => typedClusters(state.value.text, state.value.pos))
+// A partly typed character is coloured in two parts where the browser can (utils/thaiText.ts), else shown
+// whole in a "partly typed" style.
+const canSplitClusters = ref(false)
+onMounted(() => (canSplitClusters.value = measureClusterSplit()))
 const nextChar = computed(() => (finished.value ? null : state.value.text[state.value.pos] ?? null))
 const nextFingers = computed(() => {
   const k = nextChar.value === null ? undefined : keyForChar(nextChar.value)
   return k ? fingersFor(k.code, k.shift) : []
 })
-
-// What to say comes with the text (TypingPart): key practice says each key's name as it comes up (ฟอ ฟัน,
-// สะหระ อา, ไม้เอก); words and sentences say each word as it begins. Space and punctuation are silent.
-function sayNext(again = false) {
-  if (!sayLetters.value || phase.value !== 'playing' || finished.value || pause.paused.value) return
-  const pos = state.value.pos
-  let say = plan.value.say[pos] ?? null
-  // After a pause, say the word being typed again, even part-way through it.
-  if (!say && again) {
-    for (let i = pos; i >= 0 && plan.value.text[i] !== ' '; i--) {
-      const s = plan.value.say[i]
-      if (s?.kind === 'word') {
-        say = s
-        break
-      }
-    }
-  }
-  if (!say) return
-  if (say.kind === 'word') return void audio.play(phraseId(say.text), say.text)
-  // Space only in Guided help (and Keyboard basics, which plays Easy); otherwise only after a pause on it.
-  if (say.item === SPACE_ITEM && level.value !== 'easy' && !again) return
-  sayKey(say.item)
-}
-
-// A pause on a space says its name (เว้นวรรค), wherever it isn't said straight away.
-const SPACE_ITEM = 'key-space'
-const SPACE_PAUSE_MS = 1500
-let spaceTimer: ReturnType<typeof setTimeout> | undefined
-watch(() => [state.value.pos, state.value.text, phase.value] as const, () => {
-  clearTimeout(spaceTimer)
-  const say = plan.value.say[state.value.pos]
-  if (say?.kind !== 'key' || say.item !== SPACE_ITEM || level.value === 'easy') return
-  spaceTimer = setTimeout(() => {
-    if (phase.value === 'playing' && !finished.value && !pause.paused.value && sayLetters.value) sayKey(SPACE_ITEM, null)
-  }, SPACE_PAUSE_MS)
-})
-onBeforeUnmount(() => clearTimeout(spaceTimer))
-
-/** A key's name or sound (Auto: the sound only once the learner types faster than the name can be said). */
-let lastKeyAt: number | null = null
-/** `since`: time since the last key press, for Auto's sound-only at speed (null: say the full name). */
-function sayKey(item: string, since: number | null = lastKeyAt === null ? null : Date.now() - lastKeyAt) {
-  const sound = keySound(item, soundMode.value, since, props.fullNames.includes(item))
-  if (sound) void audio.play(sound)
-}
-watch(() => [state.value.pos, state.value.text, phase.value] as const, () => sayNext())
 
 /** The sentence being typed, for "Hear the whole sentence". */
 const sentence = computed(() => {
@@ -462,7 +327,9 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
       />
       <template v-else>
         <p v-if="stage" class="stage" aria-live="polite">{{ stage }}</p>
-        <p class="target" :class="{ 'target--wrong': flashWrong }" lang="th" :aria-label="t('typingDojo.targetLabel', { text: state.text })">
+        <!-- A paragraph can't be named with aria-label, so the words for screen readers are hidden text in it. -->
+        <p class="target" :class="{ 'target--wrong': flashWrong }" lang="th">
+          <span class="visually-hidden target__said"><span lang="en">{{ t('typingDojo.targetIntro') }}</span> {{ state.text }}</span>
           <span
             v-for="p in parts"
             :key="p.start"
@@ -482,7 +349,7 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
         <p v-if="homeNote" class="home-note">{{ t('typingDojo.homeNote') }}</p>
         <FingerHands v-if="hands" :fingers="hands === 'finger' ? nextFingers : []" legend />
         <p class="device">
-          <button type="button" class="btn" @click="useDeviceKeyboard">{{ t('typingDojo.deviceKeyboard') }}</button>
+          <button type="button" class="btn" @click="openDeviceKeyboard">{{ t('typingDojo.deviceKeyboard') }}</button>
           <input ref="hiddenInput" class="device__input" type="text" lang="th" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" :aria-label="t('typingDojo.deviceInputLabel')" aria-describedby="device-tip" @input="onHiddenInput" @focus="deviceMode = true" @blur="onDeviceBlur">
           <button
             v-if="tipWasSeen && !latinTyped"

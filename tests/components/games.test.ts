@@ -274,7 +274,7 @@ describe('TypingDojo', () => {
     const w = await mountSuspended(TypingDojo)
     await w.find('.frame__start').trigger('click')
     // Type the whole Home row drill on the on-screen keyboard: every key right, so a best is set.
-    const text = () => w.find('.target').attributes('aria-label')!.replace('Text to type: ', '')
+    const text = () => w.find('.target__said').text().replace('Text to type: ', '')
     const tap = async (char: string) => {
       const btn = char === ' ' ? w.find('.kb .key--space') : w.findAll('.kb__full button').find(b => (b.attributes('aria-label') ?? '').startsWith(`${char},`))
       await btn!.trigger('click')

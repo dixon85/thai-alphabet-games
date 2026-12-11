@@ -258,6 +258,13 @@ svg {
   }
 }
 
+// A fieldset is at least as wide as its widest unwrappable content by default (min-inline-size: min-content),
+// so a long choice in a select widened the whole page at 320px. Without that minimum, the select's
+// max-width: 100% applies.
+fieldset {
+  min-inline-size: 0;
+}
+
 // Form fields shared by Settings and game options.
 .select,
 .text-input {

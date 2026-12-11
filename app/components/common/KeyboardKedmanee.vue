@@ -210,9 +210,12 @@ const displayLabel = computed(() => {
             :aria-label="ariaFor(c.key)"
             @click="press(c.key[0])"
           >
-            <span class="key__shift" lang="th" aria-hidden="true">{{ displayChar(c.key[2]) }}</span>
+            <!-- The main character is the key's label, and its name starts with it (WCAG 2.5.3 Label in Name).
+                 The shifted character and the physical key are hints, drawn by CSS (data-text) rather than as
+                 text, so they aren't read as part of the label. -->
+            <span class="key__shift" lang="th" aria-hidden="true" :data-text="displayChar(c.key[2])" />
             <span class="key__main" lang="th" aria-hidden="true">{{ displayChar(charOf(c.key)) }}</span>
-            <span class="key__label" aria-hidden="true">{{ keyLabelFor(c.key[0], c.key[3]) }}</span>
+            <span class="key__label" aria-hidden="true" :data-text="keyLabelFor(c.key[0], c.key[3])" />
             <span v-if="BUMPS.has(c.key[0])" class="key__bump" aria-hidden="true" />
           </button>
         </template>
@@ -266,7 +269,7 @@ const displayLabel = computed(() => {
             @click="press(k[0])"
           >
             <span class="key__main" lang="th" aria-hidden="true">{{ displayChar(charOf(k)) }}</span>
-            <span class="key__label" aria-hidden="true">{{ keyLabelFor(k[0], k[3]) }}</span>
+            <span class="key__label" aria-hidden="true" :data-text="keyLabelFor(k[0], k[3])" />
           </button>
         </div>
       </div>
@@ -355,6 +358,12 @@ const displayLabel = computed(() => {
   &__main {
     font-size: 1.35rem;
     font-weight: 600;
+  }
+
+  // Hints on the keys you press, drawn from data-text (see the template); the picture of a keyboard keeps text.
+  &__shift[data-text]::before,
+  &__label[data-text]::before {
+    content: attr(data-text);
   }
 
   &__shift {

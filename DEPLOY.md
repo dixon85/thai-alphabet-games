@@ -127,7 +127,7 @@ Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
    `NUXT_PUBLIC_UMAMI_WEBSITE_ID` = that id, and redeploy. Without it the site has no analytics at all.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 394 tests, then generate, about 2 minutes), then the deploy.
+   lint, 434 tests with the coverage check, then generate, about 3 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
@@ -168,6 +168,8 @@ Open `https://thai-alphabet-games.<your-subdomain>.workers.dev` on your computer
   - *The name in your Wrangler configuration file must match…*: the Worker's name and `wrangler.jsonc` differ.
     Change `name` in `wrangler.jsonc` to the Worker's name and push: the repository's name doesn't matter.
   - Type check, lint or a test failed: run `pnpm check` locally, fix, push.
+  - `Coverage for lines (…) does not meet "app/utils/**" threshold (95%)`: new logic without enough tests. Open
+    `coverage/index.html` after `pnpm coverage` to see the untested lines, add tests, push.
   - *NUXT_PUBLIC_SITE_URL (…) is the address of a Worker called "…"*: the build variable names another Worker.
     Set it to `https://thai-alphabet-games.<your-subdomain>.workers.dev` (section 5), then retry the build.
   - `ERR_PNPM_OUTDATED_LOCKFILE`: run `pnpm install` locally and commit `pnpm-lock.yaml`.

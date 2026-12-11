@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clusters, displayChar, fallbackClusters, isCombining, isConsonant } from '~/utils/thaiText'
+import { clusters, displayChar, fallbackClusters, isCombining, isConsonant, typedClusters } from '~/utils/thaiText'
 import { drill } from '~/utils/drills'
 import { seeded } from '~/utils/random'
 
@@ -35,6 +35,18 @@ describe('clusters', () => {
       expect(pos).toBe(text.length)
     })
   }
+})
+
+describe('typedClusters', () => {
+  it('marks what is typed, the character being typed (with its typed part) and what is still to come', () => {
+    // ก่ is one character drawn from two code points: after ก, it's current with ก typed.
+    expect(typedClusters('ก่า', 1).map(p => [p.text, p.status, p.typed, p.rest])).toEqual([
+      ['ก่', 'current', 'ก', '่'],
+      ['า', 'todo', '', 'า'],
+    ])
+    expect(typedClusters('ก่า', 2).map(p => p.status)).toEqual(['done', 'current'])
+    expect(typedClusters('ก่า', 3).map(p => p.status)).toEqual(['done', 'done'])
+  })
 })
 
 describe('drill', () => {

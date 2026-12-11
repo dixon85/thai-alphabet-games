@@ -42,7 +42,7 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.4.3 Audio latency test | `/review/latency` on the trial site: times clicks through the microphone to measure the delay a speaker adds (a car's Bluetooth, say) against the phone's own speaker | Done |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details (`content/owner.ts`); Support this app links once a Ko-fi page is set; Umami usage statistics once a website id is set, with an off switch in Settings that takes effect at once; a real-domain build stops without a postal address | Done |
 | 5.5.2 Footer support button | The footer loses its note; Support this app becomes an outlined button under the links (never on lesson or game pages); About says why to support it | Done |
-| 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
+| 6.1 Accessibility and quality | axe on every kind of page and the states reached by playing, in light and dark; a manual checklist (`A11Y-CHECKLIST.md`); a pseudo-locale test at 320px and i18n lint; Typing Dojo split into composables; 95% line coverage of the logic, checked on every build; the offline test says why when the service worker fails to install | Done |
 | 6.2 Performance, security and docs | Lighthouse CI budgets, Observatory A+, `pnpm audit` in CI, Nitro v3 or v2, handover docs | |
 | 6.3 Tester trial | Tester guide, feedback and fixes on the workers.dev address | |
 | 6.4 Public launch | Domain, domain email, indexing on, workers.dev off, sitemap submitted | |
@@ -86,7 +86,8 @@ To try the dev server on your phone, start it with `pnpm dev --host` and turn on
 | `pnpm typecheck` | TypeScript check of the whole project (vue-tsc) |
 | `pnpm lint` | ESLint |
 | `pnpm test` | Unit and component tests (Vitest) |
-| `pnpm check` | Typecheck, lint and tests together |
+| `pnpm coverage` | The same tests, measuring which lines they run; fails if the logic falls below 95% (report: `coverage/index.html`) |
+| `pnpm check` | Typecheck, lint, and the tests with coverage together |
 | `pnpm e2e` | End-to-end tests (Playwright) against the built site; run `pnpm generate` first |
 | `pnpm ci:build` | What Workers Builds runs: `check`, then `generate` |
 | `pnpm voices …` | Makes the AI voice clips with Google Cloud (`list`, `audition`, `generate`, `try`, `trim`; needs ffmpeg): DEPLOY.md → Voice clips |
@@ -99,12 +100,16 @@ The end-to-end tests need Playwright's browsers once: `pnpm exec playwright inst
 
 | Kind | Tool | What it covers | Why this tool |
 | --- | --- | --- | --- |
-| Static checks | vue-tsc (`nuxt typecheck`), ESLint | Type errors in every `.ts` and `.vue` file; code rules (including the 300-line script limit) | Catch whole classes of mistakes without running anything |
+| Static checks | vue-tsc (`nuxt typecheck`), ESLint with @intlify/eslint-plugin-vue-i18n | Type errors in every `.ts` and `.vue` file; code rules (including the 300-line script limit); no English written into a template, and no translation key that doesn't exist | Catch whole classes of mistakes without running anything |
 | Unit (`tests/unit`) | Vitest, Node | Pure logic: tone rules, grading, mastery, curriculum, Kedmanee mapping, typing plans and stages, question mixing, speech text and sounds, message rules, build headers; the progress file (format, checks, combining); the voice-clip plan, and that every clip matches the app's current text; the service worker's file list and versions | No browser needed, so hundreds of tests run in seconds |
 | Component (`tests/components`) | Vitest + @nuxt/test-utils + @vue/test-utils, happy-dom | Each game, card, the keyboard, the save card, Settings → Progress file, the clip review list and Add to Home Screen and Settings → App in each kind of browser, mounted in a real Nuxt app with a simulated page | Tests behaviour (clicks, keys, what is shown) quickly, without a real browser |
 | End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address (the clip review page included) and after a refresh, 404s, headers, the Content-Security-Policy; a progress file saved in one browser and loaded in another; the site offline after one visit (Chromium), the manifest and icons | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
+| Accessibility (`tests/e2e/a11y.spec.ts`) | Playwright + axe-core | WCAG 2.2 A and AA rules on every kind of page in light and dark, every game mid-round and answered, the pause menu and quit confirmation, every step of a lesson, and the iPhone install steps (Chromium and iPhone SE) | axe finds what a program can see; `A11Y-CHECKLIST.md` lists the checks by hand |
+| Translation-ready (`tests/e2e/pseudo-locale.spec.ts`) | Playwright | Every message served accented and 40% longer: no English left on any page, nothing cut off or scrolling sideways at 320px (Chromium) | Shows text that wouldn't translate, and layouts too tight for longer languages, before there's a second language |
 
-Stage 6 adds accessibility checks (axe in Playwright), Lighthouse CI, a pseudo-locale test and coverage.
+Coverage counts the lines the unit and component tests run. The logic (`shared/utils`, `app/utils`, `content`,
+`app/stores`) must stay at 95% or more, and `pnpm check` fails below it. Composables and components are reported
+but not gated: much of them is wiring to the browser, which the end-to-end tests cover.
 
 ## Project layout
 
@@ -121,7 +126,8 @@ public/              Static files: favicon, robots.txt, manifest.webmanifest, ap
                      audio/ (voice clips), voice-review/ (the voice audition)
 tests/unit/          Vitest unit tests (pure logic)
 tests/components/    Vitest component tests (Nuxt environment, happy-dom), including every game
-tests/e2e/           Playwright tests against the built site
+tests/e2e/           Playwright tests against the built site (a11y.spec.ts: axe; pseudo-locale.spec.ts)
+A11Y-CHECKLIST.md    The accessibility checks done by hand
 wrangler.jsonc       The Cloudflare Worker (static assets only)
 ```
 
@@ -155,4 +161,5 @@ Every word, syllable, example and chant the app says has a clip too, one per dis
 1. Copy `i18n/locales/en/` to a new folder, for example `i18n/locales/es/`, and translate the JSON files.
 2. Add the locale to `i18n.locales` in `nuxt.config.ts`.
 
-No code changes are needed: every user-facing string is in those files.
+No code changes are needed: every user-facing string is in those files. The lint rules keep it that way, and the
+pseudo-locale test checks that every page still fits when the words are 40% longer.

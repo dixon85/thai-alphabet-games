@@ -31,8 +31,20 @@ export default defineConfig({
         },
       }),
     ],
+    // `pnpm coverage`. The logic (shared/utils, app/utils, content, app/stores) must keep 95% of its lines
+    // tested (Non-functional spec → Maintainability). Composables and components are reported, not gated:
+    // much of them is wiring to the browser, which the end-to-end tests cover.
     coverage: {
-      include: ['shared/utils/**', 'app/utils/**', 'content/**', 'app/components/**'],
+      provider: 'v8',
+      include: ['shared/utils/**', 'app/utils/**', 'content/**', 'app/stores/**', 'app/composables/**', 'app/components/**'],
+      // A summary in the terminal (and Cloudflare's build log); the full report in coverage/index.html.
+      reporter: ['text-summary', 'html'],
+      thresholds: {
+        'shared/utils/**': { lines: 95 },
+        'app/utils/**': { lines: 95 },
+        'content/**': { lines: 95 },
+        'app/stores/**': { lines: 95 },
+      },
     },
   },
 })
