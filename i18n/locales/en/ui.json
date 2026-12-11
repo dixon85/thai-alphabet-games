@@ -24,9 +24,6 @@
     "menu": "Menu",
     "lessons": "Lessons"
   },
-  "footer": {
-    "note": "A learning project by {name}. The Thai voice is AI-generated until native-speaker recordings are added."
-  },
   "home": {
     "title": "@:{'site.name'}: learn to read and type Thai",
     "description": "Learn the 44 Thai consonants, the vowels, tones and Thai typing with short lessons and free games. Works in your browser with no Thai keyboard needed.",
@@ -1462,6 +1459,7 @@
   "support": {
     "heading": "Support this app",
     "link": "Support this app on Ko-fi",
-    "body": "@:{'site.name'} is free. If it's helped you and you'd like to support it, you can leave a tip."
+    "body": "@:{'site.name'} is free and has no adverts. If it's helped you, a tip helps cover the costs of running and improving it.",
+    "button": "Support this app"
   }
 }

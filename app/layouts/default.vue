@@ -119,12 +119,12 @@ const footerNav = [
             <li v-for="item in footerNav" :key="item.to">
               <NuxtLink :to="localePath(item.to)">{{ t(item.key) }}</NuxtLink>
             </li>
-            <li v-if="owner.koFi && !inLessonOrGame">
-              <SupportLink />
-            </li>
           </ul>
         </nav>
-        <p class="site-footer__note">{{ t('footer.note', { name: owner.name }) }}</p>
+        <!-- A modest button for adults, under the links; never on lesson or game pages (Stage 5.5.2). -->
+        <p v-if="owner.koFi && !inLessonOrGame" class="site-footer__support">
+          <SupportLink variant="button" />
+        </p>
       </div>
     </footer>
   </div>
@@ -289,9 +289,8 @@ $menu-below: 720px;
   padding-block: $space-5;
   font-size: $text-sm;
 
-  &__note {
-    margin-top: $space-3;
-    color: var(--muted);
+  &__support {
+    margin: $space-4 0 0;
   }
 }
 </style>

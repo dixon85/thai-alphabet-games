@@ -41,6 +41,7 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.4.2 Updates and install fixes | A reload or a fresh start switches to a waiting new version, and never by forcing a page load before it can take over; a tab that becomes the app window says so; the build refuses a workers.dev address naming another Worker | Done |
 | 5.4.3 Audio latency test | `/review/latency` on the trial site: times clicks through the microphone to measure the delay a speaker adds (a car's Bluetooth, say) against the phone's own speaker | Done |
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details (`content/owner.ts`); Support this app links once a Ko-fi page is set; Umami usage statistics once a website id is set, with an off switch in Settings that takes effect at once; a real-domain build stops without a postal address | Done |
+| 5.5.2 Footer support button | The footer loses its note; Support this app becomes an outlined button under the links (never on lesson or game pages); About says why to support it | Done |
 | 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
 | 6.2 Performance, security and docs | Lighthouse CI budgets, Observatory A+, `pnpm audit` in CI, Nitro v3 or v2, handover docs | |
 | 6.3 Tester trial | Tester guide, feedback and fixes on the workers.dev address | |
