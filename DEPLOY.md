@@ -120,9 +120,14 @@ Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
 
    The variable must be a **build** variable (used while the site is generated), not a runtime variable or
    secret: there is no Worker code to read one.
+
+   **Usage statistics (Stage 5.5), when you're ready:** make a free account at `https://cloud.umami.is/signup`,
+   choose the **EU** region (the privacy notice says the EU: if you pick the US, change `analyticsRegion` in
+   `content/owner.ts`), add the website, and copy its **Website ID**. Add a second build variable,
+   `NUXT_PUBLIC_UMAMI_WEBSITE_ID` = that id, and redeploy. Without it the site has no analytics at all.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 388 tests, then generate, about 2 minutes), then the deploy.
+   lint, 392 tests, then generate, about 2 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
@@ -253,6 +258,8 @@ leaves out the review page and the audition anyway.
    Cloudflare if you buy it elsewhere.
 2. **Attach it:** **Worker → Settings → Domains & Routes → Add → Custom domain**, enter the domain.
 3. **Switch indexing on:** change the build variable `NUXT_PUBLIC_SITE_URL` to `https://<the domain>` and redeploy.
+   The build stops until `content/owner.ts` has a postal address (the E-Commerce Regulations ask for one on
+   /privacy and /terms): set `address`, push, then redeploy. Update `legalUpdated` there whenever the notices change.
    Every page then becomes indexable and the canonical links point at the domain.
 4. **One address:** set `"workers_dev": false` in `wrangler.jsonc` and push, so the workers.dev address stops serving.
 5. **Email on the domain:** **the domain → Email → Email Routing**: create `hello@<the domain>` and forward it to

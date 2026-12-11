@@ -23,6 +23,8 @@ export function inlineScriptHashes(html: string): string[] {
 export interface HeadersOptions {
   /** Hashes of every inline script in the generated pages. */
   scriptHashes: readonly string[]
+  /** The analytics script's address (Stage 5.5), when analytics are on; its hosts are allowed. */
+  analyticsScript?: string | null
   /** False on workers.dev and local builds: every response then carries `X-Robots-Tag: noindex`. */
   indexable: boolean
 }
@@ -32,15 +34,16 @@ export interface HeadersOptions {
  * by permission. Styles allow 'unsafe-inline' because Vue renders `style` attributes and Nuxt inlines component
  * CSS into prerendered pages; style injection is far less dangerous than script injection.
  */
-export function contentSecurityPolicy(scriptHashes: readonly string[]): string {
+export function contentSecurityPolicy(scriptHashes: readonly string[], analyticsScript: string | null = null): string {
+  const analytics = analyticsScript ? analyticsHosts(analyticsScript) : null
   return [
     `default-src 'self'`,
-    `script-src 'self' ${[...scriptHashes].join(' ')}`.trim(),
+    `script-src 'self'${analytics ? ` ${analytics.script}` : ''} ${[...scriptHashes].join(' ')}`.trim(),
     `style-src 'self' 'unsafe-inline'`,
     `img-src 'self'`,
     `font-src 'self'`,
     `media-src 'self'`,
-    `connect-src 'self'`,
+    `connect-src 'self'${analytics ? ` ${analytics.connect.join(' ')}` : ''}`,
     `manifest-src 'self'`,
     `worker-src 'self'`,
     `object-src 'none'`,
@@ -48,6 +51,16 @@ export function contentSecurityPolicy(scriptHashes: readonly string[]): string {
     `form-action 'self'`,
     `frame-ancestors 'none'`,
   ].join('; ')
+}
+
+/**
+ * The hosts the analytics script needs (Stage 5.5): it loads from its own host, and sends to that host or, for
+ * Umami Cloud, to gateway.umami.is (where cloud.umami.is's script posts its events).
+ */
+export function analyticsHosts(scriptUrl: string): { script: string, connect: string[] } {
+  const origin = new URL(scriptUrl).origin
+  const connect = origin === 'https://cloud.umami.is' ? [origin, 'https://gateway.umami.is'] : [origin]
+  return { script: origin, connect }
 }
 
 /** What the page may use: nothing that needs a permission, anywhere, except the microphone where `microphone`. */
@@ -61,9 +74,9 @@ export function permissionsPolicy(microphone = false): string {
  * Permissions-Policy (`! Name` removes a header an earlier rule set). It exists only on the trial site and
  * previews, so a build for the real domain has no such rule.
  */
-export function headersFile({ scriptHashes, indexable }: HeadersOptions): string {
+export function headersFile({ scriptHashes, indexable, analyticsScript = null }: HeadersOptions): string {
   const all = [
-    `Content-Security-Policy: ${contentSecurityPolicy(scriptHashes)}`,
+    `Content-Security-Policy: ${contentSecurityPolicy(scriptHashes, analyticsScript)}`,
     'Strict-Transport-Security: max-age=31536000',
     'X-Content-Type-Options: nosniff',
     'Referrer-Policy: strict-origin-when-cross-origin',

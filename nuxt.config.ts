@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { allLessons, isGradedUnit, units } from './content/curriculum'
+import { owner } from './content/owner'
 import { version } from './package.json'
 import { readFileSync } from 'node:fs'
 import { isIndexableSite, siteUrlProblem } from './shared/utils/siteIndexing'
@@ -13,6 +14,8 @@ const indexable = isIndexableSite(siteUrl)
 const workerName = /"name"\s*:\s*"([^"]+)"/.exec(readFileSync(new URL('./wrangler.jsonc', import.meta.url), 'utf8'))?.[1] ?? ''
 const siteProblem = siteUrlProblem(siteUrl, workerName)
 if (siteProblem) throw new Error(siteProblem)
+// The real domain must publish a postal address (E-Commerce Regulations 2002; Stage 5.5): content/owner.ts.
+if (indexable && !owner.address) throw new Error('content/owner.ts has no address: a build for the real domain must publish a postal address (/privacy, /terms). Set owner.address, then build again.')
 
 // Pages for the people checking the app before launch (/review/voices to choose a voice, then /review/clips to
 // check every clip: Stage 5.2, split in 5.3.3). They
@@ -126,6 +129,10 @@ export default defineNuxtConfig({
       indexable,
       // Written into every progress file, so a file can be traced to the app that saved it.
       appVersion: version,
+      // Usage statistics (Stage 5.5): Umami Cloud's website id, set in Cloudflare's build variables. Empty: no
+      // analytics at all (no script, no Settings switch, no allowance in the Content-Security-Policy).
+      umamiWebsiteId: process.env.NUXT_PUBLIC_UMAMI_WEBSITE_ID ?? '',
+      umamiScriptUrl: process.env.NUXT_PUBLIC_UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js',
     },
   },
 

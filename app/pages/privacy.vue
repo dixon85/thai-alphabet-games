@@ -4,5 +4,5 @@ usePageSeo({ titleKey: 'privacy.title', descriptionKey: 'privacy.description' })
 </script>
 
 <template>
-  <InfoPage section="privacy" />
+  <InfoPage section="privacy" contact />
 </template>

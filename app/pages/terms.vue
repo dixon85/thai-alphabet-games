@@ -4,5 +4,5 @@ usePageSeo({ titleKey: 'terms.title', descriptionKey: 'terms.description' })
 </script>
 
 <template>
-  <InfoPage section="terms" />
+  <InfoPage section="terms" contact />
 </template>

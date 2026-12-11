@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { owner } from '#content/owner'
+
 const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
@@ -61,6 +63,8 @@ const mainNav = [
   { key: 'nav.vowels', to: '/explore/vowels' },
   { key: 'nav.settings', to: '/settings' },
 ]
+// The tip link never appears inside a lesson, set practice, results or a game (Stage 5.5).
+const inLessonOrGame = computed(() => /\/(lessons|games)\/./.test(route.path))
 const footerNav = [
   { key: 'nav.about', to: '/about' },
   { key: 'nav.settings', to: '/settings' },
@@ -115,9 +119,12 @@ const footerNav = [
             <li v-for="item in footerNav" :key="item.to">
               <NuxtLink :to="localePath(item.to)">{{ t(item.key) }}</NuxtLink>
             </li>
+            <li v-if="owner.koFi && !inLessonOrGame">
+              <SupportLink />
+            </li>
           </ul>
         </nav>
-        <p class="site-footer__note">{{ t('footer.note') }}</p>
+        <p class="site-footer__note">{{ t('footer.note', { name: owner.name }) }}</p>
       </div>
     </footer>
   </div>

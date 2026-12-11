@@ -25,7 +25,7 @@
     "lessons": "Lessons"
   },
   "footer": {
-    "note": "A learning project. Letter sounds use your device's voice until native-speaker recordings are added."
+    "note": "A learning project by {name}. The Thai voice is AI-generated until native-speaker recordings are added."
   },
   "home": {
     "title": "@:{'site.name'}: learn to read and type Thai",
@@ -59,21 +59,143 @@
   },
   "privacy": {
     "title": "Privacy notice",
-    "description": "What @:{'site.name'} stores about you and why.",
+    "description": "What @:{'site.name'} knows about you (very little), why, and what you can do about it.",
     "heading": "Privacy notice",
-    "draft": "Draft: the full privacy notice will be added before testing starts.",
+    "updated": "Last updated {date}.",
     "body": [
-      "Your progress and settings are stored only in your own browser and are never sent to us.",
-      "This site is hosted by Cloudflare, whose servers receive your IP address when you load a page, as every web host does."
+      "This page explains what happens to information about you when you use @:{'site.name'}. The short version: your progress stays on your own device, there are no accounts or cookies, and we count visits without knowing who you are. You can turn that counting off in Settings."
+    ],
+    "sections": [
+      {
+        "id": "who-we-are",
+        "heading": "Who we are",
+        "body": [
+          "@:{'site.name'} is made and run by {name}, a sole trader in the {country}. He decides how the information described here is used, which makes him its “controller” under UK data protection law. His contact details are at the end of this page."
+        ]
+      },
+      {
+        "id": "on-your-device",
+        "heading": "What stays on your device",
+        "body": [
+          "Your progress (lessons done, scores, what to practise next) and your settings are kept in your browser's storage on your own device. They are never sent to us, and we can't see them. The app needs them to work: without them it couldn't remember where you are.",
+          "If you save a progress file, it goes wherever you choose: your device, a cloud folder, or a message to yourself. We never receive it.",
+          "To remove everything: use Reset progress in Settings, or clear this site's data in your browser."
+        ]
+      },
+      {
+        "id": "usage-statistics",
+        "heading": "Usage statistics",
+        "body": [
+          "To see which parts of the app are used, we count visits with Umami Cloud, run by Umami Software, Inc. It records the page you open, the site that sent you here, your browser, operating system and type of device, and your country, worked out from your internet address, which is not kept. We also count a few events: a lesson finished (which one, and how many you've done), a set practised (which set and its grade), the placement check (which set it suggested), installing the app, and coming back after a day or more (as ranges, such as “8–14 days” away). Never your answers, your name or anything you type.",
+          "No cookies are used and nothing is stored on your device for this, so the statistics can't tell who you are or follow you from one visit, or one website, to the next. If your browser asks sites not to track you (Do Not Track), nothing is counted.",
+          "Umami keeps the statistics for 6 months, on its servers in {region}. We use them because we have a legitimate interest in making the app better, and they can't identify you. You can turn them off at any time in Settings → Usage statistics; they stop at once."
+        ]
+      },
+      {
+        "id": "hosting",
+        "heading": "Our web host",
+        "body": [
+          "The site is delivered by Cloudflare, Inc. (USA) from servers near you. Like every web host, Cloudflare receives your internet address and the details of each request, so it can send you the pages and protect the site from attacks. It keeps these logs only briefly, under its own privacy policy. We rely on our legitimate interest in running a secure website.",
+          "Because Cloudflare and Umami are American companies, information may be handled in the USA. They protect it with the safeguards UK law requires for this, such as approved contract terms or the UK–US data bridge."
+        ]
+      },
+      {
+        "id": "other-sites",
+        "heading": "Links to other sites",
+        "body": [
+          "The Support this app link goes to Ko-fi, a separate website. Nothing is sent to Ko-fi unless you follow the link; if you do, Ko-fi's own privacy policy applies."
+        ]
+      },
+      {
+        "id": "young-learners",
+        "heading": "Young learners",
+        "body": [
+          "You don't need to tell us anything about yourself to use @:{'site.name'}, whatever your age, and we never ask. If you're young, you might like to read this page with a parent or carer."
+        ]
+      },
+      {
+        "id": "your-rights",
+        "heading": "Your rights",
+        "body": [
+          "You have the right to ask what information we hold about you, to have it corrected or deleted, to object to how it's used, and to ask us to limit its use. The statistics can't be linked to you, so we usually can't find any about you, but we'll always check and reply, within one month. To object to the statistics, simply turn them off in Settings.",
+          "We don't make any automated decisions about you. You don't have to give us any information to use the app.",
+          "If you're unhappy with how we handle information, please tell us first. You can also complain to the Information Commissioner's Office (ICO), the UK's data protection regulator: ico.org.uk, 0303 123 1113."
+        ]
+      },
+      {
+        "id": "changes",
+        "heading": "Changes to this notice",
+        "body": [
+          "If we change what we collect or why, we'll update this page and the date at the top before the change happens."
+        ]
+      }
     ]
   },
   "terms": {
     "title": "Terms of use",
-    "description": "The terms for using @:{'site.name'}.",
+    "description": "The terms for using @:{'site.name'}: free, for learning, with a few things to know.",
     "heading": "Terms of use",
-    "draft": "Draft: these terms will be reviewed before launch.",
+    "updated": "Last updated {date}.",
     "body": [
-      "@:{'site.name'} is provided free of charge, as is, for personal learning."
+      "These terms apply when you use @:{'site.name'}. Please read them: they're short."
+    ],
+    "sections": [
+      {
+        "id": "who-we-are",
+        "heading": "Who we are",
+        "body": [
+          "@:{'site.name'} is made and run by {name}, a sole trader in the {country}. His contact details are at the end of this page."
+        ]
+      },
+      {
+        "id": "using",
+        "heading": "Using the app",
+        "body": [
+          "@:{'site.name'} is free, for anyone learning to read and type Thai. You can use it for your own learning, and teachers can use it with their classes. Please don't copy its lessons, pictures or recordings to publish elsewhere."
+        ]
+      },
+      {
+        "id": "accuracy",
+        "heading": "Getting things right",
+        "body": [
+          "We work hard to make the lessons accurate: the letters, tones, romanisation and recordings are checked. Mistakes can still slip through, and the app is a learning aid, not a guarantee of results. If you spot a mistake, please tell us and we'll fix it."
+        ]
+      },
+      {
+        "id": "your-progress",
+        "heading": "Your progress",
+        "body": [
+          "Your progress is kept in your browser on your device. Browsers can delete it, for example when you clear your history, and Safari does after 7 days without a visit. Saving a progress file now and then keeps a copy you can load again. We can't recover progress a browser has deleted, because we never had it."
+        ]
+      },
+      {
+        "id": "changes-to-app",
+        "heading": "Changes to the app",
+        "body": [
+          "We may change, add or remove parts of the app, and it may sometimes be unavailable, for example while it's updated. We'll try to keep changes from losing your place."
+        ]
+      },
+      {
+        "id": "tips",
+        "heading": "Tips",
+        "body": [
+          "If you'd like to support the app, you can leave a tip on Ko-fi. Tips are entirely voluntary gifts: they don't buy any features, and the app is the same with or without one. Ko-fi's own terms apply to tips."
+        ]
+      },
+      {
+        "id": "liability",
+        "heading": "Our responsibility to you",
+        "body": [
+          "The app is provided free, as it is. As far as the law allows, we're not responsible for losses from using it or from it being unavailable. Nothing in these terms limits any rights you have under UK consumer law, or our responsibility where the law doesn't allow it to be limited."
+        ]
+      },
+      {
+        "id": "law",
+        "heading": "The law that applies",
+        "body": [
+          "These terms are governed by the law of England and Wales. If you live in Scotland or Northern Ireland, you can also bring a claim in your own courts. If we change these terms, we'll update this page and the date at the top."
+        ]
+      }
     ]
   },
   "accessibility": {
@@ -695,7 +817,11 @@
     },
     "keyboardLayoutHint": "Used for key names like “press D”. Thai typing works on any keyboard; only the names change.",
     "keyboardLayoutFound": "Your browser has told us your keyboard, so its key names are shown.",
-    "keyboardLayoutNotFound": "This browser can’t tell us your keyboard, so US and UK key names are shown. Choose yours if it’s different."
+    "keyboardLayoutNotFound": "This browser can’t tell us your keyboard, so US and UK key names are shown. Choose yours if it’s different.",
+    "stats": "Usage statistics",
+    "statsLabel": "Help improve the app by counting visits anonymously",
+    "statsHint": "Counts which pages and lessons are used, without cookies or anything that identifies you. Turning it off stops it at once.",
+    "statsMore": "What's counted"
   },
   "voiceHelp": {
     "crumb": "Add a Thai voice",
@@ -1329,5 +1455,13 @@
       "unsupported": "This browser can't run the test: it needs the microphone and Web Audio. Try Chrome, Edge or Safari.",
       "policy": "Reloading the page so it may use the microphone…"
     }
+  },
+  "owner": {
+    "heading": "Contact"
+  },
+  "support": {
+    "heading": "Support this app",
+    "link": "Support this app on Ko-fi",
+    "body": "@:{'site.name'} is free. If it's helped you and you'd like to support it, you can leave a tip."
   }
 }

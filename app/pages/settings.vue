@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MotionSetting, ThemeSetting } from '~/stores/settings'
+import { owner } from '#content/owner'
 import { KEYBOARD_LAYOUTS, type KeyboardLayout } from '~/utils/keyLayouts'
 
 definePageMeta({ breadcrumbs: [{ labelKey: 'nav.settings' }] })
@@ -8,6 +9,7 @@ usePageSeo({ titleKey: 'settings.title', descriptionKey: 'settings.description',
 const { t } = useI18n()
 const localePath = useLocalePath()
 const store = useSettingsStore()
+const stats = useStats()
 const progress = useProgressStore()
 const { thaiVoices, voicesLoaded } = useAudio()
 
@@ -116,6 +118,24 @@ function resetProgress() {
       <ProgressFileSettings />
 
       <InstallSettings />
+
+      <fieldset v-if="stats.available.value">
+        <legend>{{ t('settings.stats') }}</legend>
+        <label class="check">
+          <input id="usage-stats" type="checkbox" :checked="s.usageStats" aria-describedby="usage-stats-hint" @change="store.update({ usageStats: ($event.target as HTMLInputElement).checked })">
+          {{ t('settings.statsLabel') }}
+        </label>
+        <p id="usage-stats-hint" class="hint">
+          {{ t('settings.statsHint') }}
+          <NuxtLink :to="`${localePath('/privacy')}#usage-statistics`">{{ t('settings.statsMore') }}</NuxtLink>
+        </p>
+      </fieldset>
+
+      <fieldset v-if="owner.koFi">
+        <legend>{{ t('support.heading') }}</legend>
+        <p>{{ t('support.body') }}</p>
+        <p><SupportLink variant="button" /></p>
+      </fieldset>
 
       <fieldset>
         <legend>{{ t('settings.progress') }}</legend>

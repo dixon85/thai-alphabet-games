@@ -40,7 +40,7 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.4.1 Install banner and Settings → App | The home page's install card becomes a slim banner below the hero, after the first lesson and not beside Safari's save card; Settings → App says when the app is installed (as the app, or in this browser) and how to install from Firefox and Safari on a Mac | Done |
 | 5.4.2 Updates and install fixes | A reload or a fresh start switches to a waiting new version, and never by forcing a page load before it can take over; a tab that becomes the app window says so; the build refuses a workers.dev address naming another Worker | Done |
 | 5.4.3 Audio latency test | `/review/latency` on the trial site: times clicks through the microphone to measure the delay a speaker adds (a car's Bluetooth, say) against the phone's own speaker | Done |
-| 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details, Ko-fi links, Umami with a switch in Settings | |
+| 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details (`content/owner.ts`); Support this app links once a Ko-fi page is set; Umami usage statistics once a website id is set, with an off switch in Settings that takes effect at once; a real-domain build stops without a postal address | Done |
 | 6.1 Accessibility and quality | axe on every route, manual checks, pseudo-locale and i18n lint, TypingDojo split, 95% logic coverage | |
 | 6.2 Performance, security and docs | Lighthouse CI budgets, Observatory A+, `pnpm audit` in CI, Nitro v3 or v2, handover docs | |
 | 6.3 Tester trial | Tester guide, feedback and fixes on the workers.dev address | |
@@ -127,6 +127,8 @@ wrangler.jsonc       The Cloudflare Worker (static assets only)
 ## The site's name
 
 "Thai Alphabet" is a working name. In the app it is one message, `site.name` in `i18n/locales/en/ui.json`; every other message that mentions it links to it. Installing uses it too: `name` and `short_name` in `public/manifest.webmanifest` and `apple-mobile-web-app-title` in `nuxt.config.ts` (the name under the home-screen icon). The install card's wording in `ui.json` (`install.*`) names it as well.
+
+Who runs the site lives in `content/owner.ts`: name, email, postal address, Ko-fi page, the analytics region and the date the privacy notice and terms last changed. /privacy, /terms, /about, the footer and Settings all read it. The notices' wording is in `ui.json` (`privacy.*`, `terms.*`).
 
 The app icon is an orange ก on the dark green tile. The letter is drawn as an outline (Loma Bold's glyph), so the icon looks the same on devices without a Thai font. `public/favicon.svg` and `public/icons/icon.svg` and `icon-maskable.svg` are the sources. The PNGs were made from them with `rsvg-convert` (`sudo apt install librsvg2-bin`):
 

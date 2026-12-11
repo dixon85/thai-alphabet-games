@@ -45,6 +45,11 @@ function saveMeta() {
 }
 
 /** Called once in the browser after the stores load (plugins/persist.client.ts): records this visit. */
+/** This visit and the one before (epoch ms), for the return-visit statistic (plugins/stats.client.ts). */
+export function visitTimes(): { previousVisitAt: number | null, lastVisitAt: number | null } {
+  return { previousVisitAt: meta.value.previousVisitAt, lastVisitAt: meta.value.lastVisitAt }
+}
+
 export function initProgressFile(now = Date.now()) {
   const stored = loadStored<Partial<FileMeta>>(META_KEY, META_VERSION)
   meta.value = { ...emptyMeta(), ...stored, previousVisitAt: stored?.lastVisitAt ?? null, lastVisitAt: now }

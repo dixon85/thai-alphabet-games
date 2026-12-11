@@ -5,7 +5,7 @@
 //   { format, appVersion, savedAt, progress: { schemaVersion, data }, settings: { schemaVersion, data } }
 // `progress` and `settings` use the same envelope as browser storage (utils/storage.ts). Settings hold the
 // personal settings only; device settings (voice, speech speed, keep speakers awake, keyboard layout, the
-// dismissed Add to Home Screen) stay on the device. A lesson or set practice left part-way isn't saved: it resumes only where it was left.
+// dismissed Add to Home Screen, usage statistics) stay on the device. A lesson or set practice left part-way isn't saved: it resumes only where it was left.
 import { countLessonsDone } from '#content/curriculum'
 import type { Attempt, AttemptContext, GameId, LessonRecord, Mastery, PlacementResult, UnitResult } from '#shared/types/progress'
 import type { ProgressData } from '~/stores/progress'

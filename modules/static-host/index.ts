@@ -46,7 +46,11 @@ export default defineNuxtModule({
 
       nitro.hooks.hook('prerender:done', async () => {
         const dir = nitro.options.output.publicDir
-        await writeFile(join(dir, '_headers'), headersFile({ scriptHashes: [...hashes].sort(), indexable }))
+        await writeFile(join(dir, '_headers'), headersFile({
+          scriptHashes: [...hashes].sort(),
+          indexable,
+          analyticsScript: nuxt.options.runtimeConfig.public.umamiWebsiteId ? String(nuxt.options.runtimeConfig.public.umamiScriptUrl) : null,
+        }))
         await rm(join(dir, '200.html'), { force: true })
         const manifestFile = join(dir, 'manifest.webmanifest')
         const manifest = JSON.parse(await readFile(manifestFile, 'utf8')) as Record<string, unknown>
