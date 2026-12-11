@@ -11,10 +11,10 @@ export const owner = {
    * Until it's set, the pages show only the country, and a build for the real domain stops (nuxt.config.ts),
    * so the site can't launch without it. A virtual business address keeps a home address off the web.
    */
-  address: null as string | null,
+  address: '8 Elizabeth Avenue, Bridport, DT6 5BA' as string | null,
   country: 'United Kingdom',
   /** The Ko-fi page for tips. Until it's set, the "Support this app" links aren't shown. */
-  koFi: null as string | null,
+  koFi: 'https://ko-fi.com/bendixon' as string | null,
   /**
    * Where Umami Cloud keeps the usage statistics: the region chosen when the Umami account was made
    * (EU is recommended). The privacy notice names it.
