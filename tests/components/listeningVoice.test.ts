@@ -30,7 +30,7 @@ describe('ListeningQuiz without a Thai device voice', () => {
 })
 
 describe('ListeningQuiz keys', () => {
-  it('starts and plays with any key, then plays again with Space', async () => {
+  it('starts and plays with any key, then plays again with R (Stage 6.3; Space before)', async () => {
     for (const id of pool) recorded.add(id)
     const played: string[] = []
     vi.stubGlobal('Audio', class {
@@ -50,7 +50,7 @@ describe('ListeningQuiz keys', () => {
     await flushPromises()
     expect(w.text()).toContain('Play again')
     expect(played).toHaveLength(1)
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'พ', code: 'KeyR' }))
     await flushPromises()
     expect(played).toHaveLength(2)
     expect(played[1]).toBe(played[0])

@@ -117,6 +117,9 @@ export function vowelChars(vowelId: string): string[] {
   return [...new Set([...v.form.replace(/อ/u, '')])].filter(c => keyForChar(c))
 }
 
+/** A question count, or 1 when the pool is a single item: asking it again straight away tests nothing. */
+export const onceIfAlone = (pool: readonly string[], count: number) => (pool.length === 1 ? 1 : count)
+
 export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
   const rng = ctx.rng ?? Math.random
   const unit = unitById.get(lesson.unitId)!
@@ -152,14 +155,14 @@ export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
     const pool = [...before.letters, lesson.item]
     const focus = [lesson.item]
     const weak = weakFirst(before.letters, ctx.mastery, ctx.now)
-    // Fewer questions while there are few letters to mix in (3 in the first lesson, up to 5 and 6), and the
-    // Sound Quiz alternates letter → name with picture → letter, so the same question isn't asked twice running.
-    // Class Sort asks the first lesson's letter once (an introduction to classes): with nothing to mix in, more
-    // would only repeat it.
+    // Fewer questions while there are few letters to mix in (3 in the first lesson, up to 5 and 6). The Sound
+    // Quiz alternates letter → name with picture → letter, so even the first lesson's three are different
+    // questions. With nothing to mix in, the Listening Quiz and Class Sort ask the letter once: more would only
+    // repeat the same question (Stage 6.3: no question twice running).
     const quizCount = Math.min(5, 2 + pool.length)
-    const sortCount = pool.length === 1 ? 1 : Math.min(6, 2 + pool.length)
+    const sortCount = onceIfAlone(pool, Math.min(6, 2 + pool.length))
     steps.push({ kind: 'game', game: 'sound-quiz', props: { pool, focus, weak, count: quizCount, direction: 'mixed' } })
-    if (ctx.listening) steps.push({ kind: 'game', game: 'listening-quiz', props: { pool, focus, weak, count: quizCount } })
+    if (ctx.listening) steps.push({ kind: 'game', game: 'listening-quiz', props: { pool, focus, weak, count: onceIfAlone(pool, quizCount) } })
     steps.push({ kind: 'game', game: 'class-sort', props: { pool, focus, weak, count: sortCount } })
     const level = toneRulesBefore(lesson.unitId)
     const tonePool = syllablePool(pool, level)
@@ -172,7 +175,7 @@ export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
     const taughtVowels = [...before.vowels, lesson.item]
     if (matchableVowels.some(v => v.id === lesson.item)) {
       const pool = taughtVowels.filter(id => matchableVowels.some(v => v.id === id))
-      steps.push({ kind: 'game', game: 'vowel-match', props: { pool, focus: [lesson.item], weak: weakFirst(before.vowels, ctx.mastery, ctx.now), count: Math.min(5, 2 + pool.length) } })
+      steps.push({ kind: 'game', game: 'vowel-match', props: { pool, focus: [lesson.item], weak: weakFirst(before.vowels, ctx.mastery, ctx.now), count: onceIfAlone(pool, Math.min(5, 2 + pool.length)) } })
     }
     const vowel = vowelById.get(lesson.item)!
     if (vowel.pairId) steps.push({ kind: 'quiz', format: 'shortLong', items: [lesson.item, ...taughtVowels.filter(id => id !== lesson.item)], count: 4 })
@@ -392,6 +395,20 @@ export function lessonsToday(lessons: Readonly<Record<string, LessonRecord>>, no
   const midnight = new Date(now)
   midnight.setHours(0, 0, 0, 0)
   return Object.values(lessons).filter(l => l.at >= midnight.getTime()).length
+}
+
+/**
+ * A set's lessons were all finished today and its set practice isn't done yet (Stage 6.3: "a good place to
+ * stop"). New letters settle with sleep, and a first test after a gap shows what has really stuck, so set
+ * practice is suggested for the next day. Only a suggestion: it can still be done straight away.
+ */
+export function finishedSetToday(unit: Unit, lessons: Readonly<Record<string, LessonRecord>>, results: readonly UnitResult[], now: number): boolean {
+  if (!isGradedUnit(unit) || bestResult(results, unit.id)) return false
+  const records = lessonsOf(unit).map(l => lessons[l.id])
+  if (records.some(r => !r)) return false
+  const midnight = new Date(now)
+  midnight.setHours(0, 0, 0, 0)
+  return Math.max(...records.map(r => r!.at)) >= midnight.getTime()
 }
 
 // --- Set practice --------------------------------------------------------------------------------------

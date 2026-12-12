@@ -22,6 +22,13 @@ Put the mouse out of reach. Use Tab, Shift+Tab, Enter, Space, the arrow keys and
 - [ ] On a letter or vowel page, the arrow keys move to the next and previous one.
 - [ ] Esc pauses a timed game, and the pause menu's buttons all work from the keyboard.
 - [ ] A whole lesson can be done from the keyboard, including leaving and resuming it.
+- [ ] The shortcuts (Stage 6.3) do what the list says (press ?): Enter moves on from every lesson screen (cards,
+      slides, Next, Lesson complete), 1–4 answer, R plays, ← → move through slides and card tips. Try them once
+      with the Thai keyboard layout switched on too: they should still work.
+- [ ] With Settings → Keyboard shortcuts off, R, 1–4, ? and "any key" do nothing, and every button still works
+      with Tab and Enter.
+- [ ] The first letter card's tips: Enter and → step through them, ← goes back, Esc closes; the outlined part is
+      never under the tip panel.
 - [ ] Settings: every switch, list and button works; the progress file can be saved and loaded.
 - [ ] A dialog (the iPhone install steps) keeps focus inside it, closes with Esc, and returns focus to the
       button that opened it.
@@ -43,6 +50,9 @@ Check:
 - [ ] A Thai letter on its own is read as a Thai character, not skipped. (Screen readers vary; note what each does.)
 - [ ] In a quiz: the question, the choices with their numbers, then whether the answer was right, and the right
       answer when it wasn't.
+- [ ] The first card's tips: each tip's heading is read when it appears ("Tip 2 of 5" before it), and the card
+      can still be read and played around it.
+- [ ] Concept slides: each new slide's title is read when Next or Enter moves on.
 - [ ] In Typing Dojo: "Text to type:" and the text, the stage ("Guided", "On your own"), and the next key's hint.
 - [ ] In Letter Rain and the timed games: the score and lives are announced without talking over everything else.
 - [ ] Progress (✓ done, Next up, grades) is read as words, not only shown by colour or symbols.

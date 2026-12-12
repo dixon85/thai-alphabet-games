@@ -30,6 +30,11 @@ export interface Settings {
   installDismissed: boolean
   /** Usage statistics (Umami, Stage 5.5): on by default; off stops them at once and the script never loads. */
   usageStats: boolean
+  /**
+   * Single-key shortcuts in lessons and games (Enter, 1–4, R, ← →, ?). On by default; WCAG 2.1.4 asks that
+   * they can be turned off, for speech input and anyone who presses keys by accident.
+   */
+  keyboardShortcuts: boolean
   /** One-time tips already shown (e.g. 'device-keyboard'), which then shrink to a ? button. */
   seenTips: string[]
   updatedAt: number
@@ -66,6 +71,7 @@ export const defaultSettings = (): Settings => ({
   keyboardLayout: 'auto',
   installDismissed: false,
   usageStats: true,
+  keyboardShortcuts: true,
   seenTips: [],
   updatedAt: 0,
   personalUpdatedAt: 0,

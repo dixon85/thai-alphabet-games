@@ -9,6 +9,8 @@ import { typingWeakest } from '#shared/utils/mastery'
 import { lessonContextKey } from '~/utils/lessonContext'
 import { findKeyDrill, lessonSteps, lookAlikesOf, resumeStep, type LessonStep } from '~/utils/lessonPlan'
 import { quickQuestions, repeatQuestions, type QuickFormat } from '~/utils/quickQuiz'
+import { vowelOnConsonant } from '~/utils/questions'
+import type { CoachTip } from '~/components/lesson/CoachTips.vue'
 import type { GameOutcome } from '~/composables/useGameSession'
 
 // Each game's code loads when a step first needs it, so opening a lesson or set practice doesn't download them all (Stage 6.2).
@@ -151,24 +153,37 @@ function practised(attempts: Attempt[]) {
   if (result.value) result.value = { ...result.value, newItem: Math.max(result.value.newItem, 0.7) }
 }
 
-// The card from the keyboard: Space plays the name, Enter continues (once it may). A focused button or link
-// keeps its own Space and Enter, as browsers expect.
-const card = ref<{ play: () => void } | null>(null)
-function onCardKey(e: KeyboardEvent) {
-  if (step.value?.kind !== 'card' || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
-  const target = e.target as HTMLElement | null
-  if (target?.closest('button, a, input, select, textarea, summary')) return
-  if (e.key === ' ') {
-    e.preventDefault()
-    card.value?.play()
+// The card from the keyboard: R plays it (the card's own shortcut), Enter continues once it may.
+const shortcutsOn = useShortcutsOn()
+const canContinue = computed(() => cardPlayed.value || listeningUnavailable.value)
+useShortcuts({ enter: () => (canContinue.value ? advance() : false) }, () => step.value?.kind === 'card')
+
+// Tips on reading the card: on the first letter card and the first vowel card a learner meets (ก and อา from
+// the start; another letter after the placement check). Once done, or "Don't show tips again", not again
+// (Settings → Show tips again brings them back).
+const CARD_TIPS = { letter: 'card-letter', vowel: 'card-vowel' } as const
+const tipId = letter ? CARD_TIPS.letter : CARD_TIPS.vowel
+const showTips = computed(() => step.value?.kind === 'card' && settings.loaded && !settings.settings.seenTips.includes(tipId))
+const cardBox = ref<HTMLElement | null>(null)
+const cardTips = computed<CoachTip[]>(() => {
+  if (letter) {
+    const p = { char: letter.char, name: letter.nameRoman, word: letter.pictureWord, meaning: t(`content.letter.${letter.id}.meaning`) }
+    return (['picture', 'name', 'class', 'sounds', 'key'] as const).map(target => ({ target, title: t(`coach.letter.${target}.title`), body: t(`coach.letter.${target}.body`, p) }))
   }
-  else if (e.key === 'Enter' && (cardPlayed.value || listeningUnavailable.value)) {
-    e.preventDefault()
-    advance()
+  if (!vowel) return []
+  const p = {
+    form: vowel.form,
+    onKo: vowel.position.length ? vowelOnConsonant(vowel) : vowel.form,
+    roman: vowel.roman,
+    length: t(`content.length.${vowel.length}`),
+    position: vowel.position.length ? vowel.position.map(pos => t(`content.position.${pos}`)).join(', ') : t('vowelCard.positionNone'),
   }
+  const targets = vowel.examples.length ? (['form', 'name', 'position', 'examples'] as const) : (['form', 'name', 'position'] as const)
+  return targets.map(target => ({ target, title: t(`coach.vowel.${target}.title`), body: t(`coach.vowel.${target}.body`, p) }))
+})
+function tipsDone(neverAgain: boolean) {
+  for (const id of neverAgain ? Object.values(CARD_TIPS) : [tipId]) settings.markTipSeen(id)
 }
-onMounted(() => window.addEventListener('keydown', onCardKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onCardKey))
 
 const warmupQuestions = computed(() => (step.value?.kind === 'warmup' ? quickQuestions(step.value.items, step.value.items) : []))
 const quizQuestions = computed(() => {
@@ -203,12 +218,17 @@ const setLetters = unit.letters
     <!-- Card -->
     <LessonStage v-else-if="step.kind === 'card'" :key="`c${index}`">
       <!-- No keyboard map here: the lesson's "find the key" step shows the key properly, and the card fits the screen. -->
-      <LetterCard v-if="letter" ref="card" :letter="letter" :show-keyboard="false" @played="cardPlayed = true" />
-      <VowelCard v-else-if="vowel" ref="card" :vowel="vowel" :link-partner="false" @played="cardPlayed = true" />
+      <div ref="cardBox" class="lesson__card">
+        <LetterCard v-if="letter" :letter="letter" :show-keyboard="false" @played="cardPlayed = true" />
+        <VowelCard v-else-if="vowel" :vowel="vowel" :link-partner="false" @played="cardPlayed = true" />
+      </div>
+      <LazyCoachTips v-if="showTips" :tips="cardTips" :root="cardBox" @done="tipsDone" />
       <p class="game__actions lesson__continue">
-        <button type="button" class="btn btn--primary" :disabled="!cardPlayed && !listeningUnavailable" :aria-describedby="!cardPlayed && !listeningUnavailable ? 'card-hint' : undefined" @click="advance">{{ t('lesson.continue') }}</button>
-        <span v-if="!cardPlayed && !listeningUnavailable" id="card-hint" class="lesson__hint">{{ t('lesson.playFirst') }}</span>
-        <span class="lesson__hint lesson__keys">{{ t('lesson.cardKeys') }}</span>
+        <button type="button" class="btn btn--primary" :disabled="!canContinue" :aria-describedby="!canContinue ? 'card-hint' : undefined" aria-keyshortcuts="Enter" @click="advance">
+          {{ t('lesson.continue') }}<KeyHint k="Enter" />
+        </button>
+        <span v-if="!canContinue" id="card-hint" class="lesson__hint">{{ t('lesson.playFirst') }}</span>
+        <span v-if="shortcutsOn" class="lesson__hint lesson__keys">{{ t('lesson.cardKeys') }}</span>
       </p>
     </LessonStage>
 
@@ -260,6 +280,10 @@ const setLetters = unit.letters
   &__title {
     margin: 0;
     font-size: $text-xl;
+  }
+
+  &__card {
+    display: contents;
   }
 
   &__continue {

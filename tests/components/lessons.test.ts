@@ -9,6 +9,13 @@ import PlacementCheck from '~/components/lesson/PlacementCheck.vue'
 import GameBar from '~/components/common/GameBar.vue'
 import { quickQuestion } from '~/utils/quickQuiz'
 
+/** A button's text as read out: without its key hint (<kbd aria-hidden>, "Enter"). */
+function nameOf(w: { element: Element }): string {
+  const copy = w.element.cloneNode(true) as Element
+  copy.querySelectorAll('.key-hint').forEach(k => k.remove())
+  return copy.textContent?.trim() ?? ''
+}
+
 describe('QuickQuiz', () => {
   it('counts "I don\'t know" as wrong, without marking an answer', async () => {
     const w = await mountSuspended(QuickQuiz, { props: { questions: [quickQuestion('ko_kai', 'letterClass')], context: 'placement', unsure: true, reveal: false } })
@@ -36,7 +43,7 @@ describe('LessonComplete', () => {
   it('recommends practising the new letter again under 70%', async () => {
     const w = await mountSuspended(LessonComplete, { props: { lesson, accuracy: 0.6, newItemAccuracy: 0.5 } })
     const primary = w.find('.btn--primary')
-    expect(primary.text()).toBe('Practise ก again')
+    expect(nameOf(primary)).toBe('Practise ก again')
     await primary.trigger('click')
     expect(w.emitted('practise')).toHaveLength(1)
   })
@@ -45,14 +52,33 @@ describe('LessonComplete', () => {
     const progress = useProgressStore()
     for (const id of ['set-1/ko_kai', 'set-1/sara_aa', 'set-1/kho_khai']) progress.completeLesson(id, 1, 1)
     const w = await mountSuspended(LessonComplete, { props: { lesson, accuracy: 0.9, newItemAccuracy: 0.9 } })
-    expect(w.find('.btn--primary').text()).toBe('Practise')
+    expect(nameOf(w.find('.btn--primary'))).toBe('Practise')
     expect(w.text()).toContain('Next lesson anyway')
     progress.reset()
   })
 
   it('otherwise goes on to the next lesson', async () => {
     const w = await mountSuspended(LessonComplete, { props: { lesson, accuracy: 0.9, newItemAccuracy: 0.9 } })
-    expect(w.find('.btn--primary').text()).toBe('Next lesson')
+    expect(nameOf(w.find('.btn--primary'))).toBe('Next lesson')
+  })
+
+  it('after a set\'s last lesson: a good place to stop, set practice tomorrow or now (Stage 6.3)', async () => {
+    const progress = useProgressStore()
+    const set1 = ['ko_kai', 'sara_aa', 'kho_khai', 'kho_khwai', 'ngo_ngu', 'cho_chan', 'sara_a'].map(id => `set-1/${id}`)
+    for (const id of set1) progress.completeLesson(id, 1, 1)
+    const last = lessonById.get('set-1/sara_a')!
+    const w = await mountSuspended(LessonComplete, { props: { lesson: last, accuracy: 0.9, newItemAccuracy: 0.9 } })
+    expect(w.text()).toContain('a good place to stop')
+    // Before the three-lessons break note, which it replaces.
+    expect(w.text()).not.toContain('lessons today')
+    const primary = w.find('.btn--primary')
+    expect(nameOf(primary)).toBe('Done for today')
+    expect(primary.attributes('href')).toBe('/lessons/set-1')
+    expect(w.find('a[href="/lessons/set-1/practice"]').text()).toBe('Set practice now')
+    // A new letter that needs practice still comes first.
+    const weak = await mountSuspended(LessonComplete, { props: { lesson: last, accuracy: 0.6, newItemAccuracy: 0.5 } })
+    expect(nameOf(weak.find('.btn--primary'))).toBe('Practise อะ again')
+    progress.reset()
   })
 })
 
@@ -93,7 +119,7 @@ describe('GameBar', () => {
 describe('PlacementCheck', () => {
   it('shows the check, the set and the question number in the game bar, full screen', async () => {
     const w = await mountSuspended(PlacementCheck)
-    await w.findAll('button').find(b => b.text() === 'Start the check')!.trigger('click')
+    await w.findAll('button').find(b => b.text().startsWith('Start the check'))!.trigger('click')
     expect(w.find('.bar__long').text()).toBe('Check where to start · Set 1')
     expect(w.find('.bar__short').text()).toBe('Check · Set 1')
     expect(w.find('.bar__progress').text()).toContain('1/5')

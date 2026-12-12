@@ -29,6 +29,14 @@ const themeOptions = computed<{ value: ThemeSetting, label: string }[]>(() => [
 
 const layoutOptions = computed(() => KEYBOARD_LAYOUTS.map(value => ({ value, label: t(`settings.keyboardLayouts.${value}`) })))
 const { source: keyNamesFrom } = useKeyLabels()
+const shortcutsHelp = useShortcutsHelp()
+
+// One-time tips (the first cards' tours, the swipe hint, the phone keyboard tip) come back.
+const tipsReset = ref(false)
+function showTipsAgain() {
+  store.update({ seenTips: [] })
+  tipsReset.value = true
+}
 
 const resetWord = computed(() => t('settings.resetWord'))
 const resetInput = ref('')
@@ -54,6 +62,12 @@ function resetProgress() {
           {{ t('settings.romanisation') }}
         </label>
         <p class="hint">{{ t('settings.romanisationHint') }}</p>
+
+        <p class="settings__tips">
+          <button type="button" class="btn btn--small" aria-describedby="tips-again-hint" @click="showTipsAgain">{{ t('settings.tipsAgain') }}</button>
+          <span role="status">{{ tipsReset ? t('settings.tipsAgainDone') : '' }}</span>
+        </p>
+        <p id="tips-again-hint" class="hint">{{ t('settings.tipsAgainHint') }}</p>
 
         <p id="theme-label" class="field-label">{{ t('settings.theme') }}</p>
         <div class="radios" role="radiogroup" aria-labelledby="theme-label">
@@ -88,6 +102,13 @@ function resetProgress() {
           {{ t('settings.keyboardLayoutHint') }}
           <template v-if="s.keyboardLayout === 'auto'">{{ keyNamesFrom === 'browser' ? t('settings.keyboardLayoutFound') : t('settings.keyboardLayoutNotFound') }}</template>
         </p>
+
+        <label id="keyboard-shortcuts" class="check">
+          <input type="checkbox" :checked="s.keyboardShortcuts" aria-describedby="keyboard-shortcuts-hint" @change="store.update({ keyboardShortcuts: ($event.target as HTMLInputElement).checked })">
+          {{ t('settings.shortcuts') }}
+        </label>
+        <p id="keyboard-shortcuts-hint" class="hint">{{ t('settings.shortcutsHint') }}</p>
+        <p><button type="button" class="btn btn--small" @click="shortcutsHelp = true">{{ t('settings.shortcutsList') }}</button></p>
       </fieldset>
 
       <fieldset>
@@ -155,6 +176,14 @@ function resetProgress() {
 </template>
 
 <style scoped lang="scss">
+.settings__tips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+  margin: 0;
+}
+
 .settings__form {
   display: grid;
   gap: $space-5;

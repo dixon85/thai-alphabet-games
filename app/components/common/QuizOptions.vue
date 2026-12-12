@@ -32,20 +32,14 @@ function choose(id: string) {
   if (!answered.value) emit('choose', id)
 }
 
-function onKey(e: KeyboardEvent) {
-  if (!props.shortcuts || e.ctrlKey || e.metaKey || e.altKey) return
-  const target = e.target as HTMLElement | null
-  if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
-  const n = Number(e.key)
-  const option = Number.isInteger(n) && n >= 1 ? props.options[n - 1] : undefined
-  if (option) {
-    e.preventDefault()
+// 1–4 answer (by key position, so the Thai layout doesn't matter). Once answered, the keys pass on to Next.
+useShortcuts({
+  choice: (n) => {
+    const option = props.options[n - 1]
+    if (!option || answered.value) return false
     choose(option.id)
-  }
-}
-
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+  },
+}, () => props.shortcuts)
 
 function stateOf(id: string): 'right' | 'wrong' | null {
   if (!answered.value) return null

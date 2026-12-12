@@ -6,7 +6,7 @@ import { effectiveClass, isLive, toneOf } from '#shared/utils/tone'
 import content from '../../i18n/locales/en/content.json'
 import { letterDistractors, letterQuestions, matchableVowels, memoryBoard, pickTargets, vowelLabel, vowelOnConsonant, vowelQuestions } from '~/utils/questions'
 import { accuracy, activeTime, consonantResults, deleteBack, lessonText, newTypingState, pauseClock, resumeClock, typeableText, typeChar, typingLessons, typingPlan, wpm } from '~/utils/typing'
-import { seeded } from '~/utils/random'
+import { seeded, spreadOut } from '~/utils/random'
 
 describe('Tone Calculator syllables', () => {
   it.each(syllables.map(s => [s.thai, s]))('%s has the tone the rules give', (_, s) => {
@@ -33,30 +33,77 @@ describe('Tone Calculator syllables', () => {
 })
 
 describe('pickTargets', () => {
-  it('asks the new letter first, then about half the time', () => {
+  const noRepeats = (targets: string[]) => targets.every((t, i) => i === 0 || t !== targets[i - 1])
+
+  it('asks the new letter first, then a bit under half the time', () => {
     const targets = pickTargets({ pool: letters.map(l => l.id), focus: ['ko_kai'], count: 400, rng: seeded(3) })
     expect(targets[0]).toBe('ko_kai')
     const share = targets.filter(t => t === 'ko_kai').length / targets.length
-    expect(share).toBeGreaterThan(0.4)
-    expect(share).toBeLessThan(0.6)
+    expect(share).toBeGreaterThan(0.35)
+    expect(share).toBeLessThan(0.5)
   })
-  it('never asks the new letter three times running, nor another letter twice running', () => {
-    for (let seed = 1; seed < 30; seed++) {
-      const targets = pickTargets({ pool: ['ko_kai', 'kho_khai', 'ngo_ngu', 'cho_chan'], focus: ['ko_kai'], count: 12, rng: seeded(seed) })
-      targets.forEach((t, i) => {
-        if (i >= 2) expect([targets[i - 2], targets[i - 1], t].every(x => x === 'ko_kai')).toBe(false)
-        if (i >= 1 && t !== 'ko_kai') expect(t).not.toBe(targets[i - 1])
-      })
+  it('never asks the same letter twice running (Stage 6.3), new or not', () => {
+    for (let seed = 1; seed < 200; seed++) {
+      expect(noRepeats(pickTargets({ pool: ['ko_kai', 'kho_khai', 'ngo_ngu', 'cho_chan'], focus: ['ko_kai'], count: 12, rng: seeded(seed) })), `seed ${seed}`).toBe(true)
+      expect(noRepeats(pickTargets({ pool: ['a', 'b', 'c'], weak: ['c'], count: 30, rng: seeded(seed) })), `seed ${seed}`).toBe(true)
     }
+  })
+  it('alternates when the pool is the new letter and one other (lesson 2)', () => {
+    for (let seed = 1; seed < 50; seed++) {
+      const targets = pickTargets({ pool: ['ko_kai', 'kho_khai'], focus: ['kho_khai'], count: 5, rng: seeded(seed) })
+      expect(targets).toEqual(['kho_khai', 'ko_kai', 'kho_khai', 'ko_kai', 'kho_khai'])
+    }
+  })
+  it('keeps several new items apart too, and never three new ones running', () => {
+    for (let seed = 1; seed < 100; seed++) {
+      const targets = pickTargets({ pool: ['a', 'b', 'c', 'd'], focus: ['a', 'b'], count: 20, rng: seeded(seed) })
+      expect(noRepeats(targets)).toBe(true)
+      targets.forEach((t, i) => i >= 2 && expect([targets[i - 2], targets[i - 1], t].every(x => x === 'a' || x === 'b')).toBe(false))
+    }
+  })
+  it('repeats only when the pool is a single item (the first lesson)', () => {
+    expect(pickTargets({ pool: ['ko_kai'], focus: ['ko_kai'], count: 3 })).toEqual(['ko_kai', 'ko_kai', 'ko_kai'])
+    expect(pickTargets({ pool: ['ko_kai'], count: 2 })).toEqual(['ko_kai', 'ko_kai'])
+    expect(pickTargets({ pool: [], count: 2 })).toEqual([])
   })
   it('asks weak letters more often among the rest', () => {
     const targets = pickTargets({ pool: ['ko_kai', 'kho_khai', 'ngo_ngu', 'cho_chan'], focus: ['ko_kai'], weak: ['cho_chan'], count: 600, rng: seeded(4) })
     const n = (id: string) => targets.filter(t => t === id).length
     expect(n('cho_chan')).toBeGreaterThan(n('kho_khai') * 1.8)
   })
-  it('avoids the same item twice in a row', () => {
-    const targets = pickTargets({ pool: ['a', 'b', 'c'], count: 100, rng: seeded(5) })
-    targets.forEach((t, i) => i > 0 && expect(t).not.toBe(targets[i - 1]))
+  it('keeps every choice game\'s questions apart (Sound Quiz, Listening Quiz, Vowel Match)', () => {
+    for (let seed = 1; seed < 50; seed++) {
+      const ls = letterQuestions({ pool: ['ko_kai', 'kho_khai', 'kho_khwai'], focus: ['kho_khwai'], count: 8, rng: seeded(seed) }).map(q => q.targetId)
+      const vs = vowelQuestions({ pool: ['sara_aa', 'sara_a', 'sara_ii'], focus: ['sara_ii'], count: 8, rng: seeded(seed) }).map(q => q.targetId)
+      expect(noRepeats(ls)).toBe(true)
+      expect(noRepeats(vs)).toBe(true)
+    }
+  })
+})
+
+describe('spreadOut', () => {
+  const noRepeats = (xs: string[]) => xs.every((x, i) => i === 0 || x !== xs[i - 1])
+  it('keeps the same items, never two alike running when that\'s possible', () => {
+    const mixes = [['a', 'a', 'a', 'b', 'b', 'c'], ['a', 'a', 'a', 'b', 'c', 'd'], ['a', 'b', 'a', 'b'], ['a', 'a', 'a', 'b', 'b']]
+    for (const mix of mixes) {
+      for (let seed = 0; seed < 200; seed++) {
+        const out = spreadOut(mix, seeded(seed))
+        expect([...out].sort()).toEqual([...mix].sort())
+        expect(noRepeats(out), `${mix.join('')} seed ${seed}: ${out.join('')}`).toBe(true)
+      }
+    }
+  })
+  it('spreads items as far as it can when one is more than half', () => {
+    const out = spreadOut(['a', 'a', 'a', 'a', 'b'], seeded(1))
+    expect(out.filter((x, i) => i > 0 && x === out[i - 1])).toHaveLength(2)
+  })
+  it('varies the order', () => {
+    const orders = new Set(Array.from({ length: 30 }, (_, seed) => spreadOut(['a', 'a', 'b', 'c', 'd'], seeded(seed)).join('')))
+    expect(orders.size).toBeGreaterThan(5)
+  })
+  it('handles nothing and one item', () => {
+    expect(spreadOut([])).toEqual([])
+    expect(spreadOut(['a'])).toEqual(['a'])
   })
 })
 

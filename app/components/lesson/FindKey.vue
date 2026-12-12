@@ -26,24 +26,17 @@ const keys = computed(() => props.chars.map((char) => {
 const first = computed(() => keys.value[0])
 
 // Any key starts typing, like Next: after a 0.6 s guard, and that press isn't counted as a typed letter.
-const IGNORED = /^(Shift|Control|Alt|Meta|CapsLock|Tab|Escape|F\d+)$/
+const shortcutsOn = useShortcutsOn()
 let ready = false
 let guard: ReturnType<typeof setTimeout> | undefined
-function onKey(e: KeyboardEvent) {
-  if (typing.value || !ready || IGNORED.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return
-  const target = e.target as HTMLElement | null
-  if (target?.closest('a, input, select, textarea') || (target?.closest('button') && (e.key === 'Enter' || e.key === ' '))) return
-  e.preventDefault()
-  typing.value = true
-}
-onMounted(() => {
-  guard = setTimeout(() => (ready = true), 600)
-  window.addEventListener('keydown', onKey)
-})
-onBeforeUnmount(() => {
-  clearTimeout(guard)
-  window.removeEventListener('keydown', onKey)
-})
+useShortcuts({
+  any: () => {
+    if (!ready) return false
+    typing.value = true
+  },
+}, () => !typing.value)
+onMounted(() => (guard = setTimeout(() => (ready = true), 600)))
+onBeforeUnmount(() => clearTimeout(guard))
 </script>
 
 <template>
@@ -62,7 +55,7 @@ onBeforeUnmount(() => {
     <p v-else-if="first" class="find__thumbs">{{ t('lesson.findKeyThumbs') }}</p>
     <p class="game__actions">
       <button type="button" class="btn btn--primary" @click="typing = true">{{ t('lesson.findKeyStart') }}</button>
-      <span class="find__any">{{ t('lesson.findKeyAnyKey') }}</span>
+      <span v-if="shortcutsOn" class="find__any">{{ t('lesson.findKeyAnyKey') }}</span>
     </p>
   </LessonStage>
 </template>

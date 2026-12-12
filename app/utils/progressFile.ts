@@ -135,6 +135,7 @@ export function validatePersonalSettings(v: unknown): Partial<PersonalSettings> 
   const out: Partial<PersonalSettings> = {}
   if (typeof v.showRomanisation === 'boolean') out.showRomanisation = v.showRomanisation
   if (typeof v.listeningQuiz === 'boolean') out.listeningQuiz = v.listeningQuiz
+  if (typeof v.keyboardShortcuts === 'boolean') out.keyboardShortcuts = v.keyboardShortcuts
   if (THEMES.includes(v.theme as string)) out.theme = v.theme as PersonalSettings['theme']
   if (MOTIONS.includes(v.motion as string)) out.motion = v.motion as PersonalSettings['motion']
   if (Array.isArray(v.seenTips) && v.seenTips.every(isStr)) out.seenTips = v.seenTips

@@ -3,10 +3,12 @@ import type { LessonRef } from '#shared/types/content'
 import { countLessonsDone, isGradedUnit, lessonsOf, unitById } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
-import { lessonsToday } from '~/utils/lessonPlan'
+import { finishedSetToday, lessonsToday } from '~/utils/lessonPlan'
 
 // The end of a lesson: how it went, and one recommended next step.
 // - The new letter scored under 70%: Practise it again (a minute), with Next lesson beside it.
+// - The set's last lesson (all its lessons done, set practice not yet): a good place to stop, with set
+//   practice suggested for tomorrow (Stage 6.3), and Set practice now beside it.
 // - Three or more lessons today: a break is suggested (letters stick better), with Next lesson anyway.
 // - Otherwise: the next lesson (or the set practice), with Back to the set.
 const props = defineProps<{ lesson: LessonRef, accuracy: number, newItemAccuracy: number }>()
@@ -23,6 +25,8 @@ const item = letterById.get(props.lesson.item)?.char ?? vowelById.get(props.less
 const needsPractice = computed(() => !!item && props.newItemAccuracy < PRACTISE_BELOW)
 const today = computed(() => lessonsToday(progress.data.lessons, Date.now()))
 const tired = computed(() => today.value >= 3)
+const setEnd = computed(() => finishedSetToday(unit, progress.data.lessons, progress.data.results, Date.now()))
+const practiceTo = localePath(`/lessons/${unit.id}/practice`)
 const nextLabel = computed(() => {
   const n = next.value
   if (!n) return t('lessons.allDone')
@@ -34,6 +38,8 @@ const nextTo = computed(() => (next.value ? stepPath(next.value) : localePath('/
 const unitEnd = !isGradedUnit(unit) && lessonsOf(unit).at(-1)?.id === props.lesson.id
 const firstLesson = computed(() => countLessonsDone(progress.data.lessons) === 1)
 const heading = ref<HTMLElement | null>(null)
+const root = ref<HTMLElement | null>(null)
+usePrimaryEnter(root)
 
 // The backup file (Chrome and Edge on computers) is updated after every lesson, without asking. If Chrome wants
 // permission again (after a restart), nothing is asked here: the save card at the end of the set asks once.
@@ -46,24 +52,29 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="complete">
+  <div ref="root" class="complete">
     <h2 ref="heading" tabindex="-1" class="complete__title">{{ t('lesson.completeTitle') }}</h2>
     <p class="complete__score">{{ t('lesson.accuracy', { percent: Math.round(accuracy * 100) }) }}</p>
     <p v-if="needsPractice" class="complete__note">{{ t('lesson.practiseNote', { item }) }}</p>
+    <p v-else-if="setEnd" class="complete__note">{{ t('lesson.stopNote', { unit: unitName(unit) }) }}</p>
     <p v-else-if="tired" class="complete__note">{{ t('lesson.breakNote', { n: today }) }}</p>
 
     <p class="complete__actions">
       <template v-if="needsPractice">
-        <button type="button" class="btn btn--primary" @click="emit('practise')">{{ t('lesson.practiseAgain', { item }) }}</button>
+        <button type="button" class="btn btn--primary" aria-keyshortcuts="Enter" @click="emit('practise')">{{ t('lesson.practiseAgain', { item }) }}<KeyHint k="Enter" /></button>
         <NuxtLink :to="nextTo" class="btn">{{ nextLabel }}</NuxtLink>
       </template>
+      <template v-else-if="setEnd">
+        <NuxtLink :to="localePath(`/lessons/${unit.id}`)" class="btn btn--primary" aria-keyshortcuts="Enter">{{ t('lesson.doneToday') }}<KeyHint k="Enter" /></NuxtLink>
+        <NuxtLink :to="practiceTo" class="btn">{{ t('lesson.practiceNow') }}</NuxtLink>
+      </template>
       <template v-else-if="tired">
-        <NuxtLink :to="localePath('/lessons/review')" class="btn btn--primary">{{ t('lesson.practise') }}</NuxtLink>
+        <NuxtLink :to="localePath('/lessons/review')" class="btn btn--primary" aria-keyshortcuts="Enter">{{ t('lesson.practise') }}<KeyHint k="Enter" /></NuxtLink>
         <NuxtLink :to="localePath('/lessons')" class="btn">{{ t('lesson.doneToday') }}</NuxtLink>
         <NuxtLink :to="nextTo" class="btn btn--link">{{ t('lesson.nextAnyway') }}</NuxtLink>
       </template>
       <template v-else>
-        <NuxtLink :to="nextTo" class="btn btn--primary">{{ nextLabel }}</NuxtLink>
+        <NuxtLink :to="nextTo" class="btn btn--primary" aria-keyshortcuts="Enter">{{ nextLabel }}<KeyHint k="Enter" /></NuxtLink>
         <NuxtLink :to="localePath(`/lessons/${unit.id}`)" class="btn">{{ t('lesson.backTo', { unit: unitName(unit) }) }}</NuxtLink>
       </template>
     </p>

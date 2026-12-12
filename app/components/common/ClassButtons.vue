@@ -20,17 +20,14 @@ function choose(cls: ConsonantClass) {
   if (!answered.value) emit('choose', cls)
 }
 
-function onKey(e: KeyboardEvent) {
-  if (!props.shortcuts || e.ctrlKey || e.metaKey || e.altKey) return
-  const cls = classes[Number(e.key) - 1]
-  if (cls) {
-    e.preventDefault()
+// 1–3 answer (by key position, so the Thai layout doesn't matter). Once answered, the keys pass on to Next.
+useShortcuts({
+  choice: (n) => {
+    const cls = classes[n - 1]
+    if (!cls || answered.value) return false
     choose(cls)
-  }
-}
-
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+  },
+}, () => props.shortcuts)
 
 function stateOf(cls: ConsonantClass): 'right' | 'wrong' | null {
   if (!answered.value) return null

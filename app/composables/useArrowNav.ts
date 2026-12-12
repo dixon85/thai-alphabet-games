@@ -1,23 +1,11 @@
 /**
- * ← and → move to the previous or next item (letters, vowels).
- * Ignored while typing in a field, inside widgets that use arrow keys themselves, and with Alt / Ctrl / Meta held
- * (Alt + ← is the browser's Back).
+ * ← and → move to the previous or next item (letters, vowels). Through the shortcut registry, so it waits in
+ * text fields and in widgets that use arrow keys themselves, and Alt + ← stays the browser's Back.
  */
 export function useArrowNav(previous: MaybeRefOrGetter<string | undefined>, next: MaybeRefOrGetter<string | undefined>) {
-  function onKey(e: KeyboardEvent) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-    const target = e.target as HTMLElement | null
-    if (target) {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable) return
-      if (target.closest('[role="radiogroup"], [role="slider"], [role="tablist"], [role="listbox"]')) return
-    }
-    const path = toValue(e.key === 'ArrowLeft' ? previous : next)
-    if (!path) return
-    e.preventDefault()
+  const go = (path: string | undefined) => {
+    if (!path) return false
     void navigateTo(path)
   }
-
-  onMounted(() => window.addEventListener('keydown', onKey))
-  onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+  useShortcuts({ previous: () => go(toValue(previous)), next: () => go(toValue(next)) })
 }

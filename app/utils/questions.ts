@@ -24,12 +24,14 @@ export interface PoolOptions {
 const WEAK_WEIGHT = 3
 
 /**
- * Pick `count` targets from the pool (Stage 5.3.2: mixed, not runs of one letter).
- * - With focus items (a lesson's new letter): the first question is a focus item, then about half are, and a
- *   focus item never comes three times running: after two, another learned item comes between.
- * - The rest are the other items in the pool, weak ones three times as likely, never the same one twice
- *   running when there is a choice.
- * Interleaving keeps each answer a real recall rather than a repeat of the last one.
+ * Pick `count` targets from the pool (Stage 5.3.2: mixed, not runs of one letter; Stage 6.3: never the same
+ * item twice running).
+ * - With focus items (a lesson's new letter): the first question is a focus item, then a focus item is likely
+ *   after any other (3 in 4), so it's asked a bit under half the time.
+ * - The rest are the other items in the pool, weak ones three times as likely.
+ * - No item comes twice running unless the pool has only one item. Straight after an answer, asking it again
+ *   tests nothing: the answer is still in mind.
+ * Every choice game (Sound Quiz, Listening Quiz, Vowel Match, Class Sort) picks its questions here.
  */
 export function pickTargets({ pool, focus = [], weak = [], count, rng = Math.random }: PoolOptions): string[] {
   if (pool.length === 0) return []
@@ -40,11 +42,18 @@ export function pickTargets({ pool, focus = [], weak = [], count, rng = Math.ran
   for (let i = 0; i < count; i++) {
     const last = out.at(-1)
     const twoFocus = isFocus(last) && isFocus(out.at(-2))
-    const useFocus = focusPool.length > 0 && (rest.length === 0 || i === 0 || (!twoFocus && rng() < 0.5))
-    const source = useFocus ? focusPool : rest
-    // Never the same item three times running; among several, not twice running either.
-    const fresh = source.filter(id => id !== last || (source.length === 1 && out.at(-2) !== id))
-    const choices = fresh.length ? fresh : source
+    let useFocus = focusPool.length > 0 && (rest.length === 0 || i === 0 || (!twoFocus && rng() < (isFocus(last) ? 0.5 : 0.75)))
+    const notLast = (ids: readonly string[]) => ids.filter(id => id !== last)
+    let choices = notLast(useFocus ? focusPool : rest)
+    if (!choices.length) {
+      // Nothing new in that group (one new letter, just asked): take the other group, else the pool is one item.
+      const other = notLast(useFocus ? rest : focusPool)
+      if (other.length) {
+        useFocus = !useFocus
+        choices = other
+      }
+      else choices = useFocus ? focusPool : rest
+    }
     const weighted = choices.flatMap(id => (!useFocus && weak.includes(id) ? Array.from({ length: WEAK_WEIGHT }, () => id) : [id]))
     out.push(pick(weighted, rng))
   }

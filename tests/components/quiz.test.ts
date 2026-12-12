@@ -21,7 +21,8 @@ describe('QuizOptions', () => {
 
   it('answers with number keys', async () => {
     const w = await mountSuspended(QuizOptions, { props: { options, label: 'Answers' }, attachTo: document.body })
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: '3' }))
+    // By key position (Stage 6.3), so it works with the Thai layout on, where the 3 key types -.
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '-', code: 'Digit3' }))
     expect(w.emitted('choose')).toEqual([['c']])
     w.unmount()
   })

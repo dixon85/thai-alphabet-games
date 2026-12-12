@@ -30,6 +30,8 @@ const VISUALS: Record<string, (string | null)[]> = {
   'reach': ['reach', null],
   'first-words': [null],
 }
+// A single letter uses its letter-name clip; a word its phrase clip (content/phrases.ts), or the device voice.
+const itemIdFor = (thai: string) => letterByChar.get(thai)?.id ?? phraseId(thai)
 const index = ref(0)
 const slide = computed(() => slides.value[index.value])
 const visual = computed(() => (props.kind === 'keyboard' ? VISUALS[props.item]?.[index.value] ?? null : null))
@@ -44,15 +46,37 @@ function next() {
   if (last.value) emit('done')
   else index.value += 1
 }
+function previous() {
+  if (index.value === 0) return false
+  index.value -= 1
+}
 
-// A single letter uses its letter-name clip; a word its phrase clip (content/phrases.ts), or the device voice.
-const itemIdFor = (thai: string) => letterByChar.get(thai)?.id ?? phraseId(thai)
+// Each new slide's title takes focus, so a screen reader reads the slide; Enter and → still go on.
+const title = ref<HTMLElement | null>(null)
+watch(index, () => void nextTick(() => title.value?.focus()))
+
+// The examples one after another (Play all, or R), each by its letter or word clip.
+const audio = useAudio()
+const exampleSounds = computed(() => (slide.value?.examples ?? []).map(ex => ({ id: itemIdFor(ex.thai), text: ex.thai })))
+const playingAll = computed(() => audio.playingInTurn.value)
+function playAll() {
+  if (!exampleSounds.value.length) return false
+  if (playingAll.value) return audio.stop()
+  void audio.playAll(exampleSounds.value)
+}
+// Enter waits a moment after the slides open, so the press that ended the step before can't skip the first.
+const shownAt = useShownAt(() => true)
+const guarded = (fn: () => unknown) => () => {
+  if (performance.now() - shownAt() >= ENTER_GUARD_MS) fn()
+}
+useShortcuts({ enter: guarded(next), next: guarded(next), previous, play: playAll })
+
 </script>
 
 <template>
   <div v-if="slide" class="slides">
     <ProgressBar hide-label :current="index + 1" :total="slides.length" />
-    <h2 class="slides__title">{{ slide.title }}</h2>
+    <h2 ref="title" tabindex="-1" class="slides__title">{{ slide.title }}</h2>
     <p class="slides__body">{{ slide.body }}</p>
     <ul v-if="slide.examples.length" class="slides__examples">
       <li v-for="ex in slide.examples" :key="ex.thai">
@@ -62,6 +86,12 @@ const itemIdFor = (thai: string) => letterByChar.get(thai)?.id ?? phraseId(thai)
         <PlayButton icon :item-id="itemIdFor(ex.thai)" :text="ex.thai" :label="t('gameUi.hearAnswer', { name: ex.roman })" :show-note="false" />
       </li>
     </ul>
+    <p v-if="slide.examples.length > 1" class="slides__all">
+      <button type="button" class="btn btn--small" aria-keyshortcuts="R" @click="playAll">
+        <span aria-hidden="true">{{ playingAll ? '■' : '▶' }}</span> {{ playingAll ? t('vowelCard.stop') : t('vowelCard.playAll') }}
+        <KeyHint k="R" />
+      </button>
+    </p>
     <template v-if="visual === 'home'">
       <KeyboardKedmanee :interactive="false" :marks="BUMP_KEYS" fingers />
       <FingerHands :fingers="indexFingers" />
@@ -72,8 +102,10 @@ const itemIdFor = (thai: string) => letterByChar.get(thai)?.id ?? phraseId(thai)
     </template>
     <KeyboardKedmanee v-else-if="visual === 'reach'" :interactive="false" next="ร" fingers />
     <p class="game__actions">
-      <button v-if="index > 0" type="button" class="btn" @click="index -= 1">{{ t('lesson.back') }}</button>
-      <button type="button" class="btn btn--primary" @click="next">{{ last ? t('lesson.slidesDone') : t('gameUi.next') }}</button>
+      <button v-if="index > 0" type="button" class="btn" aria-keyshortcuts="ArrowLeft" @click="previous">{{ t('lesson.back') }}<KeyHint k="←" /></button>
+      <button type="button" class="btn btn--primary" aria-keyshortcuts="Enter ArrowRight" @click="next">
+        {{ last ? t('lesson.slidesDone') : t('gameUi.next') }}<KeyHint k="Enter" />
+      </button>
     </p>
   </div>
 </template>
@@ -90,6 +122,10 @@ const itemIdFor = (thai: string) => letterByChar.get(thai)?.id ?? phraseId(thai)
   &__title {
     margin: 0;
     font-size: $text-xl;
+  }
+
+  &__all {
+    margin: 0;
   }
 
   &__body {

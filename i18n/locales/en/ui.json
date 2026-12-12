@@ -273,7 +273,9 @@
     "playName": "Hear the vowel",
     "playExample": "Hear {word}",
     "examplesCount": "Example words ({n})",
-    "hear": "Hear"
+    "hear": "Hear",
+    "playAll": "Play all",
+    "stop": "Stop"
   },
   "keyboard": {
     "label": "Thai Kedmanee keyboard",
@@ -624,7 +626,7 @@
     "youChose": "You chose",
     "hearYours": "Hear the letter you chose, {name}",
     "yours": "yours",
-    "spaceHint": "or press Space"
+    "replayHint": "or press R"
   },
   "classSort": {
     "timing": "Timing",
@@ -781,6 +783,9 @@
     "display": "Display",
     "romanisation": "Show romanisation (Paiboon+)",
     "romanisationHint": "Turn this off to practise reading Thai without the Latin spelling.",
+    "tipsAgain": "Show tips again",
+    "tipsAgainHint": "The tips on reading your first letter and vowel cards, and other one-time hints.",
+    "tipsAgainDone": "Tips will show again.",
     "theme": "Theme",
     "themeSystem": "Follow my device",
     "themeLight": "Light",
@@ -816,6 +821,9 @@
     "keyboardLayoutHint": "Used for key names like “press D”. Thai typing works on any keyboard; only the names change.",
     "keyboardLayoutFound": "Your browser has told us your keyboard, so its key names are shown.",
     "keyboardLayoutNotFound": "This browser can’t tell us your keyboard, so US and UK key names are shown. Choose yours if it’s different.",
+    "shortcuts": "Keyboard shortcuts in lessons and games",
+    "shortcutsHint": "Single keys: Enter to go on, 1–4 to answer, R to play the sound, ← → to move between slides and letters, ? for the list. Turn them off if you use speech input or press keys by accident.",
+    "shortcutsList": "See the shortcuts",
     "stats": "Usage statistics",
     "statsLabel": "Help improve the app by counting visits anonymously",
     "statsHint": "Counts which pages and lessons are used, without cookies or anything that identifies you. Turning it off stops it at once.",
@@ -940,11 +948,13 @@
     "practiseAgain": "Practise {item} again",
     "nextLesson": "Next lesson",
     "breakNote": "That's {n} lessons today. Letters stick better with a break: practise what you know, or come back later.",
+    "stopNote": "That's every lesson in {unit}: a good place to stop for today. New letters settle while you sleep, so do the set practice tomorrow. After a break, it shows what has really stuck.",
+    "practiceNow": "Set practice now",
     "practise": "Practise",
     "doneToday": "Done for today",
     "nextAnyway": "Next lesson anyway",
     "backTo": "Back to {unit}",
-    "cardKeys": "Space to listen · Enter to continue",
+    "cardKeys": "R to listen · Enter to continue",
     "findKeyAnyKey": "or press any key",
     "findKeyThumbs": "Type with both thumbs, each on its own half of the keyboard."
   },
@@ -1060,6 +1070,7 @@
     "done": "Done",
     "inProgress": "In progress",
     "setPracticeHelp": "Every game once on this set, then your grade and what to do next.",
+    "practiceTomorrow": "Best done tomorrow: after a night's sleep, the practice shows what has really stuck.",
     "startPractice": "Start set practice",
     "resumePractice": "Resume set practice",
     "practiseAgain": "Practise the set again",
@@ -1463,5 +1474,67 @@
     "link": "Support this app on Ko-fi",
     "body": "@:{'site.name'} is free and has no adverts. If it's helped you, a tip helps cover the costs of running and improving it.",
     "button": "Support this app"
+  },
+  "shortcuts": {
+    "heading": "Keyboard shortcuts",
+    "intro": "In lessons and games, with a keyboard:",
+    "enter": "Go on: Continue, Next, Start",
+    "choice": "Choose an answer, by its number",
+    "play": "Play the sound (on a card with several, each in turn)",
+    "arrows": "Previous or next slide, letter or vowel",
+    "help": "Show this list",
+    "typing": "While you type Thai (Typing Dojo, Letter Rain, finding a key), keys type: the shortcuts wait.",
+    "offNote": "Prefer single keys not to do anything?",
+    "settingsLink": "Turn shortcuts off in Settings",
+    "areOff": "Keyboard shortcuts are off.",
+    "turnOn": "Turn them on in Settings",
+    "close": "Close"
+  },
+  "coach": {
+    "count": "Tip {n} of {total}",
+    "next": "Next tip",
+    "back": "Back",
+    "done": "Got it",
+    "never": "Don't show tips again",
+    "letter": {
+      "picture": {
+        "title": "The letter and its picture",
+        "body": "This is {char}. Each Thai consonant has a name word, and its picture: {char} is named after {word}, “{meaning}”. Tap the letter to hear its name."
+      },
+      "name": {
+        "title": "Its name",
+        "body": "{name}: the letter’s sound with “ɔɔ”, then its word. Several letters share a sound, and the word tells them apart. Press 🔊, or R, to hear it."
+      },
+      "class": {
+        "title": "Its class",
+        "body": "Every consonant is middle, high or low class. The class is one of the things that decide a word’s tone: Concept 1 shows how. For now, notice the colour and shape."
+      },
+      "sounds": {
+        "title": "Its sounds",
+        "body": "Start: the sound it makes at the beginning of a syllable. End: the sound at the end. Some letters change at the end: จ starts with “j” but ends as “t”."
+      },
+      "key": {
+        "title": "Its key",
+        "body": "The key that types it on a Thai keyboard. The last step of the lesson practises it."
+      }
+    },
+    "vowel": {
+      "form": {
+        "title": "The vowel and its placeholder",
+        "body": "A vowel is never written alone. Here {form} sits on อ, a silent letter that holds the place of a consonant. In a word, a real consonant takes it: {onKo}."
+      },
+      "name": {
+        "title": "Its sound and length",
+        "body": "{roman}, {length}. Thai vowels come in short and long pairs, and the length can change a word’s meaning. Press 🔊, or R, to hear it."
+      },
+      "position": {
+        "title": "Where it’s written",
+        "body": "Thai vowels go after the consonant, before it, above it, below it or around it. This one: {position}."
+      },
+      "examples": {
+        "title": "Words to hear",
+        "body": "Tap a word to hear it, or Play all (R) to hear the vowel and each word in turn."
+      }
+    }
   }
 }

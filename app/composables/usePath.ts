@@ -1,5 +1,5 @@
 import type { LessonRef, Unit } from '#shared/types/content'
-import { lessonsOf, unitById, type conceptIds } from '#content/curriculum'
+import { itemsInLessonOrder, lessonsOf, unitById, type conceptIds } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
 import { learnedItems, nextStep, type NextStep, type PathState } from '~/utils/lessonPlan'
@@ -34,8 +34,7 @@ export function usePathNames() {
   function unitTopic(unit: Unit): string {
     if (unit.kind === 'keyboard') return t('lessons.unit.keyboardTopic')
     if (unit.kind === 'concept') return unit.concepts.map(c => t(`content.concept.${c}.title`)).join(', ')
-    const chars = [...unit.letters.map(id => letterById.get(id)!.char), ...unit.vowels.map(id => vowelById.get(id)!.form)]
-    return chars.join(' ')
+    return itemsInLessonOrder(unit).map(id => letterById.get(id)?.char ?? vowelById.get(id)!.form).join(' ')
   }
 
   function lessonName(lesson: LessonRef): string {

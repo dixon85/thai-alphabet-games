@@ -27,6 +27,10 @@ onMounted(() => {
   if (progress.loaded) build()
   else watch(() => progress.loaded, ok => ok && build(), { once: true })
 })
+// Enter: another round, once this one's score is up.
+const actions = ref<HTMLElement | null>(null)
+usePrimaryEnter(actions, () => !!score.value)
+
 function done(attempts: Attempt[]) {
   progress.recordAttempts(attempts)
   score.value = { right: attempts.filter(a => a.correct).length, total: attempts.length }
@@ -39,8 +43,8 @@ function done(attempts: Attempt[]) {
     <section class="game__stage">
       <template v-if="score">
         <h2 class="review__score">{{ t('gameUi.correctOf', { correct: score.right, total: score.total }) }}</h2>
-        <p class="review__actions">
-          <button type="button" class="btn btn--primary" @click="build">{{ t('review.again') }}</button>
+        <p ref="actions" class="review__actions">
+          <button type="button" class="btn btn--primary" aria-keyshortcuts="Enter" @click="build">{{ t('review.again') }}<KeyHint k="Enter" /></button>
           <NuxtLink :to="localePath('/lessons')" class="btn">{{ t('review.back') }}</NuxtLink>
         </p>
       </template>

@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { isGradedUnit, lessonsOf, unitById } from '#content/curriculum'
-import { letterById } from '#content/letters'
-import { vowelById } from '#content/vowels'
-import { bestResult, unitStatus } from '~/utils/lessonPlan'
-import { slugOf } from '~/utils/slugs'
+import { bestResult, finishedSetToday, unitStatus } from '~/utils/lessonPlan'
 import { unitCrumb } from '~/utils/unitCrumb'
 
-// A unit's overview: what it teaches (prerendered, with links to each letter's page), and, once progress has
-// loaded in the browser, each lesson's status, Start or Resume, set practice and the latest result.
+// A unit's overview: what it teaches (its items in lesson order), its lessons (each links to its letter or
+// vowel), and, once progress has loaded in the browser, each lesson's status, Start or Resume, set practice and
+// the latest result. (The separate row of links to the explorer pages went in Stage 6.3: the lessons list
+// already names every item, and the row listed letters before vowels, out of lesson order.)
 definePageMeta({
   breadcrumbs: [{ labelKey: 'nav.lessons', to: '/lessons' }, { label: unitCrumb }],
   validate: route => unitById.has(String(route.params.set)),
@@ -26,9 +25,6 @@ const graded = computed(() => isGradedUnit(unit.value))
 const params = computed(() => ({ unit: unitName(unit.value), topic: unitTopic(unit.value) }))
 usePageSeo({ titleKey: 'lessons.unitTitle', descriptionKey: 'lessons.unitDescription', params })
 
-const letters = computed(() => unit.value.letters.map(id => letterById.get(id)!))
-const vowels = computed(() => unit.value.vowels.map(id => vowelById.get(id)!))
-
 const loaded = computed(() => progress.loaded)
 const status = computed(() => unitStatus(unit.value, state.value))
 const open = computed(() => progress.data.openLesson)
@@ -45,27 +41,20 @@ const primary = computed(() => {
 const currentLessonId = computed(() => resumeLesson.value?.id ?? firstToDo.value?.id ?? null)
 const best = computed(() => bestResult(progress.data.results, unit.value.id))
 const practiceOpen = computed(() => progress.data.openPractice?.unitId === unit.value.id)
+// The lessons were finished today: set practice is suggested for tomorrow (it can still be done now).
+const practiceTomorrow = computed(() => loaded.value && !practiceOpen.value && finishedSetToday(unit.value, progress.data.lessons, progress.data.results, Date.now()))
 </script>
 
 <template>
   <article class="page unit">
     <header>
       <h1>{{ unitName(unit) }}</h1>
-      <p class="lede">{{ unitTopic(unit) }}</p>
+      <p class="lede">
+        <ThaiText v-if="graded">{{ unitTopic(unit) }}</ThaiText>
+        <template v-else>{{ unitTopic(unit) }}</template>
+      </p>
     </header>
 
-    <ul v-if="letters.length || vowels.length" class="unit__items">
-      <li v-for="l in letters" :key="l.id">
-        <NuxtLink :to="localePath(`/explore/letters/${slugOf(l.id)}`)" class="unit__item">
-          <ThaiText class="unit__glyph">{{ l.char }}</ThaiText><span>{{ l.nameRoman }}</span>
-        </NuxtLink>
-      </li>
-      <li v-for="v in vowels" :key="v.id">
-        <NuxtLink :to="localePath(`/explore/vowels/${slugOf(v.id)}`)" class="unit__item">
-          <ThaiText class="unit__glyph">{{ v.form }}</ThaiText><span>{{ v.roman }}</span>
-        </NuxtLink>
-      </li>
-    </ul>
 
     <!-- Progress lives in the browser and loads after the app starts. Until then the store holds empty progress,
          a first visit's, so the prerendered page shows the lessons as a new learner sees them, and only the
@@ -95,6 +84,7 @@ const practiceOpen = computed(() => progress.data.openPractice?.unitId === unit.
       <template v-if="graded">
         <h2>{{ t('lessons.setPractice') }}</h2>
         <p>{{ t('lessons.setPracticeHelp') }}</p>
+        <p v-if="practiceTomorrow" class="unit__tomorrow">{{ t('lessons.practiceTomorrow') }}</p>
         <p class="unit__actions">
           <NuxtLink :to="localePath(`/lessons/${unit.id}/practice`)" class="btn" :class="{ 'btn--primary': status === 'practice' && !primary }">
             {{ practiceOpen ? t('lessons.resumePractice') : best ? t('lessons.practiseAgain') : t('lessons.startPractice') }}
@@ -110,35 +100,6 @@ const practiceOpen = computed(() => progress.data.openPractice?.unitId === unit.
 .unit {
   h2 {
     margin: 0;
-  }
-
-  &__items {
-    display: flex;
-    flex-wrap: wrap;
-    gap: $space-2;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__item {
-    @include surface;
-    display: inline-flex;
-    align-items: center;
-    gap: $space-2;
-    min-height: 44px;
-    padding: $space-1 $space-3;
-    color: var(--ink);
-    text-decoration: none;
-
-    &:hover {
-      border-color: var(--accent);
-    }
-  }
-
-  &__glyph {
-    font-size: $text-lg;
-    font-weight: 700;
   }
 
   &__progress {
@@ -197,6 +158,11 @@ const practiceOpen = computed(() => progress.data.openPractice?.unitId === unit.
 
   &__name {
     flex: 1;
+    font-weight: 600;
+  }
+
+  &__tomorrow {
+    margin: 0;
     font-weight: 600;
   }
 

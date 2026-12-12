@@ -90,6 +90,19 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectNoViolations(page, 'the quit confirmation')
     })
 
+    test('the shortcuts list and each card tip have no axe violations', async ({ page }) => {
+      await open(page, '/lessons/set-1/sara_aa')
+      const tips = page.getByRole('dialog').filter({ hasText: /Tip \d of/ })
+      await expect(tips).toBeVisible()
+      for (let n = 1; await tips.count() && n <= 5; n++) {
+        await expectNoViolations(page, `vowel card tip ${n}`)
+        await tips.getByRole('button', { name: /^(Next tip|Got it)/ }).click()
+      }
+      await page.keyboard.press('Shift+Slash')
+      await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible()
+      await expectNoViolations(page, 'the shortcuts list')
+    })
+
     test('every step of a lesson has no axe violations', async ({ page }) => {
       test.setTimeout(120_000)
       await open(page, '/lessons/set-1/ko_kai')

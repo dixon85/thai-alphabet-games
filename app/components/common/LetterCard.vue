@@ -42,8 +42,9 @@ const key = computed(() => keyName(props.letter.char))
 
 // Tapping the big letter plays its name too (the 🔊 button is the keyboard and screen-reader route).
 const player = ref<{ play: () => void } | null>(null)
-// A lesson plays the name from the keyboard (Space).
+// R plays the name (a letter card has one sound: its name, which ends with its picture word).
 defineExpose({ play: () => player.value?.play() })
+useShortcuts({ play: () => (player.value ? player.value.play() : false) })
 
 // "Obsolete" / "Rare" sit in the card's top corner (no extra height); tapping shows the full sentence.
 const status = computed(() => (props.letter.obsolete ? 'obsolete' : props.letter.rare ? 'rare' : null))
@@ -65,12 +66,13 @@ const keyboardOpen = ref(false)
     >
       {{ t(`letterCard.${status}Tag`) }} <span aria-hidden="true">ⓘ</span>
     </button>
-    <div class="letter-card__hero">
+    <!-- data-tip: the parts the first card's tips point at (CoachTips, Stage 6.3). -->
+    <div class="letter-card__hero" data-tip="picture">
       <span class="letter-card__glyph-box" aria-hidden="true" @click="player?.play()"><ThaiText class="letter-card__glyph">{{ letter.char }}</ThaiText></span>
       <PictureWord :image="letter.image" :alt="meaning" size="fluid" />
     </div>
 
-    <div class="letter-card__title">
+    <div class="letter-card__title" data-tip="name">
       <component :is="headingTag" :id="`letter-${letter.id}`" class="letter-card__name">
         <ThaiText class="visually-hidden">{{ letter.char }}</ThaiText>
         {{ letter.nameRoman }}
@@ -82,11 +84,11 @@ const keyboardOpen = ref(false)
     </p>
 
     <dl class="letter-card__facts">
-      <div>
+      <div data-tip="class">
         <dt>{{ t('letterCard.class') }}</dt>
         <dd><ClassBadge :cls="letter.class" /></dd>
       </div>
-      <div>
+      <div data-tip="sounds">
         <dt>{{ t('letterCard.start') }}</dt>
         <dd>
           <button v-if="startSound.note" type="button" class="letter-card__more" :aria-expanded="openNote === 'start'" :aria-controls="noteId" @click="toggle('start')">
@@ -95,7 +97,7 @@ const keyboardOpen = ref(false)
           <template v-else>{{ startSound.value }}</template>
         </dd>
       </div>
-      <div>
+      <div data-tip="sounds">
         <dt>{{ t('letterCard.end') }}</dt>
         <dd>
           <button v-if="endSound.note" type="button" class="letter-card__more" :aria-expanded="openNote === 'end'" :aria-controls="noteId" @click="toggle('end')">
@@ -104,7 +106,7 @@ const keyboardOpen = ref(false)
           <template v-else>{{ endSound.value }}</template>
         </dd>
       </div>
-      <div>
+      <div data-tip="key">
         <dt>{{ t('letterCard.key') }}</dt>
         <dd>
           <kbd class="letter-card__key">{{ key }}</kbd>

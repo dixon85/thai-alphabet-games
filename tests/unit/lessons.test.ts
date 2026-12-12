@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Mastery } from '#shared/types/progress'
-import { allLessons, lessonById, unitById } from '#content/curriculum'
+import { allLessons, lessonById, lessonsOf, unitById } from '#content/curriculum'
 import { applyAnswer, INTERVALS, isWeak, masteryFrom, needScore, typingWeakest, weakest } from '#shared/utils/mastery'
-import { carryOverItems, findKeyDrill, learnedItems, lessonSteps, lookAlikesOf, nextStep, placementQuestions, placementResult, practiceGames, practiceTypingText, resumeStep, typeableWords, unitStatus, warmupItems, type PathState } from '~/utils/lessonPlan'
+import { carryOverItems, findKeyDrill, finishedSetToday, learnedItems, lessonSteps, lookAlikesOf, nextStep, placementQuestions, placementResult, practiceGames, practiceTypingText, resumeStep, typeableWords, unitStatus, warmupItems, type PathState } from '~/utils/lessonPlan'
 import { quickQuestion, repeatQuestions } from '~/utils/quickQuiz'
 import { noRepeats } from '~/utils/syllableDrill'
 import { seeded } from '~/utils/random'
@@ -61,6 +61,16 @@ describe('lessons', () => {
     expect(first.find(s => s.kind === 'game' && s.game === 'class-sort')).toMatchObject({ props: { count: 1 } })
     const second = lessonSteps(lessonById.get('set-1/kho_khai')!, { mastery: {}, learned: new Set(['ko_kai']), now, listening: false })
     expect(second.find(s => s.kind === 'game' && s.game === 'class-sort')).toMatchObject({ props: { count: 4 } })
+  })
+  it('asks once, not three times, when a lesson game has only the new item (Stage 6.3)', () => {
+    const first = lessonSteps(lessonById.get('set-1/ko_kai')!, { mastery: {}, learned: new Set(), now, listening: true })
+    expect(first.find(s => s.kind === 'game' && s.game === 'listening-quiz')).toMatchObject({ props: { count: 1 } })
+    const second = lessonSteps(lessonById.get('set-1/kho_khai')!, { mastery: {}, learned: new Set(['ko_kai']), now, listening: true })
+    expect(second.find(s => s.kind === 'game' && s.game === 'listening-quiz')).toMatchObject({ props: { count: 4 } })
+    const vowel = lessonSteps(lessonById.get('set-1/sara_aa')!, { mastery: {}, learned: new Set(['ko_kai']), now, listening: false })
+    expect(vowel.find(s => s.kind === 'game' && s.game === 'vowel-match')).toMatchObject({ props: { count: 1 } })
+    const short = lessonSteps(lessonById.get('set-1/sara_a')!, { mastery: {}, learned: new Set(['ko_kai', 'sara_aa']), now, listening: false })
+    expect(short.find(s => s.kind === 'game' && s.game === 'vowel-match')).toMatchObject({ props: { count: 4 } })
   })
   it('plans a letter lesson as warm-up, card, games, find the key, complete', () => {
     const steps = lessonSteps(lessonById.get('set-1/kho_khai')!, { mastery: {}, now, listening: true })
@@ -215,5 +225,36 @@ describe('quick quiz', () => {
   it('repeats the lesson\'s own item most in Practise again', () => {
     const qs = repeatQuestions(['do_dek', 'to_tao'], 6, [], 'letterName', seeded(3))
     expect(qs.filter(q => q.itemId === 'do_dek')).toHaveLength(3)
+  })
+  it('never asks the same item twice running (Stage 6.3: three in a row was possible)', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      for (const [items, format] of [[['do_dek', 'to_tao'], 'letterName'], [['do_dek', 'to_tao', 'tho_thung'], 'nameLetter'], [['sara_aa', 'sara_a', 'sara_ii'], 'shortLong']] as const) {
+        const ids = repeatQuestions(items, 6, [], format, seeded(seed)).map(q => q.itemId)
+        expect(ids).toHaveLength(6)
+        ids.forEach((id, i) => i > 0 && expect(id, `seed ${seed}: ${ids.join(' ')}`).not.toBe(ids[i - 1]))
+      }
+    }
+  })
+  it('asks a single item once: a repeat straight after the answer tests nothing', () => {
+    expect(repeatQuestions(['sara_aa'], 4, ['sara_aa'], 'shortLong').map(q => q.itemId)).toEqual(['sara_aa'])
+    expect(repeatQuestions([], 4, [], 'shortLong')).toEqual([])
+  })
+})
+
+describe('a good place to stop (Stage 6.3)', () => {
+  const set1 = unitById.get('set-1')!
+  const day = new Date(2026, 11, 12, 15, 0).getTime()
+  const rec = (at: number) => ({ accuracy: 1, newItemAccuracy: 1, firstAt: at, at })
+  const all = (at: number, skip?: string) => Object.fromEntries(lessonsOf(set1).filter(l => l.id !== skip).map(l => [l.id, rec(at)]))
+
+  it('is when every lesson in the set is done, the last today, and set practice isn\'t', () => {
+    expect(finishedSetToday(set1, all(day - 60_000), [], day)).toBe(true)
+  })
+  it('isn\'t with a lesson left, set practice done, the lessons finished yesterday, or outside a set', () => {
+    expect(finishedSetToday(set1, all(day, 'set-1/sara_a'), [], day)).toBe(false)
+    const result = { id: 'r1', unitId: 'set-1', at: day, accuracy: 0.9, grade: 'A', items: [], recommendation: 'next' }
+    expect(finishedSetToday(set1, all(day), [result as never], day)).toBe(false)
+    expect(finishedSetToday(set1, all(day - 24 * 3600_000), [], day)).toBe(false)
+    expect(finishedSetToday(unitById.get('concept-1')!, {}, [], day)).toBe(false)
   })
 })

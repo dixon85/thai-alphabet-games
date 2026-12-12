@@ -106,28 +106,19 @@ function next() {
 onBeforeUnmount(() => clearTimeout(advanceTimer))
 
 // Keys: any key starts the round and plays the first name (a key press, like a click, lets the browser play
-// sound); Space plays the name again while the question waits for an answer. Once answered, the Next button
-// takes the keys. Enter or Space on a focused button is left to that button, except Space while answering,
-// which always replays (options answer to Enter, a click or their number key).
+// sound); R plays the name again, before or after answering. Once answered, the Next button takes the other keys.
 const likely = useLikelyInput()
-const IGNORED = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Escape', 'ContextMenu', 'OS', 'Fn'])
-function onKey(e: KeyboardEvent) {
-  if (phase.value !== 'playing' || finished.value || !question.value) return
-  if (IGNORED.has(e.key) || /^F\d+$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
-  const el = e.target as HTMLElement | null
-  if (el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable)) return
-  if (!started.value) {
-    if (el?.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return
-    e.preventDefault()
+const shortcutsOn = useShortcutsOn()
+useShortcuts({
+  any: () => {
+    if (started.value) return false
     begin()
-  }
-  else if (e.key === ' ' && !chosen.value) {
-    e.preventDefault()
+  },
+  play: () => {
+    if (!started.value) return false
     speakTarget()
-  }
-}
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+  },
+}, () => phase.value === 'playing' && !finished.value && !!question.value)
 
 const options = computed(() => question.value?.optionIds.map(id => ({ id, thai: letterById.get(id)!.char })) ?? [])
 const isCorrect = computed(() => chosen.value !== null && chosen.value === question.value?.targetId)
@@ -163,17 +154,17 @@ const chosenLetter = computed(() => (chosen.value ? letterById.get(chosen.value)
         <p class="game__question">{{ t('listeningQuiz.intro') }}</p>
         <p class="listen__row">
           <button type="button" class="btn btn--primary" @click="begin"><span aria-hidden="true">▶</span> {{ t('listeningQuiz.start') }}</button>
-          <span v-if="likely === 'keys'" class="listen__hint">{{ t('gameUi.anyKey') }}</span>
+          <span v-if="likely === 'keys' && shortcutsOn" class="listen__hint">{{ t('gameUi.anyKey') }}</span>
         </p>
       </template>
 
       <template v-else-if="question && target">
         <ProgressBar hide-label :current="index + 1" :total="questions.length" />
         <p class="listen__row">
-          <button type="button" class="btn listen" @click="speakTarget">
+          <button type="button" class="btn listen" aria-keyshortcuts="R" @click="speakTarget">
             <span aria-hidden="true" class="listen__icon">🔊</span> {{ t('listeningQuiz.playAgain') }}
           </button>
-          <span v-if="likely === 'keys' && !chosen" class="listen__hint">{{ t('listeningQuiz.spaceHint') }}</span>
+          <span v-if="likely === 'keys' && shortcutsOn && !chosen" class="listen__hint">{{ t('listeningQuiz.replayHint') }}</span>
         </p>
         <div class="game__say">
           <p v-if="!chosen" class="game__question">{{ t('listeningQuiz.whichLetter') }}</p>

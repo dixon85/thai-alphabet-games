@@ -89,17 +89,9 @@ export function useRomanisation() {
   return computed(() => settings.settings.showRomanisation)
 }
 
-/** Run `fn` when Enter is pressed outside a text field (for "Next" and "Play again"). */
+/** Run `fn` when Enter is pressed and nothing focused takes it (for Start and Play again). */
 export function useEnterKey(fn: () => void, enabled: MaybeRefOrGetter<boolean>) {
-  function onKey(e: KeyboardEvent) {
-    if (e.key !== 'Enter' || !toValue(enabled)) return
-    const target = e.target as HTMLElement | null
-    if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.tagName === 'BUTTON')) return
-    e.preventDefault()
-    fn()
-  }
-  onMounted(() => window.addEventListener('keydown', onKey))
-  onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+  useShortcuts({ enter: () => fn() }, enabled)
 }
 
 /**

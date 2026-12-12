@@ -198,6 +198,16 @@ export async function playClip(id: string): Promise<boolean> {
   return true
 }
 
+/**
+ * Resolves when the clip playing now has finished, or been stopped (at once if none is playing). Used to play
+ * a card's sounds one after another (Stage 6.3).
+ */
+export function clipFinished(): Promise<void> {
+  const source = current
+  if (!source) return Promise.resolve()
+  return new Promise(resolve => source.addEventListener('ended', () => resolve(), { once: true }))
+}
+
 /** For tests: forget everything. */
 export function resetClipPlayer(): void {
   stopClip()

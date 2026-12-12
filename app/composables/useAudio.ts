@@ -1,5 +1,6 @@
 import { recordedItems, spokenText } from '#content/audio'
-import { clipUrl, playClip, preloadClips, stopClip, unlockClipsOnInput } from '~/utils/clipPlayer'
+import { clipFinished, clipUrl, playClip, preloadClips, stopClip, unlockClipsOnInput } from '~/utils/clipPlayer'
+import { playInTurn, type InTurnSound } from '~/utils/playInTurn'
 import { holdKeepAwake, keepAwakeReady, setKeepAwakeEnabled } from '~/utils/keepAwake'
 
 export type AudioSource = 'recording' | 'voice' | 'none'
@@ -36,6 +37,9 @@ function activeVoice(name: string | null): SpeechSynthesisVoice | undefined {
   return voices.find(v => v.name === name) ?? voices[0]
 }
 
+/** Resolves when the device voice's last utterance has ended (or failed, or was cancelled). */
+let speechDone: Promise<void> = Promise.resolve()
+
 /**
  * Speak with the device's Thai voice. Only cancels when something is playing: Chrome can drop the start of
  * speech that begins straight after a cancel. (Speakers that sleep and clip the start of a sound are handled
@@ -52,6 +56,10 @@ function speak(text: string, voiceName: string | null, rate: number): boolean {
     u.lang = 'th-TH'
     u.voice = voice
     u.rate = rate
+    speechDone = new Promise<void>((resolve) => {
+      u.onend = () => resolve()
+      u.onerror = () => resolve()
+    })
     synth.speak(u)
     return true
   }
@@ -62,6 +70,15 @@ function speak(text: string, voiceName: string | null, rate: number): boolean {
 
 /** The clip playing now through <audio> (only where Web Audio can't play it). Each new sound stops it. */
 let current: HTMLAudioElement | null = null
+
+/** Resolves when whatever is sounding now has finished: a clip, an <audio> clip, or the device voice. */
+function finished(): Promise<void> {
+  if (current && !current.paused && !current.ended) {
+    const audio = current
+    return new Promise(resolve => ['ended', 'pause', 'error'].forEach(type => audio.addEventListener(type, () => resolve(), { once: true })))
+  }
+  return Promise.all([clipFinished(), speechDone]).then(() => {})
+}
 
 /** Stops whatever is sounding: a clip, or the device voice. Each new sound stops the last, so fast typing never layers clips. */
 function stopAll() {
@@ -92,6 +109,10 @@ async function playRecording(itemId: string): Promise<boolean> {
 
 /** Counts play requests, so a sound overtaken while waiting for the speakers to wake is dropped. */
 let playCount = 0
+/** Counts "play in turn" runs: any other sound, or Stop, ends the run in progress. */
+let inTurnRun = 0
+/** A card's sounds are playing one after another (its Play all button shows Stop). */
+const playingInTurn = ref(false)
 
 let settingWatched = false
 function watchKeepAwakeSetting(settings: ReturnType<typeof useSettingsStore>) {
@@ -128,6 +149,12 @@ export function useAudio() {
 
   /** Play an item by id. `text` is used for items without their own spoken form, such as an example word. */
   async function play(itemId: string, text?: string): Promise<AudioSource> {
+    inTurnRun += 1
+    playingInTurn.value = false
+    return playOne(itemId, text)
+  }
+
+  async function playOne(itemId: string, text?: string): Promise<AudioSource> {
     // Only the latest sound plays after the wake-up wait (typing fast in the first second), as each new
     // sound cuts off the last one anyway.
     const mine = ++playCount
@@ -138,6 +165,32 @@ export function useAudio() {
     const spoken = text ?? spokenText(itemId)
     if (spoken && speak(spoken, settings.settings.voiceName, settings.settings.speechRate)) return 'voice'
     return 'none'
+  }
+
+  /**
+   * Play several sounds one after another (a vowel and its example words: Play all, or R). Any other sound,
+   * or `stop`, ends it. Resolves true if every sound played.
+   */
+  async function playAll(sounds: readonly InTurnSound[]): Promise<boolean> {
+    const run = ++inTurnRun
+    playingInTurn.value = true
+    const done = await playInTurn(sounds, {
+      play: s => playOne(s.id, s.text),
+      // A sound that never reports its end (a voice that fails quietly) can't hold up the rest.
+      finished: () => Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, 8000))]),
+      wait: ms => new Promise(resolve => setTimeout(resolve, ms)),
+      cancelled: () => run !== inTurnRun,
+    })
+    if (run === inTurnRun) playingInTurn.value = false
+    return done
+  }
+
+  /** Stop every sound, including a Play all in progress. */
+  function stop() {
+    inTurnRun += 1
+    playCount += 1
+    playingInTurn.value = false
+    stopAll()
   }
 
   /** Decode these items' clips now, so each plays at once (typing: every key's name as it comes up). */
@@ -151,6 +204,9 @@ export function useAudio() {
     hasThaiVoice,
     canPlay,
     play,
+    playAll,
+    stop,
+    playingInTurn: readonly(playingInTurn),
     preload,
   }
 }

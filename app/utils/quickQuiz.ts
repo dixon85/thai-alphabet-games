@@ -3,7 +3,7 @@ import type { GameId } from '#shared/types/progress'
 import { letterById, letters } from '#content/letters'
 import { vowelById, vowels } from '#content/vowels'
 import { letterDistractors, vowelLabel } from './questions'
-import { pick, shuffle, type Rng } from './random'
+import { pick, shuffle, spreadOut, type Rng } from './random'
 
 /**
  * Formats for the quick quiz used outside the games: the lesson warm-up, the placement check,
@@ -74,12 +74,17 @@ export function quickQuestions(items: readonly string[], known: readonly string[
   return items.filter(id => letterById.has(id) || vowelById.has(id)).map(id => quickQuestion(id, format ?? formatFor(id, rng), known, rng))
 }
 
-/** `count` questions: half on the first item (the lesson's own), half cycling through the others. */
+/**
+ * `count` questions: half on the first item (the lesson's own), half cycling through the others, never the
+ * same item twice running (Stage 6.3). With a single item there's nothing to mix in, so it's asked once: a
+ * repeat straight after the answer tests nothing.
+ */
 export function repeatQuestions(items: readonly string[], count: number, known: readonly string[], format: QuickFormat, rng: Rng = Math.random): QuickQuestion[] {
-  if (items.length === 0) return []
+  if (items.length === 0 || count <= 0) return []
   const [own, ...others] = items
-  const order = Array.from({ length: count }, (_, i) => (i % 2 === 0 || others.length === 0 ? own! : others[Math.floor(i / 2) % others.length]!))
-  return shuffle(order, rng).map(id => quickQuestion(id, format, known, rng))
+  if (others.length === 0) return [quickQuestion(own!, format, known, rng)]
+  const order = Array.from({ length: count }, (_, i) => (i % 2 === 0 ? own! : others[Math.floor(i / 2) % others.length]!))
+  return spreadOut(order, rng).map(id => quickQuestion(id, format, known, rng))
 }
 
 export const allLetterIds = letters.map(l => l.id)

@@ -232,17 +232,15 @@ const pause = useGamePause({
 })
 const paused = pause.paused
 
+// Enter starts a round (in freestyle the ready card's Enter belongs to GameFrame). While letters fall, every
+// key is typed, so shortcuts (R, 1–4, ?) wait.
+useEnterKey(start, () => !running.value && !finished.value && phase.value === 'playing')
+useTypingKeys(() => running.value && !paused.value)
+
 function onKeydown(e: KeyboardEvent) {
   const target = e.target as HTMLElement | null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
-  if (!running.value) {
-    // In freestyle, Enter on the ready card belongs to GameFrame.
-    if (e.key === 'Enter' && !finished.value && phase.value === 'playing') {
-      e.preventDefault()
-      start()
-    }
-    return
-  }
+  if (!running.value) return
   const char = thaiCharFromEvent(e)
   if (char === null || char === ' ') return
   e.preventDefault()

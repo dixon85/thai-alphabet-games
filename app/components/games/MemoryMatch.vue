@@ -62,11 +62,8 @@ function showResult() {
   finished.value = session.finish(moves.value, { level: freestyle ? level.value : undefined })
   emit('complete', finished.value.outcome)
 }
-function onSkipKey(e: KeyboardEvent) {
-  if (allFound.value && !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) showResult()
-}
-onMounted(() => window.addEventListener('keydown', onSkipKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onSkipKey))
+// Once every pair is found, any key goes straight to the result.
+useShortcuts({ any: showResult }, allFound)
 
 const isUp = (i: number) => open.value.includes(i) || matched.value.has(cards.value[i]!.letterId)
 

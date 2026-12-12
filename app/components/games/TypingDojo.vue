@@ -137,6 +137,9 @@ function restart() {
   playAgain()
 }
 
+// Every key is typed here while a round runs, so shortcuts (R, 1–4, ?) wait.
+useTypingKeys(() => phase.value === 'playing' && !finished.value && !pause.paused.value)
+
 onMounted(() => {
   if (phase.value === 'playing') newRound()
   tick = setInterval(() => (now.value = Date.now()), 500)

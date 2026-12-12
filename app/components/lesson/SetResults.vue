@@ -29,6 +29,9 @@ const repeatTo = computed(() => lessonPath(lessonsOf(props.unit)[0]!))
 const nextTo = computed(() => (next.value ? stepPath(next.value) : localePath('/lessons')))
 const heading = ref<HTMLElement | null>(null)
 onMounted(() => heading.value?.focus())
+// Enter takes the recommended step (the save card below has its own button).
+const actions = ref<HTMLElement | null>(null)
+usePrimaryEnter(actions)
 </script>
 
 <template>
@@ -43,13 +46,13 @@ onMounted(() => heading.value?.focus())
 
       <p class="results__why">{{ t(`results.why.${result.recommendation}`) }}</p>
       <p v-if="result.recommendation === 'nextWithReview' && carried" class="results__why">{{ t('results.carried', { items: carried }) }}</p>
-      <p class="results__actions">
+      <p ref="actions" class="results__actions">
         <template v-if="result.recommendation === 'repeat'">
-          <NuxtLink :to="repeatTo" class="btn btn--primary">{{ t('results.repeat') }}</NuxtLink>
+          <NuxtLink :to="repeatTo" class="btn btn--primary" aria-keyshortcuts="Enter">{{ t('results.repeat') }}<KeyHint k="Enter" /></NuxtLink>
           <NuxtLink :to="nextTo" class="btn">{{ t('results.next') }}</NuxtLink>
         </template>
         <template v-else>
-          <NuxtLink :to="nextTo" class="btn btn--primary">{{ result.recommendation === 'nextWithReview' ? t('results.nextWithReview') : t('results.next') }}</NuxtLink>
+          <NuxtLink :to="nextTo" class="btn btn--primary" aria-keyshortcuts="Enter">{{ result.recommendation === 'nextWithReview' ? t('results.nextWithReview') : t('results.next') }}<KeyHint k="Enter" /></NuxtLink>
           <NuxtLink :to="repeatTo" class="btn">{{ t('results.repeat') }}</NuxtLink>
         </template>
       </p>

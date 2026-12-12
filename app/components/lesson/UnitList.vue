@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Unit } from '#shared/types/content'
-import { lessonsOf, units } from '#content/curriculum'
+import { itemsInLessonOrder, units } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
 import { bestResult, unitStatus } from '~/utils/lessonPlan'
@@ -21,15 +21,11 @@ const nextItem = computed(() => (next.value?.kind === 'lesson' ? next.value.less
 
 /**
  * A unit's topic as parts, so the next item can be marked. Letters and vowels are listed in the order they're
- * taught (a set's long vowel comes second: lessonsOf), so the next item is near the start of the line.
+ * taught (a set's long vowel comes second: itemsInLessonOrder), so the next item is near the start of the line.
  */
 function topicParts(unit: Unit): { id: string, text: string, thai: boolean }[] {
   if (unit.kind === 'set' || unit.kind === 'vowelSet') {
-    return lessonsOf(unit).map(l => ({
-      id: l.item,
-      text: l.kind === 'letter' ? letterById.get(l.item)!.char : vowelById.get(l.item)!.form,
-      thai: true,
-    }))
+    return itemsInLessonOrder(unit).map(id => ({ id, text: letterById.get(id)?.char ?? vowelById.get(id)!.form, thai: true }))
   }
   if (unit.kind === 'concept') return unit.concepts.map(id => ({ id, text: t(`content.concept.${id}.title`), thai: false }))
   return [{ id: '', text: unitTopic(unit), thai: false }]

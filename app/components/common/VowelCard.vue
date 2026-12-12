@@ -17,9 +17,23 @@ const emit = defineEmits<{ played: [] }>()
 const { t } = useI18n()
 // Tapping the big vowel plays it too (the 🔊 button is the keyboard and screen-reader route).
 const player = ref<{ play: () => void } | null>(null)
-// A lesson plays the name from the keyboard (Space).
-defineExpose({ play: () => player.value?.play() })
 const audio = useAudio()
+// Play all (or R): the vowel, then each example word, one after another. Pressed again, it stops.
+const sounds = computed(() => [
+  { id: props.vowel.id },
+  ...props.vowel.examples.map(ex => ({ id: phraseId(ex.thai), text: ex.thai })),
+])
+const mounted = ref(false)
+onMounted(() => (mounted.value = true))
+const canPlayAll = computed(() => mounted.value && audio.canPlay(props.vowel.id))
+const playingAll = computed(() => audio.playingInTurn.value)
+function playAll() {
+  if (playingAll.value) return audio.stop()
+  emit('played')
+  void audio.playAll(sounds.value)
+}
+defineExpose({ play: () => player.value?.play(), playAll })
+useShortcuts({ play: () => (canPlayAll.value ? playAll() : false) })
 // One clip per Thai text (content/phrases.ts), shared with every other place that says the same word.
 const playWord = (_id: string, thai: string) => void audio.play(phraseId(thai), thai)
 const localePath = useLocalePath()
@@ -34,9 +48,10 @@ const positions = computed(() =>
 
 <template>
   <article class="vowel-card" :aria-labelledby="`vowel-${vowel.id}`">
-    <ThaiText class="vowel-card__form" aria-hidden="true" @click="player?.play()">{{ vowel.form }}</ThaiText>
+    <!-- data-tip: the parts the first card's tips point at (CoachTips, Stage 6.3). -->
+    <ThaiText class="vowel-card__form" aria-hidden="true" data-tip="form" @click="player?.play()">{{ vowel.form }}</ThaiText>
 
-    <div class="vowel-card__title">
+    <div class="vowel-card__title" data-tip="name">
       <component :is="headingTag" :id="`vowel-${vowel.id}`" class="vowel-card__name">
         <ThaiText class="visually-hidden">{{ vowel.form }}</ThaiText>
         {{ vowel.roman }} · {{ t(`content.length.${vowel.length}`) }}
@@ -45,7 +60,7 @@ const positions = computed(() =>
     </div>
 
     <dl class="vowel-card__facts">
-      <div>
+      <div data-tip="position">
         <dt>{{ t('vowelCard.position') }}</dt>
         <dd>{{ positions }}</dd>
       </div>
@@ -63,7 +78,7 @@ const positions = computed(() =>
     </dl>
 
     <!-- Example words, always shown: each row is one button that plays the word (no heading needed). -->
-    <ul v-if="vowel.examples.length" class="vowel-card__examples" :aria-label="t('vowelCard.examples')">
+    <ul v-if="vowel.examples.length" class="vowel-card__examples" data-tip="examples" :aria-label="t('vowelCard.examples')">
       <li v-for="ex in vowel.examples" :key="ex.id">
         <!-- Named by what it shows (WCAG 2.5.3 Label in Name), after a hidden "Hear". -->
         <button type="button" class="vowel-card__example" @click="playWord(ex.id, ex.thai)">
@@ -75,6 +90,12 @@ const positions = computed(() =>
       </li>
     </ul>
     <p v-else class="vowel-card__none">{{ t('vowelCard.noExamples') }}</p>
+    <p v-if="vowel.examples.length && canPlayAll" class="vowel-card__all">
+      <button type="button" class="btn btn--small" aria-keyshortcuts="R" @click="playAll">
+        <span aria-hidden="true">{{ playingAll ? '■' : '▶' }}</span> {{ playingAll ? t('vowelCard.stop') : t('vowelCard.playAll') }}
+        <KeyHint k="R" />
+      </button>
+    </p>
   </article>
 </template>
 
@@ -119,6 +140,10 @@ const positions = computed(() =>
 
   @include below(760px) {
     gap: $space-2;
+  }
+
+  &__all {
+    margin: 0;
   }
 
   &__none {

@@ -57,6 +57,8 @@ watch(phase, (p) => {
   })
 })
 onBeforeUnmount(() => (playing.value = false))
+// Enter starts the check, and on the result takes the suggested start (the quiz has its own keys).
+usePrimaryEnter(stage, () => phase.value !== 'quiz')
 
 const leave = () => navigateTo(localePath('/lessons'))
 
@@ -83,7 +85,7 @@ function fromLessonOne() {
       <h2>{{ t('check.introTitle') }}</h2>
       <p>{{ t('check.intro') }}</p>
       <p class="placement__actions">
-        <button type="button" class="btn btn--primary" @click="phase = 'quiz'">{{ t('check.start') }}</button>
+        <button type="button" class="btn btn--primary" aria-keyshortcuts="Enter" @click="phase = 'quiz'">{{ t('check.start') }}<KeyHint k="Enter" /></button>
         <NuxtLink :to="localePath('/lessons')" class="btn">{{ t('check.cancel') }}</NuxtLink>
       </p>
     </template>
@@ -102,7 +104,7 @@ function fromLessonOne() {
       <p v-if="knownNames">{{ t('check.known', { units: knownNames }) }}</p>
       <p v-if="startUnit.kind === 'concept'">{{ t('check.conceptFirst', { unit: unitName(startUnit) }) }}</p>
       <p class="placement__actions">
-        <button type="button" class="btn btn--primary" @click="accept">{{ fromStart ? t('check.startOne') : t('check.startAt', { unit: unitName(startUnit) }) }}</button>
+        <button type="button" class="btn btn--primary" aria-keyshortcuts="Enter" @click="accept">{{ fromStart ? t('check.startOne') : t('check.startAt', { unit: unitName(startUnit) }) }}<KeyHint k="Enter" /></button>
         <button v-if="!fromStart" type="button" class="btn" @click="fromLessonOne">{{ t('check.startOne') }}</button>
       </p>
     </template>

@@ -284,3 +284,15 @@ fieldset {
   // As wide as the longest choice, even inside a grid that stretches its items.
   justify-self: start;
 }
+
+// Coach tips (Stage 6.3): the part of the card a tip is about, outlined (not by colour alone: a thick ring),
+// and room under the page so each part can scroll above the tip panel fixed to the bottom of the screen.
+.coach-target {
+  border-radius: 8px;
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+:root.coach-open .site-main {
+  padding-bottom: 16rem;
+}

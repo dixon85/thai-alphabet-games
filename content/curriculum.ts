@@ -70,6 +70,14 @@ export function lessonsOf(unit: Unit): LessonRef[] {
   ]
 }
 
+/**
+ * The letters and vowels a unit teaches, in lesson order (ก อา ข ค ง จ อะ). Any list that shows a unit's items
+ * together comes from here, so it matches the lessons page (guarded by tests/unit/lessonOrder.test.ts).
+ */
+export function itemsInLessonOrder(unit: Unit): string[] {
+  return lessonsOf(unit).filter(l => l.kind === 'letter' || l.kind === 'vowel').map(l => l.item)
+}
+
 /** Every lesson on the path, in order. */
 export const allLessons: readonly LessonRef[] = units.flatMap(lessonsOf)
 export const lessonById: ReadonlyMap<string, LessonRef> = new Map(allLessons.map(l => [l.id, l]))

@@ -1,0 +1,29 @@
+/** One sound in a "play in turn" run: a recorded item, or text for the device voice to read. */
+export interface InTurnSound { id: string, text?: string }
+
+export interface InTurnDeps {
+  play: (sound: InTurnSound) => Promise<unknown>
+  /** Resolves when the sound just started has finished. */
+  finished: () => Promise<void>
+  wait: (ms: number) => Promise<void>
+  /** True once another sound, or Stop, has taken over. */
+  cancelled: () => boolean
+}
+
+/** A short pause between sounds, so each is heard on its own. */
+export const IN_TURN_GAP_MS = 400
+
+/**
+ * Plays sounds one after another, each once the last has finished, until done or cancelled (Stage 6.3: a
+ * vowel card's Play all, or R). Resolves true if every sound played.
+ */
+export async function playInTurn(sounds: readonly InTurnSound[], deps: InTurnDeps, gapMs = IN_TURN_GAP_MS): Promise<boolean> {
+  for (const [i, sound] of sounds.entries()) {
+    if (i > 0) await deps.wait(gapMs)
+    if (deps.cancelled()) return false
+    await deps.play(sound)
+    if (deps.cancelled()) return false
+    await deps.finished()
+  }
+  return !deps.cancelled()
+}
