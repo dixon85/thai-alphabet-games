@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { phraseId } from '../../content/phrases'
 import { keyForChar } from '../../app/utils/kedmanee'
 
 // Stage 6.3: lesson flow and controls. Items in lesson order on the set page; one set of keyboard shortcuts
@@ -9,7 +10,11 @@ test.beforeEach(() => test.skip(test.info().project.name !== 'chromium', 'behavi
 
 const DAY = 24 * 3600_000
 
-/** A stand-in Thai device voice that records what it says and reports each sound's end after 150 ms. */
+/**
+ * A stand-in Thai device voice that logs what it says ("say:<text>") and reports each sound's end after 150 ms.
+ * Items with a recording play as clips instead, logged as "clip:<item id>": which one plays depends on the
+ * checkout (public/audio and content/recorded.json), so a test accepts either (heard()).
+ */
 async function fakeThaiVoice(page: Page) {
   await page.addInitScript(() => {
     const said: string[] = []
@@ -35,7 +40,7 @@ async function fakeThaiVoice(page: Page) {
       onvoiceschanged: null,
       getVoices: () => [voice],
       speak(u: Utterance) {
-        said.push(u.text)
+        said.push(`say:${u.text}`)
         current = u
         synth.speaking = true
         timer = setTimeout(() => {
@@ -58,6 +63,30 @@ async function fakeThaiVoice(page: Page) {
     }
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true })
     Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utterance, configurable: true })
+
+    // Recorded clips play through Web Audio instead (a checkout with public/audio): each buffer is traced back
+    // to the file it came from, so a clip starting is logged as "clip:<item id>" in the same list.
+    const fileOf = new WeakMap<object, string>()
+    const arrayBuffer = Response.prototype.arrayBuffer
+    Response.prototype.arrayBuffer = async function () {
+      const data = await arrayBuffer.call(this)
+      fileOf.set(data, this.url)
+      return data
+    }
+    const decode = BaseAudioContext.prototype.decodeAudioData
+    BaseAudioContext.prototype.decodeAudioData = function (data: ArrayBuffer, ...rest: unknown[]) {
+      const url = fileOf.get(data)
+      return (decode as (d: ArrayBuffer, ...r: unknown[]) => Promise<AudioBuffer>).call(this, data, ...rest).then((buffer) => {
+        if (url) fileOf.set(buffer, url)
+        return buffer
+      })
+    } as typeof decode
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
+      const url = this.buffer ? fileOf.get(this.buffer) : undefined
+      if (url) said.push(`clip:${url.split('/').pop()!.replace(/\.mp3$/, '')}`)
+      return start.apply(this, args)
+    }
   })
 }
 
@@ -78,6 +107,17 @@ async function seed(page: Page, opts: { lessons?: string[], at?: number, seenTip
 }
 
 const said = (page: Page) => page.evaluate(() => (window as unknown as { said: string[] }).said.slice())
+/** What was heard, in order, as the item each sound was: its clip if it has one, else the words the voice read. */
+const heard = async (page: Page, sounds: { id: string, text: RegExp | string }[]) => {
+  const log = await said(page)
+  return log.map((entry, i) => {
+    const sound = sounds[i]
+    if (!sound) return entry
+    if (entry === `clip:${sound.id}`) return sound.id
+    const text = entry.replace(/^say:/, '')
+    return entry.startsWith('say:') && (typeof sound.text === 'string' ? text === sound.text : sound.text.test(text)) ? sound.id : entry
+  })
+}
 /** Settings are saved 0.3 s after a change. */
 const seenTips = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tag:v1:settings') ?? '{"data":{}}').data.seenTips ?? [])
 /** The app has started in the browser (a prerendered page shows before it does). */
@@ -166,10 +206,11 @@ test('R plays the card, Play all plays a vowel and its words in turn, and keys w
   // R, sent as the Thai layout sends it (the R key types พ there).
   await page.locator('body').dispatchEvent('keydown', { code: 'KeyR', key: 'พ', bubbles: true })
   await expect(proceed).toBeEnabled()
-  // The vowel's name (สะหระ อา), then each example word, one after another.
+  // The vowel's name (its clip, or สะหระ อา from the voice), then each example word, one after another.
   const words = await page.locator('.vowel-card__word').allInnerTexts()
   expect(words.length).toBeGreaterThan(1)
-  await expect.poll(() => said(page), { timeout: 8000 }).toEqual([expect.stringContaining('อา'), ...words])
+  const sounds = [{ id: 'sara_aa', text: /อา/ }, ...words.map(w => ({ id: phraseId(w), text: w }))]
+  await expect.poll(() => heard(page, sounds), { timeout: 8000 }).toEqual(sounds.map(s => s.id))
 
   // The button: Play all again, then Stop part-way.
   await page.getByRole('button', { name: /^Play all/ }).click()
