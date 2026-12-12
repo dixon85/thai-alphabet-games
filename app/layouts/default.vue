@@ -166,7 +166,7 @@ const footerNav = [
   }
 }
 
-:global(:root[data-motion='reduce']) .site-header {
+:global(:root[data-motion='reduce'] .site-header) {
   transition: none;
 }
 

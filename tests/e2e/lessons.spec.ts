@@ -68,6 +68,16 @@ test('the learning path doesn\'t move as it loads, for a first visit or a return
   await returning.goto('/lessons')
   expect(await layoutShift(returning), 'returning learner').toBeLessThan(0.05)
   await expect(returning.getByRole('heading', { name: 'Where would you like to start?' })).toBeHidden()
+  // …and everything else is there. In Stage 6.2 the rule that hides the new learner's choices hid the whole
+  // page instead, and the test above still passed (6.2.3).
+  await expect(returning.getByRole('heading', { name: 'Next up' })).toBeVisible()
+  await expect(returning.getByRole('heading', { name: 'The path' })).toBeVisible()
+  // Other pages show their content to a returning learner too.
+  for (const [link, heading] of [['Settings', 'Settings'], ['Games', 'Games']] as const) {
+    await returning.goto(`/${link.toLowerCase()}`)
+    await expect(returning.getByRole('heading', { level: 1 })).toContainText(heading)
+    await expect(returning.getByRole('heading', { level: 1 })).toBeVisible()
+  }
 })
 })
 

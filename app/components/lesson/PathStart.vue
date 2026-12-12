@@ -119,7 +119,9 @@ onMounted(() => {
   }
 }
 
-:global(:root[data-learner='returning']) .start:not(.start--loaded) .start__new {
+// The whole selector is inside :global(): Vue keeps only what's inside it, so `:global(:root[…]) .start…` became
+// `:root[…]` alone and hid every page for returning learners (Stage 6.2.3).
+:global(:root[data-learner='returning'] .start:not(.start--loaded) .start__new) {
   visibility: hidden;
   height: 0;
   overflow: hidden;
