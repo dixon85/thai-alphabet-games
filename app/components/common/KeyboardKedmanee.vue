@@ -72,10 +72,13 @@ onMounted(() => {
   if (!props.dock || !props.interactive || !window.matchMedia('(pointer: coarse)').matches) return
   docked.value = true
   document.documentElement.style.setProperty('--dock-gap', '8px')
-  const set = () => document.documentElement.style.setProperty('--dock-h', `${root.value?.offsetHeight ?? 0}px`)
-  void nextTick(set)
+  // The height comes from the ResizeObserver (once at the start, then on changes), not offsetHeight, which would
+  // make the browser lay out the page early (see useHeaderHeight).
   if ('ResizeObserver' in window && root.value) {
-    dockObserver = new ResizeObserver(set)
+    dockObserver = new ResizeObserver(([entry]) => {
+      const height = Math.round(entry!.borderBoxSize?.[0]?.blockSize ?? entry!.contentRect.height)
+      document.documentElement.style.setProperty('--dock-h', `${height}px`)
+    })
     dockObserver.observe(root.value)
   }
 })

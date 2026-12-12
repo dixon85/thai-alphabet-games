@@ -36,7 +36,8 @@ const firstToDo = computed(() => lessons.value.find(l => !progress.data.lessons[
 const resumeLesson = computed(() => (open.value ? lessons.value.find(l => l.id === open.value!.lessonId) : undefined))
 const primary = computed(() => {
   if (resumeLesson.value) return { to: lessonPath(resumeLesson.value), label: t('lessons.resume', { lesson: lessonName(resumeLesson.value) }) }
-  if (firstToDo.value) return { to: lessonPath(firstToDo.value), label: t(progress.data.lessons[lessons.value[0]!.id] ? 'lessons.continue' : 'lessons.start') }
+  // Named like Resume, so the link says where it goes ("Start: ก gɔɔ gài"), for screen readers and search engines.
+  if (firstToDo.value) return { to: lessonPath(firstToDo.value), label: t(progress.data.lessons[lessons.value[0]!.id] ? 'lessons.continueLesson' : 'lessons.startLesson', { lesson: lessonName(firstToDo.value) }) }
   // When only set practice is left, its own button below becomes the main one.
   return null
 })
@@ -66,39 +67,40 @@ const practiceOpen = computed(() => progress.data.openPractice?.unitId === unit.
       </li>
     </ul>
 
-    <!-- Progress lives in the browser: reserved space until it has loaded, so nothing jumps. -->
+    <!-- Progress lives in the browser and loads after the app starts. Until then the store holds empty progress,
+         a first visit's, so the prerendered page shows the lessons as a new learner sees them, and only the
+         markers (Next up, Done) and the button change for a returning learner. It waited for progress before
+         Stage 6.2, which made the list the page's last thing to appear (LCP 3.1 s on a phone). -->
     <section class="unit__progress" :aria-busy="!loaded">
-      <template v-if="loaded">
-        <p v-if="primary" class="unit__primary">
-          <NuxtLink :to="primary.to" class="btn btn--primary">{{ primary.label }}</NuxtLink>
+      <p v-if="primary" class="unit__primary">
+        <NuxtLink :to="primary.to" class="btn btn--primary">{{ primary.label }}</NuxtLink>
+      </p>
+      <h2>{{ t('lessons.lessonsHeading') }}</h2>
+      <ol class="unit__lessons">
+        <li v-for="(l, i) in lessons" :key="l.id">
+          <NuxtLink
+            :to="lessonPath(l)"
+            class="unit__lesson"
+            :class="{ 'unit__lesson--current': l.id === currentLessonId }"
+            :aria-current="l.id === currentLessonId ? 'step' : undefined"
+          >
+            <span class="unit__num">{{ i + 1 }}</span>
+            <span class="unit__name">{{ lessonName(l) }}</span>
+            <span v-if="open?.lessonId === l.id" class="unit__state">{{ t('lessons.resumeShort') }}</span>
+            <span v-else-if="l.id === currentLessonId" class="unit__state">{{ t('lessons.nextUp') }}</span>
+            <span v-else-if="progress.data.lessons[l.id]" class="unit__done"><span aria-hidden="true">✓</span> {{ t('lessons.done') }}</span>
+          </NuxtLink>
+        </li>
+      </ol>
+      <template v-if="graded">
+        <h2>{{ t('lessons.setPractice') }}</h2>
+        <p>{{ t('lessons.setPracticeHelp') }}</p>
+        <p class="unit__actions">
+          <NuxtLink :to="localePath(`/lessons/${unit.id}/practice`)" class="btn" :class="{ 'btn--primary': status === 'practice' && !primary }">
+            {{ practiceOpen ? t('lessons.resumePractice') : best ? t('lessons.practiseAgain') : t('lessons.startPractice') }}
+          </NuxtLink>
+          <NuxtLink v-if="best" :to="localePath(`/lessons/${unit.id}/results`)" class="btn">{{ t('lessons.seeResults', { grade: best.grade }) }}</NuxtLink>
         </p>
-        <h2>{{ t('lessons.lessonsHeading') }}</h2>
-        <ol class="unit__lessons">
-          <li v-for="(l, i) in lessons" :key="l.id">
-            <NuxtLink
-              :to="lessonPath(l)"
-              class="unit__lesson"
-              :class="{ 'unit__lesson--current': l.id === currentLessonId }"
-              :aria-current="l.id === currentLessonId ? 'step' : undefined"
-            >
-              <span class="unit__num">{{ i + 1 }}</span>
-              <span class="unit__name">{{ lessonName(l) }}</span>
-              <span v-if="open?.lessonId === l.id" class="unit__state">{{ t('lessons.resumeShort') }}</span>
-              <span v-else-if="l.id === currentLessonId" class="unit__state">{{ t('lessons.nextUp') }}</span>
-              <span v-else-if="progress.data.lessons[l.id]" class="unit__done"><span aria-hidden="true">✓</span> {{ t('lessons.done') }}</span>
-            </NuxtLink>
-          </li>
-        </ol>
-        <template v-if="graded">
-          <h2>{{ t('lessons.setPractice') }}</h2>
-          <p>{{ t('lessons.setPracticeHelp') }}</p>
-          <p class="unit__actions">
-            <NuxtLink :to="localePath(`/lessons/${unit.id}/practice`)" class="btn" :class="{ 'btn--primary': status === 'practice' && !primary }">
-              {{ practiceOpen ? t('lessons.resumePractice') : best ? t('lessons.practiseAgain') : t('lessons.startPractice') }}
-            </NuxtLink>
-            <NuxtLink v-if="best" :to="localePath(`/lessons/${unit.id}/results`)" class="btn">{{ t('lessons.seeResults', { grade: best.grade }) }}</NuxtLink>
-          </p>
-        </template>
       </template>
     </section>
   </article>

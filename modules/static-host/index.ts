@@ -2,8 +2,9 @@ import { readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineNuxtModule, useLogger } from 'nuxt/kit'
-import { headersFile, inlineScriptHashes } from './headers'
+import { headersFile, inlineScriptHashes, isNoindexPage } from './headers'
 import { precacheList, servedManifest, workerScript } from './serviceWorker'
+import { isNoindex, isPagePath, robotsWithSitemap, sitemap } from './sitemap'
 
 /**
  * Prepares the generated site for Cloudflare's static hosting (`pnpm generate`).
@@ -16,6 +17,8 @@ import { precacheList, servedManifest, workerScript } from './serviceWorker'
  * - Removes Nuxt's `200.html` fallback: every browser-only page is generated as its own file, and anything
  *   else should get the real 404 page (`404.html`, served by Cloudflare with a 404 status).
  * - Adds the app's own address to the manifest, so a tab can tell whether it's installed (Stage 5.4.1).
+ * - On a build for a real domain, writes `sitemap.xml` with every page that may be indexed, and adds its address
+ *   to `robots.txt` (Stage 6.2, sitemap.ts).
  * - Writes the service worker, `sw.js` (Stage 5.4): worker.js with the list of every file it caches for offline
  *   use and a hash of each (serviceWorker.ts), written last so the list is the finished build.
  *
@@ -37,10 +40,12 @@ export default defineNuxtModule({
 
     nuxt.hook('nitro:init', (nitro) => {
       const hashes = new Set<string>()
+      const indexablePages = new Set<string>()
 
       nitro.hooks.hook('prerender:route', (route) => {
         if (route.fileName?.endsWith('.html') && typeof route.contents === 'string') {
           for (const hash of inlineScriptHashes(route.contents)) hashes.add(hash)
+          if (isPagePath(route.route) && !isNoindex(route.contents) && !isNoindexPage(route.route)) indexablePages.add(route.route)
         }
       })
 
@@ -55,11 +60,18 @@ export default defineNuxtModule({
         const manifestFile = join(dir, 'manifest.webmanifest')
         const manifest = JSON.parse(await readFile(manifestFile, 'utf8')) as Record<string, unknown>
         await writeFile(manifestFile, `${JSON.stringify(servedManifest(manifest, String(nuxt.options.runtimeConfig.public.siteUrl)), null, 2)}\n`)
+        const siteUrl = String(nuxt.options.runtimeConfig.public.siteUrl)
+        if (indexable) {
+          await writeFile(join(dir, 'sitemap.xml'), sitemap(siteUrl, indexablePages))
+          const robotsFile = join(dir, 'robots.txt')
+          await writeFile(robotsFile, robotsWithSitemap(await readFile(robotsFile, 'utf8'), siteUrl))
+        }
         const list = await precacheList(dir)
         const worker = await readFile(join(here, 'worker.js'), 'utf8')
         await writeFile(join(dir, 'sw.js'), workerScript(list, worker))
         const logger = useLogger('static-host')
         logger.success(`Wrote _headers: ${hashes.size} inline script hash(es), ${indexable ? 'indexable' : 'noindex'}.`)
+        if (indexable) logger.success(`Wrote sitemap.xml: ${indexablePages.size} pages.`)
         logger.success(`Wrote sw.js: ${Object.keys(list).length} files for offline use.`)
       })
     })

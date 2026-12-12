@@ -3,6 +3,10 @@ import type { ProgressData } from '~/stores/progress'
 
 // The top of /lessons. A new learner chooses how to start (lesson 1, or the optional check of what they
 // know) and says whether they can touch-type; a returning learner gets the recommended next step.
+// The prerendered page holds the new learner's choices, so a first visit doesn't move when progress loads
+// (Stage 6.2: it was a layout shift of 0.16). A returning learner's browser hides them before the first paint
+// (the data-learner attribute, set by the head script in nuxt.config.ts) and keeps the card's 12rem for the
+// next step.
 const { t } = useI18n()
 const localePath = useLocalePath()
 const progress = useProgressStore()
@@ -30,8 +34,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="start" :aria-busy="!progress.loaded">
-    <template v-if="progress.loaded && isNew">
+  <section class="start" :class="{ 'start--loaded': progress.loaded }" :aria-busy="!progress.loaded">
+    <div v-if="!progress.loaded || isNew" class="start__new">
       <h2>{{ t('lessons.startHeading') }}</h2>
       <fieldset class="start__typing">
         <legend>{{ t('lessons.typingQuestion') }}</legend>
@@ -49,7 +53,7 @@ onMounted(() => {
       <p class="start__hint">
         {{ t('lessons.haveFile') }} <NuxtLink :to="`${localePath('/settings')}#progress-file`">{{ t('lessons.loadFile') }}</NuxtLink>
       </p>
-    </template>
+    </div>
     <template v-else-if="progress.loaded">
       <h2>{{ next ? t('lessons.nextHeading') : t('lessons.allDone') }}</h2>
       <p v-if="nextLabel" class="start__next">{{ nextLabel }}</p>
@@ -77,6 +81,11 @@ onMounted(() => {
 
   h2 {
     font-size: $text-xl;
+  }
+
+  &__new {
+    display: grid;
+    gap: $space-3;
   }
 
   &__typing {
@@ -108,5 +117,11 @@ onMounted(() => {
     color: var(--muted);
     font-size: $text-sm;
   }
+}
+
+:global(:root[data-learner='returning']) .start:not(.start--loaded) .start__new {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
 }
 </style>

@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test'
 // Cloudflare's own runtime with wrangler.jsonc, so routing, the 404 page and _headers behave as in production.
 // Build first: `pnpm generate`, then `pnpm e2e`.
 const port = 8787
+/** Tests that measure how long things take (responsiveness.spec.ts): run in the 'timing' project, alone. */
+const TIMED = /responsiveness\.spec\.ts$/
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -29,10 +31,19 @@ export default defineConfig({
   },
   projects: [
     // PW_CHROME_CHANNEL=chrome uses an installed Google Chrome instead of Playwright's own Chromium.
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHROME_CHANNEL } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHROME_CHANNEL }, testIgnore: TIMED },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: TIMED },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: TIMED },
     // The smallest screen the spec designs for (iPhone SE, Safari's engine).
-    { name: 'iphone-se', use: { ...devices['iPhone SE'] } },
+    { name: 'iphone-se', use: { ...devices['iPhone SE'] }, testIgnore: TIMED },
+    // Measured timings (Stage 6.2) run alone, after every other test, so other browsers don't slow them down:
+    // with four running at once on a small machine, a key press measured 96 ms instead of 16–32. If another test
+    // fails, Playwright skips these in that run (a dependency failed); fix that first.
+    {
+      name: 'timing',
+      use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHROME_CHANNEL },
+      testMatch: TIMED,
+      dependencies: ['chromium', 'firefox', 'webkit', 'iphone-se'],
+    },
   ],
 })

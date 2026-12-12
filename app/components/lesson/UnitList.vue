@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Unit } from '#shared/types/content'
-import { units } from '#content/curriculum'
+import { lessonsOf, units } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
 import { bestResult, unitStatus } from '~/utils/lessonPlan'
@@ -19,13 +19,17 @@ const next = useNextStep()
 const currentUnitId = computed(() => (progress.loaded && next.value ? (next.value.kind === 'lesson' ? next.value.lesson.unitId : next.value.unitId) : null))
 const nextItem = computed(() => (next.value?.kind === 'lesson' ? next.value.lesson.item : null))
 
-/** A unit's topic as parts, so the next item can be marked. */
+/**
+ * A unit's topic as parts, so the next item can be marked. Letters and vowels are listed in the order they're
+ * taught (a set's long vowel comes second: lessonsOf), so the next item is near the start of the line.
+ */
 function topicParts(unit: Unit): { id: string, text: string, thai: boolean }[] {
   if (unit.kind === 'set' || unit.kind === 'vowelSet') {
-    return [
-      ...unit.letters.map(id => ({ id, text: letterById.get(id)!.char, thai: true })),
-      ...unit.vowels.map(id => ({ id, text: vowelById.get(id)!.form, thai: true })),
-    ]
+    return lessonsOf(unit).map(l => ({
+      id: l.item,
+      text: l.kind === 'letter' ? letterById.get(l.item)!.char : vowelById.get(l.item)!.form,
+      thai: true,
+    }))
   }
   if (unit.kind === 'concept') return unit.concepts.map(id => ({ id, text: t(`content.concept.${id}.title`), thai: false }))
   return [{ id: '', text: unitTopic(unit), thai: false }]
@@ -115,11 +119,15 @@ const rows = computed(() => units.map((unit) => {
     font-weight: 700;
   }
 
+  // Up to two lines, then "…". Every unit's topic fits in two lines at 320px (tests/e2e/lessons.spec.ts), so
+  // the cut is only a safety net for a longer translation.
   &__topic {
+    display: -webkit-box;
     overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     color: var(--muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   &__next {

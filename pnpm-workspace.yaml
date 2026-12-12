@@ -11,3 +11,10 @@ allowBuilds:
 # A new release installs only once it is at least a day old, so a hijacked version is usually caught
 # before it reaches this project. pnpm's default since v11; stated here so it is visible.
 minimumReleaseAge: 1440
+
+# @mapbox/node-pre-gyp 2.0.3 (the latest, via @vercel/nft in Nuxt and Nitro's build) still asks for tar 7, which
+# has high-severity advisories (pnpm audit). nft only uses node-pre-gyp to find prebuilt binaries; tar is loaded
+# by its install and package commands, which nothing here runs. Taking tar 8 there clears the audit without
+# changing what the build does. Remove when node-pre-gyp moves to tar 8 (Stage 6.2).
+overrides:
+  '@mapbox/node-pre-gyp>tar': ^8.1.7

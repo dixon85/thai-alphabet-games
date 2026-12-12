@@ -5,7 +5,8 @@ How the pieces fit:
 ```text
 your PC (WSL)  ──git push──▶  GitHub  ──▶  Workers Builds (Cloudflare): type check, lint, unit tests,
                                  │          generate, deploy  ──▶  https://thai-alphabet-games.<you>.workers.dev
-                                 └──────▶  GitHub Actions: end-to-end tests in Chromium, Firefox, WebKit
+                                 └──────▶  GitHub Actions: end-to-end tests in Chromium, Firefox, WebKit;
+                                           dependency audit; Lighthouse. Weekly: the live site's Observatory grade
 ```
 
 Version 1 is a static site. Cloudflare serves it as a Worker with static assets only (no Worker code), so every
@@ -52,10 +53,12 @@ ssh -T git@github.com
    an extra first commit on GitHub would block your first push.
 4. **Create repository**. Keep the page open: it shows the SSH address, `git@github.com:<you>/thai-alphabet-games.git`.
 
-The end-to-end workflow (`.github/workflows/e2e.yml`) runs by itself on every push. It uses GitHub's own
-actions only, which the default setting (**Settings → Actions → General → Allow all actions**) permits. Private
-repositories get a monthly allowance of free Actions minutes on GitHub's free plan; one run takes about 5–8
-minutes, most of it installing the three browsers.
+The end-to-end workflow (`.github/workflows/e2e.yml`) runs by itself on every push: the browser tests, the
+dependency audit and Lighthouse, as three jobs side by side. It uses GitHub's own actions only, which the default
+setting (**Settings → Actions → General → Allow all actions**) permits. Private repositories get a monthly
+allowance of free Actions minutes on GitHub's free plan; a push uses about 15 minutes of it across the three jobs
+(the browser tests' install and Lighthouse's three runs of each page take most). The Observatory workflow
+(`.github/workflows/observatory.yml`) runs on Mondays and by hand, about a minute each time.
 
 ## 3. Put the project in the repository (first time)
 
@@ -127,7 +130,7 @@ Worker's name, the same as the repository's, and the `name` in `wrangler.jsonc`.
    `NUXT_PUBLIC_UMAMI_WEBSITE_ID` = that id, and redeploy. Without it the site has no analytics at all.
 4. **Save and Deploy**. The build log shows: dependencies installed with pnpm (Cloudflare reads the version from
    `packageManager` in `package.json` and Node 24 from `.node-version`), then `pnpm run ci:build` (type check,
-   lint, 434 tests with the coverage check, then generate, about 3 minutes), then the deploy.
+   lint, 435 tests with the coverage check, then generate, about 3 minutes), then the deploy.
 
 If the variable couldn't be set before the first build: **Worker → Settings → Build → Variables and secrets**,
 add it, then run the build again from **Deployments** (or push any commit).
@@ -174,7 +177,16 @@ Open `https://thai-alphabet-games.<your-subdomain>.workers.dev` on your computer
     Set it to `https://thai-alphabet-games.<your-subdomain>.workers.dev` (section 5), then retry the build.
   - `ERR_PNPM_OUTDATED_LOCKFILE`: run `pnpm install` locally and commit `pnpm-lock.yaml`.
 - **End-to-end tests failed on GitHub:** **Actions → the run → Artifacts → playwright-report**. Unzip it and run
-  `pnpm exec playwright show-report <folder>` to see each failure with a trace.
+  `pnpm exec playwright show-report <folder>` to see each failure with a trace. The download budgets test
+  attaches every page's sizes there (`sizes.txt`).
+- **The audit failed:** a dependency has a new high or critical advisory. The log names it and the path to it.
+  Update the package that brings it in, once a fixed release is a day old; if none exists yet and the code
+  involved never runs (a build tool's unused command), an override in `pnpm-workspace.yaml` with a comment saying
+  why, as for tar.
+- **Lighthouse failed:** **Actions → the run → Artifacts → lighthouse-reports**; open a page's `.report.html`.
+  Run `pnpm lighthouse` locally to try a fix.
+- **Observatory below A+:** the run's summary links the full report, which names each failing test. The headers
+  come from `modules/static-host/headers.ts`; HTTPS redirection is Cloudflare's (section 10).
 
 ## 8. Testers
 
@@ -266,3 +278,8 @@ leaves out the review page and the audition anyway.
 4. **One address:** set `"workers_dev": false` in `wrangler.jsonc` and push, so the workers.dev address stops serving.
 5. **Email on the domain:** **the domain → Email → Email Routing**: create `hello@<the domain>` and forward it to
    your own inbox (free).
+6. **HTTPS only:** **the domain → SSL/TLS → Edge Certificates → Always Use HTTPS** on, so `http://` addresses
+   redirect (the Observatory checks it).
+7. **Observatory on the domain:** GitHub → **Settings → Secrets and variables → Actions → Variables → New
+   repository variable**: `SITE_HOST` = the domain (no `https://`). Then **Actions → Observatory → Run workflow**
+   and check the grade is A+.

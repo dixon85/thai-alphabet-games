@@ -37,6 +37,10 @@ const browserOnlyRoutes = [
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  // Links fetch their page's code when hovered, focused or touched, not as soon as they're on screen: the
+  // service worker caches the whole site after the first visit, so fetching every visible link's page too
+  // only spent a phone's data twice (about 60 KB on each page, Stage 6.2).
+  experimental: { defaults: { nuxtLink: { prefetchOn: { interaction: true, visibility: false } } } },
   compatibilityDate: '2026-11-01',
 
   modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/eslint'],
@@ -112,11 +116,13 @@ export default defineNuxtConfig({
       ],
       // Applies the saved theme and motion choice before the first paint. Settings otherwise load after the
       // page has hydrated, so a learner who chose Dark on a light-mode device would see a white flash.
-      // Tiny, synchronous and wrapped in try: storage may be blocked.
+      // It also marks a returning learner (a lesson done, a placement or a set result; matched in the text, as
+      // saved progress can hold thousands of answers), so /lessons can hide the new learner's choices before
+      // they're painted (PathStart.vue). Tiny, synchronous and wrapped in try: storage may be blocked.
       script: [{
         key: 'theme',
         tagPriority: 'critical',
-        innerHTML: `try{var s=JSON.parse(localStorage.getItem('tag:v1:settings')||'{}').data||{},r=document.documentElement;if(s.theme==='light'||s.theme==='dark')r.setAttribute('data-theme',s.theme);if(s.motion==='reduce'||s.motion==='full')r.setAttribute('data-motion',s.motion)}catch(e){}`,
+        innerHTML: `try{var s=JSON.parse(localStorage.getItem('tag:v1:settings')||'{}').data||{},r=document.documentElement;if(s.theme==='light'||s.theme==='dark')r.setAttribute('data-theme',s.theme);if(s.motion==='reduce'||s.motion==='full')r.setAttribute('data-motion',s.motion);var p=localStorage.getItem('tag:v1:progress')||'';if(/"lessons":\\{"|"placement":\\{|"results":\\[\\{/.test(p))r.setAttribute('data-learner','returning')}catch(e){}`,
       }],
     },
   },
@@ -181,6 +187,12 @@ export default defineNuxtConfig({
   },
 
   hooks: {
+    // No <link rel="prefetch"> hints for the code a page might need later (a lesson's games, other layouts): the
+    // browser would fetch them all when idle, which the service worker already does for the whole site after the
+    // first visit (Stage 6.2). Code a page needs now keeps its modulepreload.
+    'build:manifest'(manifest) {
+      for (const entry of Object.values(manifest)) entry.prefetch = false
+    },
     // A build for a real domain has no review pages at all (reviewRoutes, above), so their addresses get the 404
     // page. modules/static-host also leaves the voice audition (public/voice-review) out of that build.
     'pages:extend'(pages) {

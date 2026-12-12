@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
-import { contentSecurityPolicy, headersFile, inlineScriptHashes } from '../../modules/static-host/headers'
+import { contentSecurityPolicy, headersFile, inlineScriptHashes, isNoindexPage, NOINDEX_PAGES } from '../../modules/static-host/headers'
+import { isNoindex, isPagePath, robotsWithSitemap, sitemap } from '../../modules/static-host/sitemap'
 import { isIndexableSite, siteUrlProblem } from '#shared/utils/siteIndexing'
 
 const sha = (text: string) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`
@@ -58,9 +59,35 @@ describe('headersFile', () => {
     expect(csp).toContain('frame-ancestors \'none\'')
   })
 
+  // Each protection Mozilla's HTTP Observatory checks (Non-functional spec → Security: A+), from MDN's guidance.
+  // The grade itself comes from scanning the live site: .github/workflows/observatory.yml.
+  it('sends every protection the Observatory checks for, on every page', () => {
+    const file = headersFile({ scriptHashes: ['\'sha256-abc=\''], indexable: true, analyticsScript: 'https://cloud.umami.is/script.js' })
+    const all = file.split('\n/_nuxt/*')[0]!
+    const csp = all.match(/Content-Security-Policy: (.*)/)![1]!
+    // Content-Security-Policy: no inline or eval scripts (inline styles only, which Vue needs), nothing over http.
+    expect(csp).not.toMatch(/'unsafe-eval'|script-src[^;]*'unsafe-inline'|http:/)
+    expect(csp).toMatch(/default-src 'self'/)
+    expect(csp).toMatch(/object-src 'none'/)
+    expect(csp).toMatch(/base-uri 'self'/)
+    // Clickjacking: framing refused both ways.
+    expect(csp).toMatch(/frame-ancestors 'none'/)
+    expect(all).toMatch(/X-Frame-Options: DENY/)
+    // HTTPS for at least six months (a year), MIME sniffing off, a private referrer policy, its own window.
+    const hsts = Number(all.match(/Strict-Transport-Security: max-age=(\d+)/)![1])
+    expect(hsts).toBeGreaterThanOrEqual(15_768_000)
+    expect(all).toMatch(/X-Content-Type-Options: nosniff/)
+    expect(all).toMatch(/Referrer-Policy: (no-referrer|same-origin|strict-origin|strict-origin-when-cross-origin)\n/)
+    expect(all).toMatch(/Cross-Origin-Opener-Policy: same-origin\n/)
+    // No cookies are set and nothing is shared with other sites.
+    expect(file).not.toMatch(/Set-Cookie|Access-Control-Allow-Origin/i)
+  })
+
   it('adds noindex only when the site is not indexable', () => {
     expect(headersFile({ scriptHashes: [], indexable: false })).toContain('X-Robots-Tag: noindex')
-    expect(headersFile({ scriptHashes: [], indexable: true })).not.toContain('X-Robots-Tag')
+    // On a real domain, only the pages in NOINDEX_PAGES (tested below) are kept out, not the whole site.
+    const siteWide = headersFile({ scriptHashes: [], indexable: true }).split('\n/_nuxt/*')[0]!
+    expect(siteWide).not.toContain('X-Robots-Tag')
   })
 
   it('caches hashed build files for a year', () => {
@@ -83,5 +110,45 @@ describe('siteUrlProblem', () => {
     expect(problem).toContain('"thai-alphabet"')
     expect(problem).toContain('https://thai-alphabet-games.<your-subdomain>.workers.dev')
     expect(siteUrlProblem('not a url', 'thai-alphabet-games')).toContain('isn\'t a web address')
+  })
+})
+
+describe('sitemap', () => {
+  it('lists each page once, in order, at the site\'s address', () => {
+    const xml = sitemap('https://thai-alphabet.example/', ['/about', '/', '/explore/letters/ko-kai', '/about'])
+    expect(xml.match(/<loc>[^<]+<\/loc>/g)).toEqual([
+      '<loc>https://thai-alphabet.example/</loc>',
+      '<loc>https://thai-alphabet.example/about</loc>',
+      '<loc>https://thai-alphabet.example/explore/letters/ko-kai</loc>',
+    ])
+    expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/)
+  })
+
+  it('leaves out noindex pages, files and Nuxt\'s own routes', () => {
+    expect(isNoindex('<meta name="robots" content="noindex, nofollow">')).toBe(true)
+    expect(isNoindex('<meta name="robots" content="index, follow">')).toBe(false)
+    for (const path of ['/', '/about', '/explore/vowels/sara-a']) expect(isPagePath(path), path).toBe(true)
+    for (const path of ['/404', '/200', '/_payload.json', '/__nuxt_error', '/robots.txt', '/sw.js']) expect(isPagePath(path), path).toBe(false)
+  })
+
+  it('adds the sitemap to robots.txt', () => {
+    expect(robotsWithSitemap('User-agent: *\nDisallow: /settings\n', 'https://thai-alphabet.example'))
+      .toBe('User-agent: *\nDisallow: /settings\n\nSitemap: https://thai-alphabet.example/sitemap.xml\n')
+  })
+})
+
+describe('pages kept out of search', () => {
+  it('match lessons, practice, results, the check, review and Settings, but not unit overviews', () => {
+    for (const path of ['/settings', '/lessons/check', '/lessons/review', '/lessons/set-1/ko_kai', '/lessons/set-1/practice', '/lessons/set-1/results'])
+      expect(isNoindexPage(path), path).toBe(true)
+    for (const path of ['/', '/lessons', '/lessons/set-1', '/explore/letters/ko-kai', '/games/memory', '/settingsx'])
+      expect(isNoindexPage(path), path).toBe(false)
+  })
+
+  it('send noindex as a header on a real domain, where the whole site isn\'t already noindex', () => {
+    const real = headersFile({ scriptHashes: [], indexable: true })
+    for (const path of NOINDEX_PAGES) expect(real).toContain(`${path}\n  X-Robots-Tag: noindex`)
+    const trial = headersFile({ scriptHashes: [], indexable: false })
+    expect(trial).not.toContain('/settings\n')
   })
 })

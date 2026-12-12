@@ -74,6 +74,20 @@ export function permissionsPolicy(microphone = false): string {
  * Permissions-Policy (`! Name` removes a header an earlier rule set). It exists only on the trial site and
  * previews, so a build for the real domain has no such rule.
  */
+/**
+ * Pages kept out of search results on a real domain, in Cloudflare's _headers path syntax (`:name` is one part
+ * of the address; only one `*` splat is allowed in a path, so two parts need placeholders). They depend on the learner's own progress, and are rendered in the browser
+ * (`ssr: false` in nuxt.config.ts's routeRules), so their HTML can't carry a robots meta: the noindex goes in
+ * an X-Robots-Tag header instead, which search engines read without running the page (Stage 6.2). robots.txt
+ * lets them be crawled, or the header would never be seen. The sitemap leaves them out (sitemap.ts).
+ */
+export const NOINDEX_PAGES = ['/settings', '/lessons/check', '/lessons/review', '/lessons/:set/:item'] as const
+
+/** Whether an address is one of NOINDEX_PAGES. */
+export function isNoindexPage(path: string): boolean {
+  return NOINDEX_PAGES.some(pattern => new RegExp(`^${pattern.replace(/:\w+/g, '[^/]+')}$`).test(path))
+}
+
 export function headersFile({ scriptHashes, indexable, analyticsScript = null }: HeadersOptions): string {
   const all = [
     `Content-Security-Policy: ${contentSecurityPolicy(scriptHashes, analyticsScript)}`,
@@ -99,7 +113,10 @@ export function headersFile({ scriptHashes, indexable, analyticsScript = null }:
     '  Cache-Control: no-cache',
     '',
     ...(indexable
-      ? []
+      ? [
+          '# Pages that depend on the learner\'s progress stay out of search results (NOINDEX_PAGES).',
+          ...NOINDEX_PAGES.flatMap(path => [path, '  X-Robots-Tag: noindex', '']),
+        ]
       : [
           '# The audio latency test listens for its own clicks through the microphone.',
           '/review/latency',

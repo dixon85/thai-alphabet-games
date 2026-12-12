@@ -79,7 +79,10 @@ export function typedClusters(text: string, pos: number): TypedCluster[] {
  * part apart). Chrome and Firefox do; some browsers (older Safari) split them and draw the mark on a ◌. Measured:
  * if the split version is wider than the whole, it doesn't.
  */
+let splitMeasured: boolean | undefined
 export function canSplitClusters(doc: Document = document): boolean {
+  // Measured once: it lays the probe out, and the browser's answer doesn't change.
+  if (splitMeasured !== undefined) return splitMeasured
   const probe = doc.createElement('span')
   probe.lang = 'th'
   probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:40px'
@@ -90,5 +93,8 @@ export function canSplitClusters(doc: Document = document): boolean {
   probe.innerHTML = '<span>ก</span><span style="color:red">่</span>'
   const split = probe.getBoundingClientRect().width
   probe.remove()
-  return whole > 0 && split <= whole + 1
+  // A browser that hasn't laid out the probe (no fonts yet, a test DOM) gives 0: ask again next time.
+  if (whole === 0) return false
+  splitMeasured = split <= whole + 1
+  return splitMeasured
 }

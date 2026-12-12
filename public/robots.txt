@@ -1,7 +1,6 @@
 User-agent: *
-# Lessons, set practice, results, the placement check, review and settings depend on the learner's own
-# progress, so there is nothing for search engines to index there.
-Disallow: /lessons/*/
-Disallow: /lessons/check
-Disallow: /lessons/review
-Disallow: /settings
+# Everything may be crawled. Lessons, set practice, results, the placement check, review and Settings depend on
+# the learner's own progress, so they're kept out of search results by an X-Robots-Tag: noindex header instead
+# (modules/static-host/headers.ts, NOINDEX_PAGES): a page blocked here could still be listed from links to it,
+# and its noindex would never be read (Stage 6.2).
+Disallow:

@@ -30,7 +30,9 @@
   --finger-middle-strong: #9bdcab;
   --finger-index-strong: #f2c56f;
   --finger-on-strong: #10241f;
-  --header-h: 64px;
+  // The header's real height (one row at every width), so useHeaderHeight usually has nothing to change: a new
+  // value here restyles every element on the page (Stage 6.2).
+  --header-h: 61px;
   color-scheme: light;
 }
 

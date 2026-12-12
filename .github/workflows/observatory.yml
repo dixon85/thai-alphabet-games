@@ -1,0 +1,28 @@
+# The live site's security grade from Mozilla's HTTP Observatory (Non-functional spec → Security: A+), Stage 6.2.
+# Scans what's deployed, so it judges Cloudflare's part (HTTPS redirect, headers as served) as well as the build's.
+# Runs every Monday and by hand (Actions → Observatory → Run workflow). The address is the repository variable
+# SITE_HOST (Settings → Secrets and variables → Actions → Variables), or the trial address until it's set.
+# tests/unit/staticHost.test.ts checks the headers themselves on every build.
+name: Observatory
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HOST: ${{ vars.SITE_HOST || 'thai-alphabet-games.ben-dixon-dev.workers.dev' }}
+    steps:
+      - name: Scan with the HTTP Observatory
+        run: |
+          curl --fail --silent --show-error -X POST "https://observatory-api.mdn.mozilla.net/api/v2/scan?host=${HOST}" -o result.json
+          jq . result.json
+          grade=$(jq -r '.grade' result.json)
+          echo "### HTTP Observatory: ${grade} ($(jq -r '.score' result.json))" >> "$GITHUB_STEP_SUMMARY"
+          echo "$(jq -r '.details_url' result.json)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$(jq -r '.error' result.json)" != "null" ]; then echo "The scan failed: $(jq -r '.error' result.json)"; exit 1; fi
+          if [ "$grade" != "A+" ]; then echo "Grade ${grade}, not A+: see the details link above."; exit 1; fi

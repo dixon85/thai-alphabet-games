@@ -51,6 +51,7 @@
     "body": [
       "@:{'site.name'} teaches the Thai script through short lessons and games. Each consonant is taught with its traditional picture word, the way Thai children learn it at school.",
       "Romanisation uses the Paiboon+ system, which shows vowel length and tone.",
+      "The letters, vowels and words are read by an AI voice, made with Google's text-to-speech. Recordings by a native Thai speaker will replace it in a later version.",
       "You can type in Thai without changing your computer's settings: your normal keys are mapped to the standard Thai Kedmanee layout."
     ]
   },
@@ -1053,7 +1054,8 @@
     "unitTitle": "{unit}: {topic} · Thai alphabet lessons",
     "unitDescription": "{unit} of the Thai alphabet lessons: {topic}. Short lessons with games, then set practice and a grade.",
     "lessonsHeading": "Lessons",
-    "start": "Start",
+    "startLesson": "Start: {lesson}",
+    "continueLesson": "Continue: {lesson}",
     "resume": "Resume: {lesson}",
     "done": "Done",
     "inProgress": "In progress",

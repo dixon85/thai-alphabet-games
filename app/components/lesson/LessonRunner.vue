@@ -10,12 +10,14 @@ import { lessonContextKey } from '~/utils/lessonContext'
 import { findKeyDrill, lessonSteps, lookAlikesOf, resumeStep, type LessonStep } from '~/utils/lessonPlan'
 import { quickQuestions, repeatQuestions, type QuickFormat } from '~/utils/quickQuiz'
 import type { GameOutcome } from '~/composables/useGameSession'
-import SoundQuiz from '~/components/games/SoundQuiz.vue'
-import ListeningQuiz from '~/components/games/ListeningQuiz.vue'
-import ClassSort from '~/components/games/ClassSort.vue'
-import ToneCalculator from '~/components/games/ToneCalculator.vue'
-import VowelMatch from '~/components/games/VowelMatch.vue'
-import TypingDojo from '~/components/games/TypingDojo.vue'
+
+// Each game's code loads when a step first needs it, so opening a lesson or set practice doesn't download them all (Stage 6.2).
+const SoundQuiz = defineAsyncComponent(() => import('~/components/games/SoundQuiz.vue'))
+const ListeningQuiz = defineAsyncComponent(() => import('~/components/games/ListeningQuiz.vue'))
+const ClassSort = defineAsyncComponent(() => import('~/components/games/ClassSort.vue'))
+const ToneCalculator = defineAsyncComponent(() => import('~/components/games/ToneCalculator.vue'))
+const VowelMatch = defineAsyncComponent(() => import('~/components/games/VowelMatch.vue'))
+const TypingDojo = defineAsyncComponent(() => import('~/components/games/TypingDojo.vue'))
 
 // One lesson: warm-up, card (or slides), the lesson games, find the key, lesson complete. Left part-way, it
 // resumes at the same step. Answers are saved after every step and update how well each item is known.

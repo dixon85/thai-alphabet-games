@@ -7,14 +7,16 @@ import { lessonContextKey } from '~/utils/lessonContext'
 import { carryOverItems, nextGradedUnit, practiceGames, type PracticeGame } from '~/utils/lessonPlan'
 import { newId } from '~/utils/id'
 import type { GameOutcome } from '~/composables/useGameSession'
-import SoundQuiz from '~/components/games/SoundQuiz.vue'
-import ListeningQuiz from '~/components/games/ListeningQuiz.vue'
-import ClassSort from '~/components/games/ClassSort.vue'
-import ToneCalculator from '~/components/games/ToneCalculator.vue'
-import VowelMatch from '~/components/games/VowelMatch.vue'
-import TypingDojo from '~/components/games/TypingDojo.vue'
-import MemoryMatch from '~/components/games/MemoryMatch.vue'
-import LetterRain from '~/components/games/LetterRain.vue'
+
+// Each game's code loads when a step first needs it, so opening a lesson or set practice doesn't download them all (Stage 6.2).
+const SoundQuiz = defineAsyncComponent(() => import('~/components/games/SoundQuiz.vue'))
+const ListeningQuiz = defineAsyncComponent(() => import('~/components/games/ListeningQuiz.vue'))
+const ClassSort = defineAsyncComponent(() => import('~/components/games/ClassSort.vue'))
+const ToneCalculator = defineAsyncComponent(() => import('~/components/games/ToneCalculator.vue'))
+const VowelMatch = defineAsyncComponent(() => import('~/components/games/VowelMatch.vue'))
+const TypingDojo = defineAsyncComponent(() => import('~/components/games/TypingDojo.vue'))
+const MemoryMatch = defineAsyncComponent(() => import('~/components/games/MemoryMatch.vue'))
+const LetterRain = defineAsyncComponent(() => import('~/components/games/LetterRain.vue'))
 
 // Set practice: every game once on the set's items, then the graded result. Left part-way, it resumes at the
 // same game with the answers so far kept.

@@ -110,8 +110,6 @@ async function overflow(page: Page) {
       if (!el.checkVisibility() || !el.textContent?.trim() || el.getBoundingClientRect().width <= 1) continue
       const style = getComputedStyle(el)
       const clips = style.overflowX !== 'visible' || style.textOverflow === 'ellipsis'
-      // A unit's topic on the learning path is one line by design; the unit's own page lists it all.
-      if (el.classList.contains('units__topic')) continue
       if (clips && el.scrollWidth > el.clientWidth + 1 && style.overflowX !== 'auto' && style.overflowX !== 'scroll')
         cut.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')}: ${el.textContent.trim().slice(0, 50)}`)
     }

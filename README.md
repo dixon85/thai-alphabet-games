@@ -43,14 +43,14 @@ The product, functional, technical, non-functional and design specs live in the 
 | 5.5 Privacy, terms, tips and analytics | Full privacy notice and terms with the owner's details (`content/owner.ts`); Support this app links once a Ko-fi page is set; Umami usage statistics once a website id is set, with an off switch in Settings that takes effect at once; a real-domain build stops without a postal address | Done |
 | 5.5.2 Footer support button | The footer loses its note; Support this app becomes an outlined button under the links (never on lesson or game pages); About says why to support it | Done |
 | 6.1 Accessibility and quality | axe on every kind of page and the states reached by playing, in light and dark; a manual checklist (`A11Y-CHECKLIST.md`); a pseudo-locale test at 320px and i18n lint; Typing Dojo split into composables; 95% line coverage of the logic, checked on every build; the offline test says why when the service worker fails to install | Done |
-| 6.2 Performance, security and docs | Lighthouse CI budgets, Observatory A+, `pnpm audit` in CI, Nitro v3 or v2, handover docs | |
+| 6.2 Performance, security and docs | Download budgets per page; Lighthouse CI (LCP, layout shift, SEO; blocking time as a warning); responsiveness while playing (key presses within 50 ms, answers within 200 ms, Letter Rain at 60 fps); layout shift fixed on the home page and the learning path, the set page's list prerendered; links fetch code on interaction, games load when needed; `pnpm audit` and the live Observatory grade in GitHub Actions; pages readable without JavaScript; unit topics in lesson order on two lines; Nitro v3 kept; handover docs | Done |
 | 6.3 Tester trial | Tester guide, feedback and fixes on the workers.dev address | |
 | 6.4 Public launch | Domain, domain email, indexing on, workers.dev off, sitemap submitted | |
 
 ## Requirements
 
 - Node.js 22.22.3+, 24.15+ or 26+ (check with `node -v`); `.node-version` says 24, which Cloudflare's build uses too
-- pnpm 12.28.0, the version in `package.json` (`npm install -g pnpm@12.28.0`; Node 25 and later no longer ship Corepack)
+- pnpm 12.29.0, the version in `package.json` (`npm install -g pnpm@12.29.0`; Node 25 and later no longer ship Corepack)
 - Recommended: WSL Ubuntu on Windows, with the project inside the WSL file system (for example `~/projects`), not under `/mnt/c`
 
 ## Run it in VS Code (WSL)
@@ -89,10 +89,11 @@ To try the dev server on your phone, start it with `pnpm dev --host` and turn on
 | `pnpm coverage` | The same tests, measuring which lines they run; fails if the logic falls below 95% (report: `coverage/index.html`) |
 | `pnpm check` | Typecheck, lint, and the tests with coverage together |
 | `pnpm e2e` | End-to-end tests (Playwright) against the built site; run `pnpm generate` first |
+| `pnpm lighthouse` | Builds as for the real domain, then runs Lighthouse CI on one page of each kind (reports in `.lighthouseci/`); run `pnpm generate` afterwards before `pnpm e2e` |
 | `pnpm ci:build` | What Workers Builds runs: `check`, then `generate` |
 | `pnpm voices …` | Makes the AI voice clips with Google Cloud (`list`, `audition`, `generate`, `try`, `trim`; needs ffmpeg): DEPLOY.md → Voice clips |
 
-The end-to-end tests need Playwright's browsers once: `pnpm exec playwright install --with-deps` (it asks for your WSL password to install system libraries).
+The end-to-end tests need Playwright's browsers: `pnpm exec playwright install --with-deps` once, and again after Playwright updates (it asks for your WSL password to install system libraries). `pnpm lighthouse` needs Chrome or Chromium installed; set `CHROME_PATH` if Lighthouse can't find it.
 
 ## Tests
 
@@ -106,10 +107,35 @@ The end-to-end tests need Playwright's browsers once: `pnpm exec playwright inst
 | End-to-end (`tests/e2e`) | Playwright: Chromium, Firefox, WebKit, iPhone SE (WebKit) | The built site as Cloudflare serves it (`wrangler dev`): every page type by its own address (the clip review page included) and after a refresh, 404s, headers, the Content-Security-Policy; a progress file saved in one browser and loaded in another; the site offline after one visit (Chromium), the manifest and icons | Only real browser engines run the real build, routing, headers and security policy; WebKit stands in for Safari |
 | Accessibility (`tests/e2e/a11y.spec.ts`) | Playwright + axe-core | WCAG 2.2 A and AA rules on every kind of page in light and dark, every game mid-round and answered, the pause menu and quit confirmation, every step of a lesson, and the iPhone install steps (Chromium and iPhone SE) | axe finds what a program can see; `A11Y-CHECKLIST.md` lists the checks by hand |
 | Translation-ready (`tests/e2e/pseudo-locale.spec.ts`) | Playwright | Every message served accented and 40% longer: no English left on any page, nothing cut off or scrolling sideways at 320px (Chromium) | Shows text that wouldn't translate, and layouts too tight for longer languages, before there's a second language |
+| Download budgets (`tests/e2e/budgets.spec.ts`) | Playwright | Every script, stylesheet and font each kind of page fetches, gzipped: JavaScript 180 KB, CSS 25 KB, fonts 140 KB at most; the sizes are attached to the report | Catches a page growing, from what a browser actually downloads |
+| Responsiveness (`tests/e2e/responsiveness.spec.ts`) | Playwright, Event Timing, CPU slowed 4× | Key presses in Typing Dojo and Letter Rain on screen within 50 ms, quiz answers within 200 ms, Letter Rain at 60 fps. Runs as the `timing` project, alone after every other test (skipped in a run where another test failed) | INP is made of these interactions; a lab can't measure real visitors' INP |
+| Layout and no-JavaScript (`lessons.spec.ts`, `no-javascript.spec.ts`) | Playwright | The learning path doesn't move while loading (first visit and returning learner, scripts slowed); unit topics fit at 320px; explorer and info pages read with JavaScript off | Layout shift and prerendered content only show in a real browser |
+| Lighthouse (`lighthouserc.cjs`, GitHub Actions) | Lighthouse CI, mobile profile | One page of each kind, built as for the real domain: LCP under 2.0 s, layout shift under 0.05, SEO 100 on indexable pages; Total Blocking Time shown as a warning above 200 ms | The spec's speed and SEO targets, measured the way Google does |
+| Security (GitHub Actions) | `pnpm audit`, the HTTP Observatory | No dependency with a high or critical advisory, on every push; the live site's Observatory grade (A+), weekly and by hand | The audit changes as advisories appear; the grade depends on Cloudflare as well as the build |
 
 Coverage counts the lines the unit and component tests run. The logic (`shared/utils`, `app/utils`, `content`,
 `app/stores`) must stay at 95% or more, and `pnpm check` fails below it. Composables and components are reported
 but not gated: much of them is wiring to the browser, which the end-to-end tests cover.
+
+### What runs where
+
+| When | Where | What |
+| --- | --- | --- |
+| Every deploy | Cloudflare Workers Builds (`pnpm ci:build`) | Typecheck, lint, unit and component tests with coverage, then the build. Any failure stops the deploy. |
+| Every push | GitHub Actions (`.github/workflows/e2e.yml`) | End-to-end tests in all four browsers; `pnpm audit`; Lighthouse CI. Each is its own job, with its report kept 14 days. These don't stop a deploy: check the Actions tab after pushing. |
+| Mondays, and by hand | GitHub Actions (`.github/workflows/observatory.yml`) | The live site's HTTP Observatory grade. The address is the repository variable `SITE_HOST` (the trial address until it's set). |
+| Before launch, and after a change to how a page or game works | You | `A11Y-CHECKLIST.md` |
+
+## Handover
+
+Everything needed to carry on is in the repository and the spec doc:
+
+- **Decisions and requirements:** the spec doc (Product, Functional, Technical, Non-functional, Design tabs). Code comments say why where the code alone can't, with the stage that made the change.
+- **Running and changing it:** this README (setup, scripts, tests, layout) and `DEPLOY.md` (GitHub, Cloudflare, voice clips, launch).
+- **Who runs it:** `content/owner.ts` (name, contact, address, Ko-fi, analytics region, when the notices changed).
+- **Secrets:** only `GOOGLE_TTS_API_KEY` in `.env`, for `pnpm voices` on your own machine. Nothing else needs one; the build and the site have none.
+- **Accounts:** GitHub (the repository and Actions), Cloudflare (the Worker, Workers Builds and its variables, later the domain and email routing), Umami (statistics), Google Cloud (the voice), Ko-fi (tips).
+- **Updating dependencies:** `pnpm outdated`, then releases at least a day old (`pnpm-workspace.yaml` enforces it). Nitro is a pinned release candidate (v3, kept in Stage 6.2), updated deliberately. One override in `pnpm-workspace.yaml` (tar 8 for node-pre-gyp) can go once node-pre-gyp moves to tar 8.
 
 ## Project layout
 
