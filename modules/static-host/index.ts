@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineNuxtModule, useLogger } from 'nuxt/kit'
 import { headersFile, inlineScriptHashes, isNoindexPage } from './headers'
 import { precacheList, servedManifest, workerScript } from './serviceWorker'
+import { fontPreloads, withFontPreloads } from './fonts'
 import { isNoindex, isPagePath, robotsWithSitemap, sitemap } from './sitemap'
 
 /**
@@ -17,6 +18,9 @@ import { isNoindex, isPagePath, robotsWithSitemap, sitemap } from './sitemap'
  * - Removes Nuxt's `200.html` fallback: every browser-only page is generated as its own file, and anything
  *   else should get the real 404 page (`404.html`, served by Cloudflare with a 404 status).
  * - Adds the app's own address to the manifest, so a tab can tell whether it's installed (Stage 5.4.1).
+ * - Gives the pages rendered in the browser (Settings, lessons: `ssr: false`) the same font preloads as the
+ *   others (app.vue adds them while a page is prerendered, which a browser-only page's shell never is), so their
+ *   text doesn't move when the fonts arrive (Stage 6.2.2, fonts.ts).
  * - On a build for a real domain, writes `sitemap.xml` with every page that may be indexed, and adds its address
  *   to `robots.txt` (Stage 6.2, sitemap.ts).
  * - Writes the service worker, `sw.js` (Stage 5.4): worker.js with the list of every file it caches for offline
@@ -41,16 +45,25 @@ export default defineNuxtModule({
     nuxt.hook('nitro:init', (nitro) => {
       const hashes = new Set<string>()
       const indexablePages = new Set<string>()
+      const preloads = new Set<string>()
+      const shells: string[] = []
 
       nitro.hooks.hook('prerender:route', (route) => {
         if (route.fileName?.endsWith('.html') && typeof route.contents === 'string') {
           for (const hash of inlineScriptHashes(route.contents)) hashes.add(hash)
           if (isPagePath(route.route) && !isNoindex(route.contents) && !isNoindexPage(route.route)) indexablePages.add(route.route)
+          const fonts = fontPreloads(route.contents)
+          if (fonts.length) for (const link of fonts) preloads.add(link)
+          else shells.push(route.fileName)
         }
       })
 
       nitro.hooks.hook('prerender:done', async () => {
         const dir = nitro.options.output.publicDir
+        for (const file of shells) {
+          const path = join(dir, file)
+          await writeFile(path, withFontPreloads(await readFile(path, 'utf8'), [...preloads]))
+        }
         await writeFile(join(dir, '_headers'), headersFile({
           scriptHashes: [...hashes].sort(),
           indexable,

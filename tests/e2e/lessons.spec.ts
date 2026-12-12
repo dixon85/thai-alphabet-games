@@ -29,6 +29,14 @@ async function slowScripts(page: Page) {
   })
 }
 
+/** Fonts arrive 200 ms late: soon enough when requested with the HTML, too late when found only after drawing. */
+async function slowFonts(page: Page) {
+  await page.route('**/_nuxt/*.woff2', async (route) => {
+    await new Promise(resolve => setTimeout(resolve, 200))
+    await route.continue()
+  })
+}
+
 /** The page's layout shift so far (CLS's sum, as one window: the page is short-lived here). */
 async function layoutShift(page: Page) {
   await page.waitForLoadState('networkidle')
@@ -61,6 +69,29 @@ test('the learning path doesn\'t move as it loads, for a first visit or a return
   expect(await layoutShift(returning), 'returning learner').toBeLessThan(0.05)
   await expect(returning.getByRole('heading', { name: 'Where would you like to start?' })).toBeHidden()
 })
+})
+
+// Settings is drawn in the browser, so its HTML is a shell: the build copies the font preloads into it
+// (modules/static-host/fonts.ts). Without them its text moved by 0.09 as the fonts swapped in (GitHub's Lighthouse
+// run, Stage 6.2.2).
+test.describe('a page drawn in the browser, at Lighthouse\'s phone size', () => {
+  test.use({ viewport: { width: 412, height: 823 } })
+
+  test('Settings doesn\'t move as its fonts arrive', async ({ page }) => {
+    // How far text moves when its font swaps in depends on the font drawn meanwhile, which depends on the machine
+    // (GitHub's runner moved 0.09, this workspace 0.0002). The second font in the page's list stands in for a
+    // wide system font, as on a device whose fallback differs a lot from Sarabun.
+    await page.addInitScript(() => {
+      const style = document.createElement('style')
+      style.textContent = '@font-face { font-family: "Noto Sans Thai Looped"; src: local("DejaVu Sans Mono"), local("Liberation Mono"); }'
+      // Init scripts run before the page has a <head>.
+      document.addEventListener('DOMContentLoaded', () => document.head.appendChild(style))
+    })
+    await slowScripts(page)
+    await slowFonts(page)
+    await page.goto('/settings')
+    expect(await layoutShift(page)).toBeLessThan(0.05)
+  })
 })
 
 test('every unit topic fits in two lines, in lesson order, with the next item shown', async ({ page }) => {

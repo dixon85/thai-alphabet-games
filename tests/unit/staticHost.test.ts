@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { contentSecurityPolicy, headersFile, inlineScriptHashes, isNoindexPage, NOINDEX_PAGES } from '../../modules/static-host/headers'
+import { fontPreloads, withFontPreloads } from '../../modules/static-host/fonts'
 import { isNoindex, isPagePath, robotsWithSitemap, sitemap } from '../../modules/static-host/sitemap'
 import { isIndexableSite, siteUrlProblem } from '#shared/utils/siteIndexing'
 
@@ -150,5 +151,18 @@ describe('pages kept out of search', () => {
     for (const path of NOINDEX_PAGES) expect(real).toContain(`${path}\n  X-Robots-Tag: noindex`)
     const trial = headersFile({ scriptHashes: [], indexable: false })
     expect(trial).not.toContain('/settings\n')
+  })
+})
+
+describe('font preloads for browser-rendered pages', () => {
+  const link = '<link rel="preload" as="font" type="font/woff2" href="/_nuxt/sarabun-latin-400-normal.abc.woff2" crossorigin="anonymous">'
+  it('finds a page\'s font preloads, and only those', () => {
+    expect(fontPreloads(`<head>${link}<link rel="preload" as="style" href="/a.css"></head>`)).toEqual([link])
+  })
+
+  it('adds them to a shell without its own, at the start of its head', () => {
+    expect(withFontPreloads('<html><head><title>x</title></head>', [link])).toBe(`<html><head>${link}<title>x</title></head>`)
+    expect(withFontPreloads(`<head>${link}</head>`, [link])).toBe(`<head>${link}</head>`)
+    expect(withFontPreloads('<head></head>', [])).toBe('<head></head>')
   })
 })
