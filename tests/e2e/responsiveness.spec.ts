@@ -17,11 +17,17 @@ test.use({ viewport: { width: 412, height: 823 } })
 // One at a time, so the tests don't slow each other down.
 test.describe.configure({ mode: 'serial' })
 
-/** Starts recording interactions before the page's own scripts run. */
+/**
+ * Starts recording interactions before the page's own scripts run. The browser reports only interactions taking
+ * 16 ms or more (its smallest threshold), so a fast one leaves no entry: the page also counts the key presses and
+ * clicks it receives, to tell "fast" from "never happened" (Stage 6.2.1: on a fast PC most presses were unreported).
+ */
 async function recordInteractions(page: Page) {
   await page.addInitScript(() => {
-    const w = window as unknown as { interactions: [string, number][] }
+    const w = window as unknown as { interactions: [string, number][], received: number }
     w.interactions = []
+    w.received = 0
+    for (const type of ['keydown', 'click']) addEventListener(type, () => w.received++, { capture: true })
     new PerformanceObserver((list) => {
       for (const e of list.getEntries() as (PerformanceEntry & { interactionId?: number })[]) {
         if (e.interactionId) w.interactions.push([e.name, e.duration])
@@ -30,8 +36,18 @@ async function recordInteractions(page: Page) {
   })
 }
 
-/** The interactions since the last call, as [event, milliseconds]. Durations are rounded to 8 ms by the browser. */
-const takeInteractions = (page: Page) => page.evaluate(() => (window as unknown as { interactions: [string, number][] }).interactions.splice(0))
+/**
+ * The interactions since the last call: those reported, as [event, milliseconds] (rounded to 8 ms by the browser),
+ * and how many key presses and clicks the page received.
+ */
+const takeInteractions = (page: Page) => page.evaluate(() => {
+  const w = window as unknown as { interactions: [string, number][], received: number }
+  const received = w.received
+  w.received = 0
+  return { reported: w.interactions.splice(0), received }
+})
+
+type Taken = Awaited<ReturnType<typeof takeInteractions>>
 
 /** Opens a game, slows the CPU as on a mid-range phone, and starts it. Returns the Start click's interactions. */
 async function startGame(page: Page, game: string) {
@@ -48,26 +64,28 @@ async function startGame(page: Page, game: string) {
 const slowest = (list: [string, number][]) => Math.max(0, ...list.map(([, d]) => d))
 
 /**
- * Every key press within 50 ms, allowing one up to 100 ms: a test machine running other work (CI) can delay a
- * single frame, which isn't the app's doing. Two slow keys, or one very slow, is.
+ * Every key press reached the page and showed within 50 ms, allowing one up to 100 ms: a test machine running
+ * other work (CI) can delay a single frame, which isn't the app's doing. Two slow keys, or one very slow, is.
+ * Presses the browser didn't report took under 16 ms.
  */
-function expectQuickKeys(keys: [string, number][]) {
-  expect(keys.length, 'key presses recorded').toBeGreaterThan(3)
-  const times = keys.map(([, d]) => d).sort((a, b) => b - a)
-  expect(times[0], 'slowest key press, ms').toBeLessThanOrEqual(100)
-  expect(times[1], 'second-slowest key press, ms').toBeLessThanOrEqual(50)
+function expectQuickKeys({ reported, received }: Taken, pressed: number) {
+  expect(received, 'key presses the page received').toBe(pressed)
+  const times = reported.filter(([name]) => name.startsWith('key')).map(([, d]) => d).sort((a, b) => b - a)
+  expect(times[0] ?? 0, 'slowest key press, ms').toBeLessThanOrEqual(100)
+  expect(times[1] ?? 0, 'second-slowest key press, ms').toBeLessThanOrEqual(50)
 }
 
 test('a key press in Typing Dojo shows within 50 ms', async ({ page }) => {
   await recordInteractions(page)
   const start = await startGame(page, 'typing-dojo')
   // Right and wrong keys alike: each changes what's on screen.
-  for (const key of ['KeyD', 'KeyA', 'KeyK', 'Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyS']) {
+  const keys = ['KeyD', 'KeyA', 'KeyK', 'Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyS']
+  for (const key of keys) {
     await page.keyboard.press(key)
     await page.waitForTimeout(250)
   }
-  test.info().annotations.push({ type: 'Start click', description: `${slowest(start)} ms` })
-  expectQuickKeys((await takeInteractions(page)).filter(([name]) => name.startsWith('key')))
+  test.info().annotations.push({ type: 'Start click', description: `${slowest(start.reported)} ms` })
+  expectQuickKeys(await takeInteractions(page), keys.length)
 })
 
 test('Letter Rain falls at 60 fps and answers keys within 50 ms', async ({ page }) => {
@@ -88,11 +106,12 @@ test('Letter Rain falls at 60 fps and answers keys within 50 ms', async ({ page 
   const p95 = sorted[Math.floor(sorted.length * 0.95)]!
   expect(p95, '95th-percentile frame time, ms (60 fps = 16.7)').toBeLessThanOrEqual(20)
 
-  for (const key of ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyA', 'KeyS']) {
+  const keys = ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyA', 'KeyS']
+  for (const key of keys) {
     await page.keyboard.press(key)
     await page.waitForTimeout(200)
   }
-  expectQuickKeys((await takeInteractions(page)).filter(([name]) => name.startsWith('key')))
+  expectQuickKeys(await takeInteractions(page), keys.length)
 })
 
 test('answering a quiz shows its feedback within 200 ms', async ({ page }) => {
@@ -105,7 +124,8 @@ test('answering a quiz shows its feedback within 200 ms', async ({ page }) => {
     if (await next.count()) await next.first().click()
     await page.waitForTimeout(400)
   }
-  const answers = await takeInteractions(page)
-  expect(answers.length, 'answers recorded').toBeGreaterThan(0)
-  expect(slowest(answers), 'slowest interaction, ms').toBeLessThanOrEqual(200)
+  const { reported, received } = await takeInteractions(page)
+  expect(received, 'answers and Next clicks the page received').toBeGreaterThanOrEqual(4)
+  // Unreported interactions took under 16 ms.
+  expect(slowest(reported), 'slowest interaction, ms').toBeLessThanOrEqual(200)
 })
