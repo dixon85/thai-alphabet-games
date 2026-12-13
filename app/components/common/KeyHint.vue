@@ -1,17 +1,16 @@
 <script setup lang="ts">
-// The key for a button ("Enter", "R"), shown in it on devices with a mouse or trackpad (so, a keyboard) while
-// shortcuts are on. Hidden from screen readers: the button's aria-keyshortcuts says it instead.
+// The key for a button ("Enter", "R"), shown in it where a keyboard is likely and shortcuts are on (KeysOnly).
+// Hidden from screen readers: the button's aria-keyshortcuts says it instead.
 defineProps<{ k: string }>()
-const on = useShortcutsOn()
 </script>
 
 <template>
-  <kbd v-if="on" class="key-hint" aria-hidden="true">{{ k }}</kbd>
+  <KeysOnly as="kbd" class="key-hint" aria-hidden="true">{{ k }}</KeysOnly>
 </template>
 
 <style scoped lang="scss">
 .key-hint {
-  display: none;
+  display: inline-block;
   margin-inline-start: $space-1;
   padding: 0 0.35em;
   border: 1px solid currentcolor;
@@ -21,9 +20,5 @@ const on = useShortcutsOn()
   font-weight: 600;
   line-height: 1.4;
   opacity: 0.8;
-
-  @media (hover: hover) and (pointer: fine) {
-    display: inline-block;
-  }
 }
 </style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allLessons, countLessonsDone, units } from '#content/curriculum'
+import { allLessons, countLessonsDone, lessonRenames, units } from '#content/curriculum'
 import { letters } from '#content/letters'
 import { vowels } from '#content/vowels'
 import { LEVELS } from '~/utils/difficulty'
@@ -30,7 +30,9 @@ describe('ids that saved progress refers to', () => {
   for (const kind of Object.keys(saved) as (keyof typeof saved)[]) {
     it(`keeps every ${kind} id`, () => {
       const now = new Set(current[kind])
-      const missing = saved[kind].filter(id => !now.has(id))
+      // A renamed lesson is read under its new id (content/curriculum.ts: lessonRenames), which must exist.
+      const renamed = (id: string) => kind === 'lessons' && !!lessonRenames[id] && now.has(lessonRenames[id]!)
+      const missing = saved[kind].filter(id => !now.has(id) && !renamed(id))
       expect(missing, `Renamed or removed ${kind} ids: add an id migration first (see the comment at the top of ids.test.ts)`).toEqual([])
     })
   }

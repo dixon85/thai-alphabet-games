@@ -3,7 +3,8 @@ import { lessonById, unitById } from '#content/curriculum'
 
 // One lesson. Rendered in the browser only (it depends on saved progress) and kept out of search results.
 definePageMeta({
-  validate: route => lessonById.has(`${route.params.set}/${route.params.item}`),
+  // The introduction has its own page (pages/lessons/intro/[item].vue).
+  validate: route => route.params.set !== 'intro' && lessonById.has(`${route.params.set}/${route.params.item}`),
 })
 
 const route = useRoute()

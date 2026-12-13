@@ -65,8 +65,8 @@ const mainNav = [
 ]
 // The tip link never appears inside a lesson, set practice, results or a game (Stage 5.5).
 const inLessonOrGame = computed(() => /\/(lessons|games)\/./.test(route.path))
-// The shortcuts list: ? on any page, or the footer button (offered where there's a mouse or trackpad, so a
-// keyboard). Its code loads when it's first opened.
+// The shortcuts list: ? on any page, or the footer button (offered where a keyboard is likely). Its code loads
+// when it's first opened.
 const shortcutsHelp = useShortcutsHelp()
 useShortcuts({ help: () => void (shortcutsHelp.value = true) })
 const footerNav = [
@@ -76,6 +76,8 @@ const footerNav = [
   { key: 'nav.terms', to: '/terms' },
   { key: 'nav.accessibility', to: '/accessibility' },
   { key: 'voiceHelp.crumb', to: '/help/thai-voice' },
+  // The introduction, from anywhere (Stage 6.4): it's on the path too, but a learner past it may want it again.
+  { key: 'nav.howThaiWorks', to: '/lessons/intro/how-thai-works' },
 ]
 </script>
 
@@ -123,9 +125,9 @@ const footerNav = [
             <li v-for="item in footerNav" :key="item.to">
               <NuxtLink :to="localePath(item.to)">{{ t(item.key) }}</NuxtLink>
             </li>
-            <li class="site-footer__keys">
+            <KeysOnly as="li">
               <button type="button" class="site-footer__keys-button" @click="shortcutsHelp = true">{{ t('shortcuts.heading') }}</button>
-            </li>
+            </KeysOnly>
           </ul>
         </nav>
         <!-- A modest button for adults, under the links; never on lesson or game pages (Stage 5.5.2). -->
@@ -289,6 +291,9 @@ $menu-below: 720px;
 // screen without having to scroll there (every step fits an iPhone SE in Safari, 375 × 548).
 .site-main--playing {
   padding-top: $space-2;
+  // The footer is hidden too, so no room is kept under the game but a small gap (and the docked keyboard's
+  // height): the usual 48px made Memory and Letter Rain scroll by 15–21px on an iPhone SE (Stage 6.4).
+  padding-bottom: calc(var(--dock-gap, #{$space-2}) + var(--dock-h, 0px));
 }
 
 .site-footer {
@@ -301,15 +306,7 @@ $menu-below: 720px;
     margin: $space-4 0 0;
   }
 
-  // Shown where there's a mouse or trackpad, so a keyboard; a link's look, as it sits among links.
-  &__keys {
-    display: none;
-
-    @media (hover: hover) and (pointer: fine) {
-      display: list-item;
-    }
-  }
-
+  // Shown where a keyboard is likely (KeysOnly); a link's look, as it sits among links.
   &__keys-button {
     min-height: 44px;
     padding: 0;

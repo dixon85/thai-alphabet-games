@@ -1,9 +1,16 @@
+import { existsSync } from 'node:fs'
 import { defineConfig, devices } from '@playwright/test'
 
 // End-to-end tests run against the generated site served the way Cloudflare serves it: `wrangler dev` uses
 // Cloudflare's own runtime with wrangler.jsonc, so routing, the 404 page and _headers behave as in production.
 // Build first: `pnpm generate`, then `pnpm e2e`.
 const port = 8787
+
+// Without a build, wrangler stops with an error about assets.directory: say what to do instead (Stage 6.4).
+if (!existsSync('.output/public/index.html')) {
+  console.error('No build to test: run `pnpm generate` first, then `pnpm e2e`.')
+  process.exit(1)
+}
 /** Tests that measure how long things take (responsiveness.spec.ts): run in the 'timing' project, alone. */
 const TIMED = /responsiveness\.spec\.ts$/
 
@@ -34,8 +41,10 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'], channel: process.env.PW_CHROME_CHANNEL }, testIgnore: TIMED },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: TIMED },
     { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: TIMED },
-    // The smallest screen the spec designs for (iPhone SE, Safari's engine).
-    { name: 'iphone-se', use: { ...devices['iPhone SE'] }, testIgnore: TIMED },
+    // The smallest screen the spec designs for: an iPhone SE (2nd and 3rd generation, 375 × 667) in Safari with its
+    // bars showing, which leaves 375 × 548 for the page. Playwright's own "iPhone SE" is the first generation's
+    // whole screen, 320 × 568 (too tall, and it can't run iOS 16), so the size is set here (Stage 6.4).
+    { name: 'iphone-se', use: { ...devices['iPhone SE (3rd gen)'], viewport: { width: 375, height: 548 } }, testIgnore: TIMED },
     // Measured timings (Stage 6.2) run alone, after every other test, so other browsers don't slow them down:
     // with four running at once on a small machine, a key press measured 96 ms instead of 16–32. If another test
     // fails, Playwright skips these in that run (a dependency failed); fix that first.

@@ -107,8 +107,6 @@ onBeforeUnmount(() => clearTimeout(advanceTimer))
 
 // Keys: any key starts the round and plays the first name (a key press, like a click, lets the browser play
 // sound); R plays the name again, before or after answering. Once answered, the Next button takes the other keys.
-const likely = useLikelyInput()
-const shortcutsOn = useShortcutsOn()
 useShortcuts({
   any: () => {
     if (started.value) return false
@@ -154,7 +152,7 @@ const chosenLetter = computed(() => (chosen.value ? letterById.get(chosen.value)
         <p class="game__question">{{ t('listeningQuiz.intro') }}</p>
         <p class="listen__row">
           <button type="button" class="btn btn--primary" @click="begin"><span aria-hidden="true">▶</span> {{ t('listeningQuiz.start') }}</button>
-          <span v-if="likely === 'keys' && shortcutsOn" class="listen__hint">{{ t('gameUi.anyKey') }}</span>
+          <KeysOnly class="listen__hint">{{ t('gameUi.anyKey') }}</KeysOnly>
         </p>
       </template>
 
@@ -164,7 +162,7 @@ const chosenLetter = computed(() => (chosen.value ? letterById.get(chosen.value)
           <button type="button" class="btn listen" aria-keyshortcuts="R" @click="speakTarget">
             <span aria-hidden="true" class="listen__icon">🔊</span> {{ t('listeningQuiz.playAgain') }}
           </button>
-          <span v-if="likely === 'keys' && shortcutsOn && !chosen" class="listen__hint">{{ t('listeningQuiz.replayHint') }}</span>
+          <KeysOnly v-if="!chosen" class="listen__hint">{{ t('listeningQuiz.replayHint') }}</KeysOnly>
         </p>
         <div class="game__say">
           <p v-if="!chosen" class="game__question">{{ t('listeningQuiz.whichLetter') }}</p>

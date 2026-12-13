@@ -173,9 +173,19 @@ describe('placement', () => {
 describe('what comes next', () => {
   const state = (over: Partial<PathState> = {}): PathState => ({ lessons: {}, results: [], placement: null, skipKeyboard: false, ...over })
   const done = (ids: string[]) => Object.fromEntries(ids.map(id => [id, { accuracy: 1, newItemAccuracy: 1, firstAt: now, at: now }]))
-  it('starts with Keyboard basics unless it is skipped', () => {
-    expect(nextStep(state())).toMatchObject({ kind: 'lesson', lesson: { id: 'keyboard/home-position' } })
-    expect(nextStep(state({ skipKeyboard: true }))).toMatchObject({ kind: 'lesson', lesson: { id: 'set-1/ko_kai' } })
+  it('starts with the introduction, then Keyboard basics unless it is skipped', () => {
+    expect(nextStep(state())).toMatchObject({ kind: 'lesson', lesson: { id: 'intro/how-thai-works' } })
+    const intro = done(['intro/how-thai-works'])
+    expect(nextStep(state({ lessons: intro }))).toMatchObject({ kind: 'lesson', lesson: { id: 'keyboard/home-position' } })
+    expect(nextStep(state({ lessons: intro, skipKeyboard: true }))).toMatchObject({ kind: 'lesson', lesson: { id: 'set-1/ko_kai' } })
+  })
+  it('leaves the introduction out after the placement check, or once lessons with letters have begun', () => {
+    const placed = state({ skipKeyboard: true, placement: { at: now, startUnitId: 'set-1', knownUnitIds: [] } })
+    expect(nextStep(placed)).toMatchObject({ lesson: { id: 'set-1/ko_kai' } })
+    // A learner who started before the introduction existed goes on where they were.
+    expect(nextStep(state({ skipKeyboard: true, lessons: done(['set-1/ko_kai']) }))).toMatchObject({ lesson: { id: 'set-1/sara_aa' } })
+    // Keyboard basics alone doesn't count as having begun.
+    expect(nextStep(state({ lessons: done(['keyboard/home-position']) }))).toMatchObject({ lesson: { id: 'intro/how-thai-works' } })
   })
   it('asks for set practice once a set\'s lessons are done', () => {
     const set1 = allLessons.filter(l => l.unitId === 'set-1').map(l => l.id)

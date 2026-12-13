@@ -58,15 +58,15 @@ describe('curriculum', () => {
       expect(hasRare, u.id).toBe(u.rare)
     }
   })
-  it('numbers units 0–14 and unlocks tone rules progressively', () => {
-    expect(units.map(u => u.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
+  it('numbers units in path order and unlocks tone rules progressively', () => {
+    expect(units.map(u => u.number)).toEqual(units.map((_, i) => i))
     const levels = units.map(u => u.toneRules)
     expect(levels).toEqual([...levels].sort((a, b) => a - b))
     expect(unitById.get('concept-1')!.toneRules).toBe(1)
   })
   it('orders a set\'s lessons: first letter, long vowel, other letters, short vowel', () => {
     expect(lessonsOf(unitById.get('set-1')!).map(l => l.item)).toEqual(['ko_kai', 'sara_aa', 'kho_khai', 'kho_khwai', 'ngo_ngu', 'cho_chan', 'sara_a'])
-    expect(allLessons[0]!.id).toBe('keyboard/home-position')
+    expect(allLessons.slice(0, 2).map(l => l.id)).toEqual(['intro/how-thai-works', 'keyboard/home-position'])
     expect(new Set(allLessons.map(l => l.id)).size).toBe(allLessons.length)
   })
   it('knows what was taught before a lesson, and the tone rules so far', () => {

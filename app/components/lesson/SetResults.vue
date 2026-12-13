@@ -27,6 +27,8 @@ const carried = computed(() => {
 })
 const repeatTo = computed(() => lessonPath(lessonsOf(props.unit)[0]!))
 const nextTo = computed(() => (next.value ? stepPath(next.value) : localePath('/lessons')))
+// The romanisation suggestion comes once, after Set 3 (Stage 6.4).
+const ROMANISATION_TIP_UNIT = 'set-3'
 const heading = ref<HTMLElement | null>(null)
 onMounted(() => heading.value?.focus())
 // Enter takes the recommended step (the save card below has its own button).
@@ -56,6 +58,8 @@ usePrimaryEnter(actions)
           <NuxtLink :to="repeatTo" class="btn">{{ t('results.repeat') }}</NuxtLink>
         </template>
       </p>
+      <RomanisationTip v-if="unit.id === ROMANISATION_TIP_UNIT" />
+      <ReadNowWords :unit-id="unit.id" />
       <SaveCard reason="unit" />
 
       <h2>{{ t('results.itemsHeading') }}</h2>

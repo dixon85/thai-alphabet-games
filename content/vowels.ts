@@ -76,6 +76,8 @@ export const vowels: readonly Vowel[] = [
   { id: 'sara_ooe', form: 'เออ', roman: 'əə', length: 'long', position: ['before', 'after'], pairId: 'sara_oe', examples: [
     { id: 'thooe', thai: 'เธอ', roman: 'təə' },
     { id: 'jooe', thai: 'เจอ', roman: 'jəə' },
+    // Before a final consonant เออ is written เอิ (content.vowelNote.sara_ooe).
+    { id: 'dooen', thai: 'เดิน', roman: 'dəən' },
   ] },
   { id: 'sara_ia', form: 'เอียะ', roman: 'ia', length: 'short', position: ['before', 'above', 'after'], pairId: 'sara_iia', examples: [
     { id: 'phia', thai: 'เผียะ', roman: 'pìa' },

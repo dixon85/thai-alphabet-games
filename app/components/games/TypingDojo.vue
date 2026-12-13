@@ -343,7 +343,9 @@ const resultDetail = computed(() => t('gameUi.accuracy', { percent: Math.round(a
         </p>
         <PlayButton v-if="sentence" :key="sentence.start" class="sentence-play" :item-id="phraseId(sentence.text)" :text="sentence.text" :label="t('typingDojo.hearSentence')" />
         <p class="hint" aria-live="polite">
-          <template v-if="hint && 'fix' in hint">{{ t('typingDojo.fixMistake') }}</template>
+          <template v-if="hint && 'fix' in hint">{{ onScreen ? t('typingDojo.fixMistakeTouch') : t('typingDojo.fixMistake') }}</template>
+          <!-- On a touch screen the key's name (S) means nothing: just the letter (Stage 6.4). -->
+          <template v-else-if="hint && onScreen">{{ hint.char ? '' : t('typingDojo.hintSpaceTouch') }}<I18nT v-if="hint.char" keypath="typingDojo.hintTouch" scope="global"><template #char><span lang="th">{{ hint.char }}</span></template></I18nT></template>
           <I18nT v-else-if="hint" :keypath="hint.char ? 'typingDojo.hint' : 'typingDojo.hintSpace'" scope="global">
             <template #char><span lang="th">{{ hint.char }}</span></template>
             <template #key><kbd class="hint__key">{{ hint.key }}</kbd></template>

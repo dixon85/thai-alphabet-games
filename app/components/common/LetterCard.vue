@@ -17,7 +17,7 @@ const thaiName = computed(() => `${props.letter.char} ${props.letter.pictureWord
 
 // Every fact fits one line on a phone. Where a short answer needs explaining ("Silent", "None", "y"),
 // it carries an ⓘ that reveals the full sentence under the facts.
-type NoteId = 'status' | 'start' | 'end'
+type NoteId = 'status' | 'start' | 'end' | 'family'
 interface Fact { value: string, note?: string }
 const startSound = computed<Fact>(() => (props.letter.initial
   ? { value: props.letter.initial }
@@ -33,14 +33,37 @@ const noteText = computed(() => {
   if (openNote.value === 'status' && status.value) return t(`letterCard.${status.value}`)
   if (openNote.value === 'start') return startSound.value.note
   if (openNote.value === 'end') return endSound.value.note
+  if (openNote.value === 'family') return familyNote.value
   return undefined
 })
 const noteId = computed(() => `note-${props.letter.id}`)
+// Sound-alikes taught before this letter (Stage 6.4): "Sounds like ข", and in the ⓘ note which one this is,
+// how Thai tells them apart (by name) and, when the classes differ, that the tone can differ too.
+const { locale } = useI18n()
+const family = computed(() => soundFamily(props.letter.id))
+const list = (items: string[]) => new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(items)
+const familyNote = computed(() => {
+  const f = family.value
+  if (!f) return undefined
+  const chars = list(f.earlier.map(l => l.char))
+  const first = f.place <= 3
+    ? t('letterCard.family.nth', { nth: t(`letterCard.family.place${f.place}`), sound: f.sound, chars, name: props.letter.nameRoman })
+    : t('letterCard.family.joins', { sound: f.sound, chars, name: props.letter.nameRoman })
+  const members = [...f.earlier, props.letter]
+  const classes = [...new Set(members.map(l => l.class))]
+  if (classes.length < 2) return first
+  const parts = classes.map((cls) => {
+    const of = members.filter(l => l.class === cls).map(l => l.char)
+    return t(of.length > 1 ? 'letterCard.family.areClass' : 'letterCard.family.isClass', { chars: list(of), cls: t(`content.class.${cls}`).toLowerCase() })
+  })
+  return `${first} ${t('letterCard.family.classes', { list: list(parts) })}`
+})
 // Named as on the learner's own keyboard (Settings → Your keyboard).
 const { keyName } = useKeyLabels()
 const key = computed(() => keyName(props.letter.char))
 
 // Tapping the big letter plays its name too (the 🔊 button is the keyboard and screen-reader route).
+const audio = useAudio()
 const player = ref<{ play: () => void } | null>(null)
 // R plays the name (a letter card has one sound: its name, which ends with its picture word).
 defineExpose({ play: () => player.value?.play() })
@@ -68,7 +91,7 @@ const keyboardOpen = ref(false)
     </button>
     <!-- data-tip: the parts the first card's tips point at (CoachTips, Stage 6.3). -->
     <div class="letter-card__hero" data-tip="picture">
-      <span class="letter-card__glyph-box" aria-hidden="true" @click="player?.play()"><ThaiText class="letter-card__glyph">{{ letter.char }}</ThaiText></span>
+      <span class="letter-card__glyph-box" :class="{ 'now-playing': audio.nowPlaying.value === letter.id }" aria-hidden="true" @click="player?.play()"><ThaiText class="letter-card__glyph">{{ letter.char }}</ThaiText></span>
       <PictureWord :image="letter.image" :alt="meaning" size="fluid" />
     </div>
 
@@ -104,6 +127,14 @@ const keyboardOpen = ref(false)
             {{ endSound.value }} <span aria-hidden="true">ⓘ</span>
           </button>
           <template v-else>{{ endSound.value }}</template>
+        </dd>
+      </div>
+      <div v-if="family">
+        <dt>{{ t('letterCard.family.label') }}</dt>
+        <dd>
+          <button type="button" class="letter-card__more" :aria-expanded="openNote === 'family'" :aria-controls="noteId" @click="toggle('family')">
+            <ThaiText>{{ family.earlier.map(l => l.char).join(' ') }}</ThaiText> <span aria-hidden="true">ⓘ</span>
+          </button>
         </dd>
       </div>
       <div data-tip="key">

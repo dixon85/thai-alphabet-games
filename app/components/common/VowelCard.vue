@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
 
 // `played`: the name was played (a lesson's Continue waits for it).
 const emit = defineEmits<{ played: [] }>()
-const { t } = useI18n()
+const { t, te } = useI18n()
 // Tapping the big vowel plays it too (the 🔊 button is the keyboard and screen-reader route).
 const player = ref<{ play: () => void } | null>(null)
 const audio = useAudio()
@@ -36,6 +36,9 @@ defineExpose({ play: () => player.value?.play(), playAll })
 useShortcuts({ play: () => (canPlayAll.value ? playAll() : false) })
 // One clip per Thai text (content/phrases.ts), shared with every other place that says the same word.
 const playWord = (_id: string, thai: string) => void audio.play(phraseId(thai), thai)
+// The ring on what's sounding now: the vowel, or one of its words.
+const now = audio.nowPlaying
+const playing = (id: string) => now.value === id
 const localePath = useLocalePath()
 
 const partner = computed(() => (props.vowel.pairId ? vowelById.get(props.vowel.pairId) : undefined))
@@ -49,7 +52,7 @@ const positions = computed(() =>
 <template>
   <article class="vowel-card" :aria-labelledby="`vowel-${vowel.id}`">
     <!-- data-tip: the parts the first card's tips point at (CoachTips, Stage 6.3). -->
-    <ThaiText class="vowel-card__form" aria-hidden="true" data-tip="form" @click="player?.play()">{{ vowel.form }}</ThaiText>
+    <ThaiText class="vowel-card__form" :class="{ 'now-playing': playing(vowel.id) }" aria-hidden="true" data-tip="form" @click="player?.play()">{{ vowel.form }}</ThaiText>
 
     <div class="vowel-card__title" data-tip="name">
       <component :is="headingTag" :id="`vowel-${vowel.id}`" class="vowel-card__name">
@@ -81,7 +84,7 @@ const positions = computed(() =>
     <ul v-if="vowel.examples.length" class="vowel-card__examples" data-tip="examples" :aria-label="t('vowelCard.examples')">
       <li v-for="ex in vowel.examples" :key="ex.id">
         <!-- Named by what it shows (WCAG 2.5.3 Label in Name), after a hidden "Hear". -->
-        <button type="button" class="vowel-card__example" @click="playWord(ex.id, ex.thai)">
+        <button type="button" class="vowel-card__example" :class="{ 'now-playing': playing(phraseId(ex.thai)) }" :aria-current="playing(phraseId(ex.thai)) || undefined" @click="playWord(ex.id, ex.thai)">
           <span class="visually-hidden">{{ t('vowelCard.hear') }} </span>
           <ThaiText class="vowel-card__word">{{ ex.thai }}</ThaiText>
           <span class="vowel-card__gloss">{{ ex.roman }} · {{ t(`content.vowelExample.${ex.id}`) }}</span>
@@ -90,6 +93,8 @@ const positions = computed(() =>
       </li>
     </ul>
     <p v-else class="vowel-card__none">{{ t('vowelCard.noExamples') }}</p>
+    <!-- A spelling change worth knowing (Stage 6.4: เออ is written เอิ before a final consonant, as in เดิน). -->
+    <p v-if="te(`content.vowelNote.${vowel.id}`)" class="vowel-card__none">{{ t(`content.vowelNote.${vowel.id}`) }}</p>
     <p v-if="vowel.examples.length && canPlayAll" class="vowel-card__all">
       <button type="button" class="btn btn--small" aria-keyshortcuts="R" @click="playAll">
         <span aria-hidden="true">{{ playingAll ? '■' : '▶' }}</span> {{ playingAll ? t('vowelCard.stop') : t('vowelCard.playAll') }}

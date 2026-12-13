@@ -82,3 +82,18 @@ export function useShownAt(shown: () => boolean): () => number {
   onMounted(() => watch(shown, on => on && (at = performance.now()), { immediate: true, flush: 'post' }))
   return () => at
 }
+
+/**
+ * Whether to mention keys (key caps on buttons, "or press any key", "or R" in a tip): shortcuts are on and the
+ * learner is likely using a keyboard. A computer counts from the start; a phone or tablet once a real key is
+ * pressed (a Bluetooth keyboard or a keyboard case), since no browser says whether a keyboard is connected
+ * (useLikelyInput). Decided in the browser only, so a phone never shows a key hint as the page loads (Stage 6.4).
+ */
+export function useShowKeys(opts: { shortcut?: MaybeRefOrGetter<boolean> } = {}) {
+  const on = useShortcutsOn()
+  const likely = useLikelyInput()
+  const mounted = ref(false)
+  onMounted(() => (mounted.value = true))
+  // Keys that work whatever the switch says (Esc, Tab and Enter on a button) need only a likely keyboard.
+  return computed(() => mounted.value && (on.value || !toValue(opts.shortcut ?? true)) && likely.value === 'keys')
+}

@@ -50,7 +50,7 @@ const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`
 
 const PAGES: [string, ((page: Page) => Promise<void>)?][] = [
   ['/'], ['/about'], ['/settings'], ['/explore/letters'], ['/explore/letters/ko-kai'], ['/explore/vowels/sara-a'],
-  ['/lessons'], ['/lessons/set-1/ko_kai'], ['/lessons/check'], ['/lessons/keyboard'],
+  ['/lessons'], ['/lessons/set-1/ko_kai'], ['/lessons/intro/how-thai-works'], ['/lessons/concept-1/tone_rules'], ['/lessons/check'], ['/lessons/keyboard'],
   ['/games'],
   ...['sound-quiz', 'listening-quiz', 'class-sort', 'vowel-match', 'memory', 'tone-calculator', 'typing-dojo', 'letter-rain']
     .map(g => [`/games/${g}`, async (page: Page) => page.getByRole('button', { name: 'Start', exact: true }).click()] as [string, (page: Page) => Promise<void>]),

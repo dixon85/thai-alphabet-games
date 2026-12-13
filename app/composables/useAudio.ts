@@ -113,6 +113,8 @@ let playCount = 0
 let inTurnRun = 0
 /** A card's sounds are playing one after another (its Play all button shows Stop). */
 const playingInTurn = ref(false)
+/** The item sounding now (a letter, a vowel, a word's phrase id), for the ring on what's playing; null when quiet. */
+const nowPlaying = ref<string | null>(null)
 
 let settingWatched = false
 function watchKeepAwakeSetting(settings: ReturnType<typeof useSettingsStore>) {
@@ -161,10 +163,21 @@ export function useAudio() {
     await keepAwakeReady()
     if (mine !== playCount) return 'none'
     stopAll()
-    if (recordedItems.has(itemId) && await playRecording(itemId)) return 'recording'
-    const spoken = text ?? spokenText(itemId)
-    if (spoken && speak(spoken, settings.settings.voiceName, settings.settings.speechRate)) return 'voice'
-    return 'none'
+    nowPlaying.value = null
+    let source: AudioSource = 'none'
+    if (recordedItems.has(itemId) && await playRecording(itemId)) source = 'recording'
+    else {
+      const spoken = text ?? spokenText(itemId)
+      if (spoken && speak(spoken, settings.settings.voiceName, settings.settings.speechRate)) source = 'voice'
+    }
+    if (source !== 'none' && mine === playCount) {
+      // Marked until it finishes, or another sound (or Stop) takes over.
+      nowPlaying.value = itemId
+      void finished().then(() => {
+        if (mine === playCount) nowPlaying.value = null
+      })
+    }
+    return source
   }
 
   /**
@@ -190,6 +203,7 @@ export function useAudio() {
     inTurnRun += 1
     playCount += 1
     playingInTurn.value = false
+    nowPlaying.value = null
     stopAll()
   }
 
@@ -207,6 +221,7 @@ export function useAudio() {
     playAll,
     stop,
     playingInTurn: readonly(playingInTurn),
+    nowPlaying: readonly(nowPlaying),
     preload,
   }
 }

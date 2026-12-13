@@ -23,6 +23,9 @@ describe('playing clips', () => {
       pause() {
         this.paused = true
       }
+
+      // The app waits for the clip's end (Stage 6.4: the ring on what's playing, Play all).
+      addEventListener() {}
     })
     const { play } = useAudio()
     expect(await play('ko_kai')).toBe('recording')

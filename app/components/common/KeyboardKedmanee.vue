@@ -533,6 +533,21 @@ const displayLabel = computed(() => {
   height: 52px;
 }
 
+// Short screens (an iPhone SE in Safari has 548 px): rows 44 px tall, closer together, so the picker doesn't
+// overlap the game above it at 320 px wide (Stage 6.4). Still well above the 24 px minimum target.
+@media (max-height: 640px) {
+  .picker {
+    &__rows {
+      gap: $space-1;
+    }
+
+    &__row {
+      min-height: 44px;
+      padding-block: $space-1;
+    }
+  }
+}
+
 // Wide keyboards: real proportions. Every row is 15 keys (60 quarter-key units) wide, keys share one width,
 // and the edge keys set each row's offset, so the finger columns slant exactly as on a physical keyboard.
 // Decided by the keyboard's own width (container query): the tap keyboard needs 700px so keys stay

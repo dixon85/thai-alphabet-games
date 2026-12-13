@@ -41,9 +41,12 @@ function showTipsAgain() {
 const resetWord = computed(() => t('settings.resetWord'))
 const resetInput = ref('')
 const resetDone = ref(false)
+// Starting again from nothing brings back the one-time tips (card tours, swipe hint, phone keyboard tip), as
+// for a new learner (Stage 6.4); the real settings (theme, voice, speed, shortcuts) are kept.
 function resetProgress() {
   if (resetInput.value.trim().toLowerCase() !== resetWord.value.toLowerCase()) return
   progress.reset()
+  store.update({ seenTips: [] })
   resetInput.value = ''
   resetDone.value = true
 }
@@ -62,12 +65,6 @@ function resetProgress() {
           {{ t('settings.romanisation') }}
         </label>
         <p class="hint">{{ t('settings.romanisationHint') }}</p>
-
-        <p class="settings__tips">
-          <button type="button" class="btn btn--small" aria-describedby="tips-again-hint" @click="showTipsAgain">{{ t('settings.tipsAgain') }}</button>
-          <span role="status">{{ tipsReset ? t('settings.tipsAgainDone') : '' }}</span>
-        </p>
-        <p id="tips-again-hint" class="hint">{{ t('settings.tipsAgainHint') }}</p>
 
         <p id="theme-label" class="field-label">{{ t('settings.theme') }}</p>
         <div class="radios" role="radiogroup" aria-labelledby="theme-label">
@@ -109,6 +106,12 @@ function resetProgress() {
         </label>
         <p id="keyboard-shortcuts-hint" class="hint">{{ t('settings.shortcutsHint') }}</p>
         <p><button type="button" class="btn btn--small" @click="shortcutsHelp = true">{{ t('settings.shortcutsList') }}</button></p>
+
+        <p id="tips-again" class="settings__tips">
+          <button type="button" class="btn btn--small" aria-describedby="tips-again-hint" @click="showTipsAgain">{{ t('settings.tipsAgain') }}</button>
+          <span role="status">{{ tipsReset ? t('settings.tipsAgainDone') : '' }}</span>
+        </p>
+        <p id="tips-again-hint" class="hint">{{ t('settings.tipsAgainHint') }}</p>
       </fieldset>
 
       <fieldset>

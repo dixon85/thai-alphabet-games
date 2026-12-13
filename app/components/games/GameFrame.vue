@@ -117,7 +117,7 @@ defineExpose({ start, changeOptions, quit, toBoard })
       <button type="button" class="btn btn--primary frame__start" @click="start">
         <span aria-hidden="true">▶</span> {{ t('gameUi.start') }}
       </button>
-      <p class="frame__hint">{{ t('gameUi.enterToStart') }}</p>
+      <KeysOnly as="p" class="frame__hint">{{ t('gameUi.enterToStart') }}</KeysOnly>
     </div>
     <template v-else>
       <!-- In a lesson the lesson's step stands in for the game name, and its "3/7" for the game's own "2 of 5"
@@ -233,10 +233,6 @@ defineExpose({ start, changeOptions, quit, toBoard })
     margin: 0;
     color: var(--muted);
     font-size: $text-sm;
-
-    @media (pointer: coarse) {
-      display: none;
-    }
   }
 }
 </style>

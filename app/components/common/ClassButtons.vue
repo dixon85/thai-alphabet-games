@@ -48,7 +48,7 @@ function stateOf(cls: ConsonantClass): 'right' | 'wrong' | null {
       :aria-disabled="answered"
       @click="choose(cls)"
     >
-      <kbd aria-hidden="true">{{ i + 1 }}</kbd>
+      <KeysOnly as="kbd" aria-hidden="true">{{ i + 1 }}</KeysOnly>
       <span aria-hidden="true">{{ shapes[cls] }}</span>
       {{ t(`content.class.${cls}`) }}
       <span v-if="stateOf(cls)" class="class-button__mark">
@@ -67,8 +67,9 @@ function stateOf(cls: ConsonantClass): 'right' | 'wrong' | null {
   width: 100%;
   max-width: 36rem;
 
+  // Three across even at 320 px (Stage 6.4): stacked, they made the Tone Calculator taller than a short phone.
   @include below($breakpoint-sm) {
-    grid-template-columns: 1fr;
+    gap: $space-2;
   }
 }
 
@@ -97,11 +98,16 @@ function stateOf(cls: ConsonantClass): 'right' | 'wrong' | null {
     outline-offset: 2px;
   }
 
-  kbd {
-    @include below($breakpoint-md) {
-      display: none;
-    }
+  // Narrow: the shape above the class name, so three fit across.
+  @include below($breakpoint-sm) {
+    flex-direction: column;
+    gap: $space-1;
+    padding: $space-2 $space-1;
+    text-align: center;
+  }
 
+  // Number keys only with a keyboard (KeysOnly).
+  kbd {
     font-family: $font-display;
     font-size: $text-sm;
     color: var(--muted);

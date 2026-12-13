@@ -23,7 +23,7 @@ onMounted(() => resumeBtn.value?.focus({ preventScroll: true }))
       <button type="button" class="btn" @click="emit('restart')">{{ t('gameUi.restart') }}</button>
       <button v-if="canQuit" type="button" class="btn" @click="emit('quit')">{{ t('gameUi.quit') }}</button>
     </p>
-    <p class="pause__hint">{{ t('gameUi.escToResume') }}</p>
+    <KeysOnly as="p" :shortcut="false" class="pause__hint">{{ t('gameUi.escToResume') }}</KeysOnly>
   </div>
 </template>
 

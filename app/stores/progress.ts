@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import type { Attempt, GameId, LessonRecord, Mastery, PlacementResult, UnitResult } from '#shared/types/progress'
 import { applyAnswer, placementMastery } from '#shared/utils/mastery'
+import { lessonById } from '#content/curriculum'
 import type { InputMethod } from '~/utils/inputMethod'
 import { MAX_ATTEMPTS, validateSavedProgress } from '~/utils/progressFile'
 import { debounce, loadStored, removeStored, saveStored, setAside } from '~/utils/storage'
@@ -64,7 +65,9 @@ export const useProgressStore = defineStore('progress', () => {
     const stored = loadStored<ProgressData>('progress', VERSION)
     const valid = stored ? validateSavedProgress(stored) : null
     if (stored && !valid) setAside('progress')
-    if (stored && valid) data.value = { ...empty(), ...valid, openLesson: stored.openLesson ?? null, openPractice: stored.openPractice ?? null }
+    // A lesson left part-way under a renamed id starts afresh: its steps may differ.
+    const open = stored?.openLesson && lessonById.has(stored.openLesson.lessonId) ? stored.openLesson : null
+    if (stored && valid) data.value = { ...empty(), ...valid, openLesson: open, openPractice: stored.openPractice ?? null }
     hydrated.value += 1
     loaded.value = true
   }

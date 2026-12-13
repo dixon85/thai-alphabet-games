@@ -307,7 +307,8 @@ describe('TypingDojo', () => {
     expect(w.find('.hint').text()).toBe('')
     press('Space', ' ') // the drill never starts with a space: a mistake
     await nextTick()
-    expect(w.find('.hint').text()).toContain('press')
+    // With a keyboard, the key is named (on a touch screen it isn't: Stage 6.4).
+    expect(w.find('.hint').text()).toMatch(/^Next: .+, press \S+$/)
     useSettingsStore().reset()
     w.unmount()
   })
@@ -320,7 +321,8 @@ describe('TypingDojo', () => {
     expect(w.find('.kb .is-next').exists()).toBe(false)
     await w.find('.kb .key--space').trigger('click') // the drill never starts with a space: a mistake
     expect(w.find('.target__pending').exists()).toBe(true)
-    expect(w.find('.hint').text()).toContain('Backspace')
+    // Tapping the screen: the on-screen key (Stage 6.4; "Press Backspace" with a keyboard).
+    expect(w.find('.hint').text()).toBe('Wrong key. Tap ⌫ to delete it.')
     await w.find('.kb button[aria-label="Backspace"]').trigger('click')
     expect(w.find('.target__pending').exists()).toBe(false)
     useSettingsStore().reset()

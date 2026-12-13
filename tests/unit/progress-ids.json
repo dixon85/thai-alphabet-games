@@ -14,7 +14,9 @@
     "set-8",
     "set-9",
     "vowels-a",
-    "vowels-b"
+    "vowels-b",
+    "intro",
+    "concept-4"
   ],
   "lessons": [
     "keyboard/home-position",
@@ -100,7 +102,11 @@
     "vowels-b/sara_ai_maimalai",
     "vowels-b/sara_ao",
     "vowels-b/ru",
-    "vowels-b/ruu"
+    "vowels-b/ruu",
+    "intro/how-thai-works",
+    "concept-1/tone_rules",
+    "concept-3/rare_marks",
+    "concept-4/hidden_vowels"
   ],
   "letters": [
     "ko_kai",

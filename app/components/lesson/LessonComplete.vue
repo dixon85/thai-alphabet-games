@@ -3,15 +3,16 @@ import type { LessonRef } from '#shared/types/content'
 import { countLessonsDone, isGradedUnit, lessonsOf, unitById } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
-import { finishedSetToday, lessonsToday } from '~/utils/lessonPlan'
+import { finishedSetToday } from '~/utils/lessonPlan'
 
 // The end of a lesson: how it went, and one recommended next step.
 // - The new letter scored under 70%: Practise it again (a minute), with Next lesson beside it.
 // - The set's last lesson (all its lessons done, set practice not yet): a good place to stop, with set
 //   practice suggested for tomorrow (Stage 6.3), and Set practice now beside it.
-// - Three or more lessons today: a break is suggested (letters stick better), with Next lesson anyway.
+// (Until Stage 6.4, three lessons in a day brought a break note mid-set; one set a day is the advice now, given
+// at the set's end.)
 // - Otherwise: the next lesson (or the set practice), with Back to the set.
-const props = defineProps<{ lesson: LessonRef, accuracy: number, newItemAccuracy: number }>()
+const props = withDefaults(defineProps<{ lesson: LessonRef, accuracy: number, newItemAccuracy: number, scored?: boolean }>(), { scored: true })
 const emit = defineEmits<{ practise: [] }>()
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -23,8 +24,6 @@ const PRACTISE_BELOW = 0.7
 const unit = unitById.get(props.lesson.unitId)!
 const item = letterById.get(props.lesson.item)?.char ?? vowelById.get(props.lesson.item)?.form
 const needsPractice = computed(() => !!item && props.newItemAccuracy < PRACTISE_BELOW)
-const today = computed(() => lessonsToday(progress.data.lessons, Date.now()))
-const tired = computed(() => today.value >= 3)
 const setEnd = computed(() => finishedSetToday(unit, progress.data.lessons, progress.data.results, Date.now()))
 const practiceTo = localePath(`/lessons/${unit.id}/practice`)
 const nextLabel = computed(() => {
@@ -35,7 +34,9 @@ const nextLabel = computed(() => {
 const nextTo = computed(() => (next.value ? stepPath(next.value) : localePath('/lessons')))
 // Save reminders: at the end of a concept unit (a set's come on its results page), and in Safari on iPhone and
 // iPad after the very first lesson.
-const unitEnd = !isGradedUnit(unit) && lessonsOf(unit).at(-1)?.id === props.lesson.id
+const unitEnd = !isGradedUnit(unit) && unit.kind !== 'intro' && lessonsOf(unit).at(-1)?.id === props.lesson.id
+// The set's last lesson shows the words its letters now let the learner read (Stage 6.4).
+const setLast = isGradedUnit(unit) && lessonsOf(unit).at(-1)?.id === props.lesson.id
 const firstLesson = computed(() => countLessonsDone(progress.data.lessons) === 1)
 const heading = ref<HTMLElement | null>(null)
 const root = ref<HTMLElement | null>(null)
@@ -54,10 +55,10 @@ onMounted(async () => {
 <template>
   <div ref="root" class="complete">
     <h2 ref="heading" tabindex="-1" class="complete__title">{{ t('lesson.completeTitle') }}</h2>
-    <p class="complete__score">{{ t('lesson.accuracy', { percent: Math.round(accuracy * 100) }) }}</p>
+    <p v-if="scored" class="complete__score">{{ t('lesson.accuracy', { percent: Math.round(accuracy * 100) }) }}</p>
+    <p v-if="lesson.kind === 'intro'" class="complete__note">{{ t('intro.endLine') }}</p>
     <p v-if="needsPractice" class="complete__note">{{ t('lesson.practiseNote', { item }) }}</p>
     <p v-else-if="setEnd" class="complete__note">{{ t('lesson.stopNote', { unit: unitName(unit) }) }}</p>
-    <p v-else-if="tired" class="complete__note">{{ t('lesson.breakNote', { n: today }) }}</p>
 
     <p class="complete__actions">
       <template v-if="needsPractice">
@@ -68,16 +69,13 @@ onMounted(async () => {
         <NuxtLink :to="localePath(`/lessons/${unit.id}`)" class="btn btn--primary" aria-keyshortcuts="Enter">{{ t('lesson.doneToday') }}<KeyHint k="Enter" /></NuxtLink>
         <NuxtLink :to="practiceTo" class="btn">{{ t('lesson.practiceNow') }}</NuxtLink>
       </template>
-      <template v-else-if="tired">
-        <NuxtLink :to="localePath('/lessons/review')" class="btn btn--primary" aria-keyshortcuts="Enter">{{ t('lesson.practise') }}<KeyHint k="Enter" /></NuxtLink>
-        <NuxtLink :to="localePath('/lessons')" class="btn">{{ t('lesson.doneToday') }}</NuxtLink>
-        <NuxtLink :to="nextTo" class="btn btn--link">{{ t('lesson.nextAnyway') }}</NuxtLink>
-      </template>
-      <template v-else>
+            <template v-else>
         <NuxtLink :to="nextTo" class="btn btn--primary" aria-keyshortcuts="Enter">{{ nextLabel }}<KeyHint k="Enter" /></NuxtLink>
         <NuxtLink :to="localePath(`/lessons/${unit.id}`)" class="btn">{{ t('lesson.backTo', { unit: unitName(unit) }) }}</NuxtLink>
       </template>
     </p>
+    <!-- Loaded only after a set's last lesson (the word lists aren't needed anywhere else in a lesson). -->
+    <LazyReadNowWords v-if="setLast" :unit-id="unit.id" />
     <p v-if="backedUp" class="complete__backup"><span aria-hidden="true">✓</span> {{ t('progressFile.backupUpdated') }}</p>
     <SaveCard v-if="unitEnd" reason="unit" />
     <SaveCard v-else-if="firstLesson" reason="safariFirst" />

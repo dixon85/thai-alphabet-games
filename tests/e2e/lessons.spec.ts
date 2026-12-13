@@ -111,7 +111,8 @@ test('every unit topic fits in two lines, in lesson order, with the next item sh
   await expect(page.locator('.units__next')).toHaveText('อา')
 
   const topics = page.locator('.units__topic')
-  await expect(topics.nth(1)).toHaveText(/^ก อา ข ค ง จ อะ$/)
+  // After the introduction and Keyboard basics.
+  await expect(topics.nth(2)).toHaveText(/^ก อา ข ค ง จ อะ$/)
   const clipped = await topics.evaluateAll(els => els
     .filter(el => el.scrollHeight > el.clientHeight + 1)
     .map(el => el.textContent))

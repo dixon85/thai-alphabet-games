@@ -5,7 +5,6 @@
 const props = withDefaults(defineProps<{ label?: string, guardMs?: number }>(), { label: undefined, guardMs: 600 })
 const emit = defineEmits<{ next: [] }>()
 const { t } = useI18n()
-const shortcutsOn = useShortcutsOn()
 const button = ref<HTMLButtonElement | null>(null)
 
 let readyAt = 0
@@ -33,7 +32,7 @@ onMounted(() => {
 <template>
   <span class="next">
     <button ref="button" type="button" class="btn btn--primary" aria-keyshortcuts="Enter" @click="go">{{ label ?? t('gameUi.next') }}</button>
-    <span v-if="shortcutsOn" class="next__hint">{{ t('gameUi.anyKey') }}</span>
+    <KeysOnly class="next__hint">{{ t('gameUi.anyKey') }}</KeysOnly>
   </span>
 </template>
 
@@ -47,11 +46,6 @@ onMounted(() => {
   &__hint {
     color: var(--muted);
     font-size: $text-sm;
-
-    // Only useful with a physical keyboard.
-    @media (pointer: coarse) {
-      display: none;
-    }
   }
 }
 </style>

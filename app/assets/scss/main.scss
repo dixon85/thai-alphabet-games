@@ -287,7 +287,7 @@ fieldset {
 
 // Coach tips (Stage 6.3): the part of the card a tip is about, outlined (not by colour alone: a thick ring),
 // and room under the page so each part can scroll above the tip panel fixed to the bottom of the screen.
-.coach-target {
+[data-coach-target] {
   border-radius: 8px;
   outline: 3px solid var(--accent);
   outline-offset: 4px;
@@ -295,4 +295,32 @@ fieldset {
 
 :root.coach-open .site-main {
   padding-bottom: 16rem;
+}
+
+// KeysOnly (Stage 6.4): keyboard-only hints. Before the app starts, by screen type; then by data-keys.
+.keys-only[data-keys='off'] {
+  display: none !important;
+}
+
+@media (pointer: coarse) {
+  .keys-only[data-keys='auto'] {
+    display: none !important;
+  }
+}
+
+// What's sounding now (Stage 6.4): a ring on the letter, vowel or word being played, by Play all or 🔊. A thick
+// outline, so it shows without colour; it pulses gently, and with reduced motion (system or Settings) the
+// animation is cut short by _a11y.scss and the outline stays still.
+.now-playing {
+  border-radius: 8px;
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  animation: now-playing-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes now-playing-pulse {
+  50% {
+    outline-offset: 6px;
+    outline-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
 }

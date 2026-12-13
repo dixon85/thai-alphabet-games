@@ -7,11 +7,12 @@ import type { LessonRef, Unit } from '#shared/types/content'
 export const conceptIds = [
   'final_sounds',
   'live_dead',
+  'tone_rules',
   'mai_ek',
   'mai_tho',
-  'mai_tri',
-  'mai_chattawa',
+  'rare_marks',
   'leading_h',
+  'hidden_vowels',
 ] as const
 
 export type ConceptId = (typeof conceptIds)[number]
@@ -19,23 +20,55 @@ export type ConceptId = (typeof conceptIds)[number]
 /** Keyboard basics: touch-typing home position before the first letters (optional; recommended on computers). */
 export const keyboardLessons = ['home-position', 'reach', 'first-words'] as const
 
+/** The introduction: six ungraded screens on how Thai writing works, before Keyboard basics (Stage 6.4). */
+export const introLessons = ['how-thai-works'] as const
+
+/**
+ * Lessons renamed or merged, old id → new id (Stage 6.4: Mai tri and Mai chattawa became one lesson, The rare
+ * tone marks). Saved progress is read through this map, in browser storage and in loaded files alike
+ * (app/utils/progressFile.ts), so a lesson done under an old id stays done. Renaming in place needs no schema
+ * version: an old id is never written again, and reading a new id through the map changes nothing.
+ */
+export const lessonRenames: Readonly<Record<string, string>> = {
+  'concept-3/mai_tri': 'concept-3/rare_marks',
+  'concept-3/mai_chattawa': 'concept-3/rare_marks',
+}
+
 export const units: readonly Unit[] = [
-  { id: 'keyboard', kind: 'keyboard', number: 0, letters: [], vowels: [], concepts: [], rare: false, toneRules: 0, lessons: [...keyboardLessons] },
-  { id: 'set-1', kind: 'set', number: 1, letters: ['ko_kai', 'kho_khai', 'kho_khwai', 'ngo_ngu', 'cho_chan'], vowels: ['sara_aa', 'sara_a'], concepts: [], rare: false, toneRules: 0 },
-  { id: 'set-2', kind: 'set', number: 2, letters: ['cho_ching', 'cho_chang', 'so_so', 'yo_ying', 'no_nen'], vowels: ['sara_ii', 'sara_i'], concepts: [], rare: false, toneRules: 0 },
-  { id: 'set-3', kind: 'set', number: 3, letters: ['do_dek', 'to_tao', 'tho_thung', 'tho_thahan', 'tho_thong'], vowels: ['sara_uu', 'sara_u'], concepts: [], rare: false, toneRules: 0 },
-  { id: 'set-4', kind: 'set', number: 4, letters: ['no_nu', 'bo_baimai', 'po_pla', 'pho_phueng', 'fo_fa'], vowels: ['sara_uue', 'sara_ue'], concepts: [], rare: false, toneRules: 0 },
-  { id: 'set-5', kind: 'set', number: 5, letters: ['pho_phan', 'fo_fan', 'pho_samphao', 'mo_ma', 'yo_yak'], vowels: ['sara_ee', 'sara_e'], concepts: [], rare: false, toneRules: 0 },
-  { id: 'concept-1', kind: 'concept', number: 6, letters: [], vowels: [], concepts: ['final_sounds', 'live_dead'], rare: false, toneRules: 1 },
-  { id: 'set-6', kind: 'set', number: 7, letters: ['ro_ruea', 'lo_ling', 'wo_waen', 'so_sala', 'so_ruesi'], vowels: ['sara_aae', 'sara_ae'], concepts: [], rare: false, toneRules: 1 },
-  { id: 'concept-2', kind: 'concept', number: 8, letters: [], vowels: [], concepts: ['mai_ek', 'mai_tho'], rare: false, toneRules: 2 },
-  { id: 'set-7', kind: 'set', number: 9, letters: ['so_suea', 'ho_hip', 'o_ang', 'ho_nokhuk'], vowels: ['sara_oo', 'sara_o'], concepts: [], rare: false, toneRules: 2 },
-  { id: 'concept-3', kind: 'concept', number: 10, letters: [], vowels: [], concepts: ['mai_tri', 'mai_chattawa', 'leading_h'], rare: false, toneRules: 3 },
-  { id: 'set-8', kind: 'set', number: 11, letters: ['kho_khuat', 'kho_khon', 'kho_rakhang', 'cho_choe', 'do_chada'], vowels: ['sara_aaw', 'sara_aw'], concepts: [], rare: true, toneRules: 3 },
-  { id: 'set-9', kind: 'set', number: 12, letters: ['to_patak', 'tho_than', 'tho_montho', 'tho_phuthao', 'lo_chula'], vowels: ['sara_ooe', 'sara_oe'], concepts: [], rare: true, toneRules: 3 },
-  { id: 'vowels-a', kind: 'vowelSet', number: 13, letters: [], vowels: ['sara_iia', 'sara_ia', 'sara_uuea', 'sara_uea', 'sara_uua', 'sara_ua'], concepts: [], rare: false, toneRules: 3 },
-  { id: 'vowels-b', kind: 'vowelSet', number: 14, letters: [], vowels: ['sara_am', 'sara_ai_maimuan', 'sara_ai_maimalai', 'sara_ao', 'ru', 'ruu'], concepts: [], rare: false, toneRules: 3 },
+  { id: 'intro', kind: 'intro', number: 0, letters: [], vowels: [], concepts: [], rare: false, toneRules: 0, lessons: [...introLessons] },
+  { id: 'keyboard', kind: 'keyboard', number: 1, letters: [], vowels: [], concepts: [], rare: false, toneRules: 0, lessons: [...keyboardLessons] },
+  { id: 'set-1', kind: 'set', number: 2, letters: ['ko_kai', 'kho_khai', 'kho_khwai', 'ngo_ngu', 'cho_chan'], vowels: ['sara_aa', 'sara_a'], concepts: [], rare: false, toneRules: 0 },
+  { id: 'set-2', kind: 'set', number: 3, letters: ['cho_ching', 'cho_chang', 'so_so', 'yo_ying', 'no_nen'], vowels: ['sara_ii', 'sara_i'], concepts: [], rare: false, toneRules: 0 },
+  { id: 'set-3', kind: 'set', number: 4, letters: ['do_dek', 'to_tao', 'tho_thung', 'tho_thahan', 'tho_thong'], vowels: ['sara_uu', 'sara_u'], concepts: [], rare: false, toneRules: 0 },
+  { id: 'set-4', kind: 'set', number: 5, letters: ['no_nu', 'bo_baimai', 'po_pla', 'pho_phueng', 'fo_fa'], vowels: ['sara_uue', 'sara_ue'], concepts: [], rare: false, toneRules: 0 },
+  { id: 'set-5', kind: 'set', number: 6, letters: ['pho_phan', 'fo_fan', 'pho_samphao', 'mo_ma', 'yo_yak'], vowels: ['sara_ee', 'sara_e'], concepts: [], rare: false, toneRules: 0 },
+  { id: 'concept-1', kind: 'concept', number: 7, letters: [], vowels: [], concepts: ['final_sounds', 'live_dead', 'tone_rules'], rare: false, toneRules: 1 },
+  { id: 'set-6', kind: 'set', number: 8, letters: ['ro_ruea', 'lo_ling', 'wo_waen', 'so_sala', 'so_ruesi'], vowels: ['sara_aae', 'sara_ae'], concepts: [], rare: false, toneRules: 1 },
+  { id: 'concept-2', kind: 'concept', number: 9, letters: [], vowels: [], concepts: ['mai_ek', 'mai_tho'], rare: false, toneRules: 2 },
+  { id: 'set-7', kind: 'set', number: 10, letters: ['so_suea', 'ho_hip', 'o_ang', 'ho_nokhuk'], vowels: ['sara_oo', 'sara_o'], concepts: [], rare: false, toneRules: 2 },
+  { id: 'concept-3', kind: 'concept', number: 11, letters: [], vowels: [], concepts: ['rare_marks', 'leading_h'], rare: false, toneRules: 3 },
+  { id: 'set-8', kind: 'set', number: 12, letters: ['kho_khuat', 'kho_khon', 'kho_rakhang', 'cho_choe', 'do_chada'], vowels: ['sara_aaw', 'sara_aw'], concepts: [], rare: true, toneRules: 3 },
+  { id: 'set-9', kind: 'set', number: 13, letters: ['to_patak', 'tho_than', 'tho_montho', 'tho_phuthao', 'lo_chula'], vowels: ['sara_ooe', 'sara_oe'], concepts: [], rare: true, toneRules: 3 },
+  { id: 'concept-4', kind: 'concept', number: 14, letters: [], vowels: [], concepts: ['hidden_vowels'], rare: false, toneRules: 3 },
+  { id: 'vowels-a', kind: 'vowelSet', number: 15, letters: [], vowels: ['sara_iia', 'sara_ia', 'sara_uuea', 'sara_uea', 'sara_uua', 'sara_ua'], concepts: [], rare: false, toneRules: 3 },
+  { id: 'vowels-b', kind: 'vowelSet', number: 16, letters: [], vowels: ['sara_am', 'sara_ai_maimuan', 'sara_ai_maimalai', 'sara_ao', 'ru', 'ruu'], concepts: [], rare: false, toneRules: 3 },
 ]
+
+/**
+ * Saved lesson records with renamed ids moved to their new ids. Two old lessons that became one keep the best
+ * of both: the higher accuracies, the first completion and the latest.
+ */
+export function renameLessons<T extends { accuracy: number, newItemAccuracy: number, firstAt: number, at: number }>(lessons: Readonly<Record<string, T>>): Record<string, T> {
+  const out: Record<string, T> = {}
+  for (const [oldId, record] of Object.entries(lessons)) {
+    const id = lessonRenames[oldId] ?? oldId
+    const had = out[id]
+    out[id] = had
+      ? { ...record, accuracy: Math.max(had.accuracy, record.accuracy), newItemAccuracy: Math.max(had.newItemAccuracy, record.newItemAccuracy), firstAt: Math.min(had.firstAt, record.firstAt), at: Math.max(had.at, record.at) }
+      : record
+  }
+  return out
+}
 
 export const unitById: ReadonlyMap<string, Unit> = new Map(units.map(u => [u.id, u]))
 
@@ -57,6 +90,7 @@ export function itemsTaughtThrough(unitId: string): { letters: string[], vowels:
  */
 export function lessonsOf(unit: Unit): LessonRef[] {
   const ref = (item: string, kind: LessonRef['kind']): LessonRef => ({ id: `${unit.id}/${item}`, unitId: unit.id, item, kind })
+  if (unit.kind === 'intro') return (unit.lessons ?? []).map(id => ref(id, 'intro'))
   if (unit.kind === 'keyboard') return (unit.lessons ?? []).map(id => ref(id, 'keyboard'))
   if (unit.kind === 'concept') return unit.concepts.map(id => ref(id, 'concept'))
   if (unit.kind === 'vowelSet') return unit.vowels.map(id => ref(id, 'vowel'))

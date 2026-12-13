@@ -26,7 +26,6 @@ const keys = computed(() => props.chars.map((char) => {
 const first = computed(() => keys.value[0])
 
 // Any key starts typing, like Next: after a 0.6 s guard, and that press isn't counted as a typed letter.
-const shortcutsOn = useShortcutsOn()
 let ready = false
 let guard: ReturnType<typeof setTimeout> | undefined
 useShortcuts({
@@ -55,7 +54,7 @@ onBeforeUnmount(() => clearTimeout(guard))
     <p v-else-if="first" class="find__thumbs">{{ t('lesson.findKeyThumbs') }}</p>
     <p class="game__actions">
       <button type="button" class="btn btn--primary" @click="typing = true">{{ t('lesson.findKeyStart') }}</button>
-      <span v-if="shortcutsOn" class="find__any">{{ t('lesson.findKeyAnyKey') }}</span>
+      <KeysOnly class="find__any">{{ t('lesson.findKeyAnyKey') }}</KeysOnly>
     </p>
   </LessonStage>
 </template>
@@ -82,10 +81,6 @@ onBeforeUnmount(() => clearTimeout(guard))
     display: block;
     color: var(--muted);
     font-size: $text-sm;
-
-    @media (pointer: coarse) {
-      display: none;
-    }
   }
 
   &__thumbs {

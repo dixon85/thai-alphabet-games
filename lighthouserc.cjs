@@ -11,7 +11,7 @@
 /** One page of each kind; a new kind of page belongs here. */
 const PAGES = [
   '/', '/about', '/settings', '/explore/letters', '/explore/letters/ko-kai', '/explore/vowels/sara-a',
-  '/lessons', '/lessons/set-1', '/lessons/set-1/ko_kai', '/games', '/games/sound-quiz', '/games/typing-dojo',
+  '/lessons', '/lessons/set-1', '/lessons/set-1/ko_kai', '/lessons/intro/how-thai-works', '/games', '/games/sound-quiz', '/games/typing-dojo',
 ]
 
 /** Pages kept out of search on purpose (noindex: Settings, a lesson's own page), so SEO isn't scored on them. */

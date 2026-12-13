@@ -78,7 +78,7 @@ useSwipe(toRef(() => props.swipeArea ?? null), { onLeft: () => go(nextPath()), o
       <span aria-hidden="true">→</span>
     </button>
 
-    <p class="pager__tip">{{ t('explore.arrowTip') }}</p>
+    <KeysOnly as="p" class="pager__tip">{{ t('explore.arrowTip') }}</KeysOnly>
     <p v-if="showSwipeTip" class="pager__tip pager__tip--touch">{{ t('explore.swipeTip') }}</p>
   </nav>
 </template>
@@ -114,11 +114,7 @@ useSwipe(toRef(() => props.swipeArea ?? null), { onLeft: () => go(nextPath()), o
     font-size: $text-sm;
     text-align: center;
 
-    // Arrow keys only help with a physical keyboard; swiping only with a touch screen.
-    @media (pointer: coarse) {
-      display: none;
-    }
-
+    // Arrow keys only help with a keyboard (KeysOnly); swiping only with a touch screen.
     &--touch {
       display: none;
 

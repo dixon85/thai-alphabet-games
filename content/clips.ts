@@ -4,7 +4,9 @@ import { recordableItems, spokenItemInfo, spokenText } from './audio'
 import { chantRoman, chants, chantText } from './chants'
 import { letterByChar } from './letters'
 import { phraseId, phraseRespellings } from './phrases'
-import { slideExamples } from './slides'
+import { introPhrases } from './intro'
+import { readNowWords } from './readNow'
+import { slideExamples, slideQuestions } from './slides'
 import { syllables } from './syllables'
 import { vowels } from './vowels'
 import { words } from './words'
@@ -32,6 +34,10 @@ export function phraseClips(): ClipInfo[] {
     ...words.map(w => ({ kind: 'word' as const, thai: w.thai, roman: w.roman })),
     ...vowels.flatMap(v => (v.examples ?? []).map(e => ({ kind: 'word' as const, thai: e.thai, roman: e.roman }))),
     ...Object.values(slideExamples).flat(2).map(e => ({ kind: 'word' as const, thai: e.thai, roman: e.roman })),
+    // "Work one out" words (a question with no romanisation isn't a word, so has nothing to say).
+    ...Object.values(slideQuestions).flatMap(Object.values).flat().filter(q => q.roman).map(q => ({ kind: 'word' as const, thai: q.thai, roman: q.roman })),
+    ...introPhrases.map(p => ({ kind: 'word' as const, thai: p.thai, roman: p.roman })),
+    ...Object.values(readNowWords).flat().map(w => ({ kind: 'word' as const, thai: w.thai, roman: w.roman })),
     ...syllables.map(s => ({ kind: 'syllable' as const, thai: s.thai, roman: s.roman })),
     ...(['mid', 'high', 'low'] as const).filter(cls => chants[cls]?.length).map(cls => ({ kind: 'chant' as const, thai: chantText(cls), roman: chantRoman(cls) })),
   ]

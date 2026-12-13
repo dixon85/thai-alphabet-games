@@ -88,6 +88,7 @@ export type LessonStep
   = | { kind: 'warmup', items: string[] }
     | { kind: 'card' }
     | { kind: 'slides' }
+    | { kind: 'intro' }
     | { kind: 'game', game: GameId, props: Record<string, unknown> }
     | { kind: 'quiz', format: 'shortLong' | 'finalSound', items: string[], count: number }
     | { kind: 'findKey', chars: string[] }
@@ -120,6 +121,8 @@ export function vowelChars(vowelId: string): string[] {
 /** A question count, or 1 when the pool is a single item: asking it again straight away tests nothing. */
 export const onceIfAlone = (pool: readonly string[], count: number) => (pool.length === 1 ? 1 : count)
 
+const CONCEPTS_WITHOUT_GAME: readonly string[] = ['live_dead', 'hidden_vowels']
+
 export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
   const rng = ctx.rng ?? Math.random
   const unit = unitById.get(lesson.unitId)!
@@ -132,7 +135,10 @@ export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
     if (warm.length) steps.push({ kind: 'warmup', items: warm })
   }
 
-  if (lesson.kind === 'keyboard') {
+  if (lesson.kind === 'intro') {
+    steps.push({ kind: 'intro' })
+  }
+  else if (lesson.kind === 'keyboard') {
     steps.push({ kind: 'slides' })
     steps.push({ kind: 'typing', text: keyboardDrill(lesson.item, rng) })
   }
@@ -143,7 +149,8 @@ export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
       const finals = before.letters.filter(id => letterById.get(id)?.final)
       steps.push({ kind: 'quiz', format: 'finalSound', items: finals, count: 6 })
     }
-    else {
+    // Live and dead, and hidden vowels, teach no tone rule of their own: their slides' questions are the practice.
+    else if (!CONCEPTS_WITHOUT_GAME.includes(lesson.item)) {
       const level = unit.toneRules as 1 | 2 | 3
       const pool = syllablePool(before.letters, level)
       if (pool.length >= 2) steps.push({ kind: 'game', game: 'tone-calculator', props: { pool, count: 4, level } })
@@ -331,7 +338,7 @@ export function placementResult(passed: ReadonlyMap<string, boolean>, lessonsDon
   const firstFailed = placementUnits.find(u => passed.get(u.id) !== true)
   let start: Unit | undefined
   for (const unit of units) {
-    if (unit.kind === 'keyboard') continue
+    if (unit.kind === 'keyboard' || unit.kind === 'intro') continue
     if (unit.kind === 'concept' && !lessonsOf(unit).every(l => lessonsDone.has(l.id))) {
       start = unit
       break
@@ -372,6 +379,10 @@ export function unitStatus(unit: Unit, s: PathState): UnitStatus {
 
 export type NextStep = { kind: 'lesson', lesson: LessonRef } | { kind: 'practice', unitId: string }
 
+/** Any lesson done beyond the introduction and Keyboard basics. */
+const startedLetters = (lessons: Readonly<Record<string, LessonRecord>>) =>
+  Object.keys(lessons).some(id => !id.startsWith('intro/') && !id.startsWith('keyboard/'))
+
 /**
  * The step the path recommends next: the first unfinished unit (after the placement start, skipping units
  * checked as known and, when asked, Keyboard basics), then its first unfinished lesson, or its set practice.
@@ -380,7 +391,10 @@ export function nextStep(s: PathState): NextStep | null {
   const startIndex = s.placement ? units.findIndex(u => u.id === s.placement!.startUnitId) : 0
   for (const [i, unit] of units.entries()) {
     if (unit.kind === 'keyboard' && s.skipKeyboard) continue
-    if (unit.kind !== 'keyboard' && i < startIndex) continue
+    // The introduction is for a new learner: not recommended after the placement check or once lessons with
+    // letters have begun (a learner who started before Stage 6.4 can still open it from the path).
+    if (unit.kind === 'intro' && (s.placement || startedLetters(s.lessons))) continue
+    if (unit.kind !== 'keyboard' && unit.kind !== 'intro' && i < startIndex) continue
     const status = unitStatus(unit, s)
     if (status === 'done' || status === 'checked') continue
     if (status === 'practice') return { kind: 'practice', unitId: unit.id }
@@ -388,13 +402,6 @@ export function nextStep(s: PathState): NextStep | null {
     if (lesson) return { kind: 'lesson', lesson }
   }
   return null
-}
-
-/** Lessons completed since local midnight (for the break suggestion after three). */
-export function lessonsToday(lessons: Readonly<Record<string, LessonRecord>>, now: number): number {
-  const midnight = new Date(now)
-  midnight.setHours(0, 0, 0, 0)
-  return Object.values(lessons).filter(l => l.at >= midnight.getTime()).length
 }
 
 /**

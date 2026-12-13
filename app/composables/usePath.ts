@@ -23,6 +23,7 @@ export function usePathNames() {
   function unitName(unit: Unit): string {
     const n = unit.id.split('-')[1] ?? ''
     switch (unit.kind) {
+      case 'intro': return t('lessons.unit.intro')
       case 'keyboard': return t('lessons.unit.keyboard')
       case 'set': return t('lessons.unit.set', { n })
       case 'concept': return t('lessons.unit.concept', { n })
@@ -32,6 +33,7 @@ export function usePathNames() {
 
   /** What a unit teaches, in a few words: its letters and vowels, or its concepts. */
   function unitTopic(unit: Unit): string {
+    if (unit.kind === 'intro') return t('lessons.unit.introTopic')
     if (unit.kind === 'keyboard') return t('lessons.unit.keyboardTopic')
     if (unit.kind === 'concept') return unit.concepts.map(c => t(`content.concept.${c}.title`)).join(', ')
     return itemsInLessonOrder(unit).map(id => letterById.get(id)?.char ?? vowelById.get(id)!.form).join(' ')
@@ -49,6 +51,7 @@ export function usePathNames() {
       }
       case 'concept': return t(`content.concept.${lesson.item as (typeof conceptIds)[number]}.title`)
       case 'keyboard': return t(`lessons.keyboard.${lesson.item}`)
+      case 'intro': return t(`lessons.intro.${lesson.item}`)
     }
   }
 

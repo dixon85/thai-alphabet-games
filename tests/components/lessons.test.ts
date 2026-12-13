@@ -48,12 +48,12 @@ describe('LessonComplete', () => {
     expect(w.emitted('practise')).toHaveLength(1)
   })
 
-  it('suggests a break after three lessons today, with Next lesson anyway', async () => {
+  it('mid-set, goes on to the next lesson however many were done today (Stage 6.4: no break note)', async () => {
     const progress = useProgressStore()
-    for (const id of ['set-1/ko_kai', 'set-1/sara_aa', 'set-1/kho_khai']) progress.completeLesson(id, 1, 1)
+    for (const id of ['set-1/ko_kai', 'set-1/sara_aa', 'set-1/kho_khai', 'set-1/kho_khwai']) progress.completeLesson(id, 1, 1)
     const w = await mountSuspended(LessonComplete, { props: { lesson, accuracy: 0.9, newItemAccuracy: 0.9 } })
-    expect(nameOf(w.find('.btn--primary'))).toBe('Practise')
-    expect(w.text()).toContain('Next lesson anyway')
+    expect(nameOf(w.find('.btn--primary'))).toBe('Next lesson')
+    expect(w.text()).not.toMatch(/lessons today|break/)
     progress.reset()
   })
 
@@ -69,8 +69,6 @@ describe('LessonComplete', () => {
     const last = lessonById.get('set-1/sara_a')!
     const w = await mountSuspended(LessonComplete, { props: { lesson: last, accuracy: 0.9, newItemAccuracy: 0.9 } })
     expect(w.text()).toContain('a good place to stop')
-    // Before the three-lessons break note, which it replaces.
-    expect(w.text()).not.toContain('lessons today')
     const primary = w.find('.btn--primary')
     expect(nameOf(primary)).toBe('Done for today')
     expect(primary.attributes('href')).toBe('/lessons/set-1')

@@ -60,7 +60,7 @@ function stateOf(id: string): 'right' | 'wrong' | null {
       :aria-disabled="answered"
       @click="choose(o.id)"
     >
-      <kbd class="option__key" aria-hidden="true">{{ i + 1 }}</kbd>
+      <KeysOnly as="kbd" class="option__key" aria-hidden="true">{{ i + 1 }}</KeysOnly>
       <span class="option__body">
         <ThaiText v-if="o.thai" class="option__thai">{{ o.thai }}</ThaiText>
         <span v-if="o.label" class="option__label">{{ o.label }}</span>
@@ -136,12 +136,9 @@ function stateOf(id: string): 'right' | 'wrong' | null {
     font-weight: 600;
   }
 
-  // Number-key hints only help with a physical keyboard.
+  // Number-key hints only help with a keyboard (KeysOnly: from the start on a computer, after a key press on a
+  // tablet; not by screen width, which hid them in a narrow desktop window and showed nothing on a tablet).
   &__key {
-    @include below($breakpoint-md) {
-      display: none;
-    }
-
     flex: none;
     min-width: 1.75rem;
     padding: 0 $space-1;

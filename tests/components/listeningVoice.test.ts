@@ -34,13 +34,21 @@ describe('ListeningQuiz keys', () => {
     for (const id of pool) recorded.add(id)
     const played: string[] = []
     vi.stubGlobal('Audio', class {
+      paused = true
+      ended = false
       constructor(public src: string) {}
       play() {
         played.push(this.src)
+        this.paused = false
         return Promise.resolve()
       }
 
-      pause() {}
+      pause() {
+        this.paused = true
+      }
+
+      // The app waits for the clip's end (Stage 6.4: the ring on what's playing, Play all).
+      addEventListener() {}
     })
     useSettingsStore().update({ keepSpeakersAwake: false })
     const w = await mountSuspended(ListeningQuiz, { props: { pool, mode: 'lesson', count: 3 } })

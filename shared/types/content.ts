@@ -58,7 +58,7 @@ export interface Word {
   roman: string
 }
 
-export type UnitKind = 'keyboard' | 'set' | 'concept' | 'vowelSet'
+export type UnitKind = 'intro' | 'keyboard' | 'set' | 'concept' | 'vowelSet'
 
 /** How much of the tone system a unit has taught: 0 none, 1 unmarked syllables, 2 adds ่ ้, 3 complete. */
 export type ToneRuleLevel = 0 | 1 | 2 | 3
@@ -76,11 +76,11 @@ export interface Unit {
   rare: boolean
   /** Tone rules available after completing this unit. */
   toneRules: ToneRuleLevel
-  /** Lesson ids of a unit that isn't built from letters, vowels or concepts (Keyboard basics). */
+  /** Lesson ids of a unit that isn't built from letters, vowels or concepts (the introduction, Keyboard basics). */
   lessons?: string[]
 }
 
-export type LessonKind = 'letter' | 'vowel' | 'concept' | 'keyboard'
+export type LessonKind = 'letter' | 'vowel' | 'concept' | 'keyboard' | 'intro'
 
 /** One lesson of the path: a letter, a vowel, a concept or a keyboard step, within its unit. */
 export interface LessonRef {

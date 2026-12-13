@@ -22,7 +22,8 @@
     "games": "Games",
     "settings": "Settings",
     "menu": "Menu",
-    "lessons": "Lessons"
+    "lessons": "Lessons",
+    "howThaiWorks": "How Thai writing works"
   },
   "home": {
     "title": "@:{'site.name'}: learn to read and type Thai",
@@ -260,7 +261,17 @@
     "showKeyboard": "Show on keyboard",
     "hideKeyboard": "Hide keyboard",
     "silentShort": "Silent",
-    "noFinalShort": "None"
+    "noFinalShort": "None",
+    "family": {
+      "label": "Sounds like",
+      "place2": "second",
+      "place3": "third",
+      "nth": "The {nth} {sound}: it sounds like {chars}. Thai tells them apart by name: this is {name}.",
+      "joins": "It joins the {sound} family: {chars}. Thai tells them apart by name: this is {name}.",
+      "isClass": "{chars} is {cls}",
+      "areClass": "{chars} are {cls}",
+      "classes": "Same sound, different class: {list}, so the same syllable can take a different tone."
+    }
   },
   "vowelCard": {
     "sound": "Sound",
@@ -380,11 +391,14 @@
       "lede": "See a letter and pick its name, or the other way round. Four difficulty levels, from common letters to all 44.",
       "howTo": "You'll get 10 questions, one at a time: match each letter to its name, or each name to its letter.",
       "howToPlay": [
-        "Each round has 10 questions. Choose an answer with a click, a tap or the number keys.",
-        "A right answer moves on by itself. After a wrong one, read the correct answer, hear it with 🔊, then press any key or Next.",
+        "Each round has 10 questions. Choose an answer with a click or a tap.",
+        "A right answer moves on by itself. After a wrong one, read the correct answer, hear it with 🔊, then choose Next.",
         "Easy and Medium show a letter to name. Hard and Expert turn it around: you see the name and find the letter.",
         "Look-alike letters, such as ด and ต, are offered side by side from Medium up.",
         "Your best score is saved for each difficulty."
+      ],
+      "howToPlayKeys": [
+        "With a keyboard, the number keys answer, and after a wrong answer any key moves on."
       ],
       "levels": {
         "easy": "See a letter, pick its name from 3. Common letters only.",
@@ -402,9 +416,12 @@
       "howTo": "You'll hear 10 letters, one at a time. Pick the letter you heard.",
       "howToPlay": [
         "Press Start and the first letter is read aloud. Press Play again to hear it as often as you like.",
-        "Answer with a click, a tap or the number keys. Letters that sound the same are never offered together.",
+        "Answer with a click or a tap. Letters that sound the same are never offered together.",
         "Easy and Medium say the full name with its picture word; Hard and Expert say only the sound.",
         "Letters are read by your device's Thai voice until native-speaker recordings are added. If you hear nothing, see how to add a Thai voice."
+      ],
+      "howToPlayKeys": [
+        "With a keyboard, the number keys answer, and R plays the name again."
       ],
       "levels": {
         "easy": "Hear the full name (กอ ไก่), pick the letter from 3.",
@@ -421,9 +438,12 @@
       "lede": "Every consonant is mid, high or low class, and the class decides a syllable's tone. Learn the two chants Thai children use to remember them.",
       "howTo": "Sort each letter into mid, high or low class.",
       "howToPlay": [
-        "Answer with the buttons or the keys 1 to 3. The shapes ● ▲ ▼ match the class badges used across the site.",
+        "Answer with the buttons. The shapes ● ▲ ▼ match the class badges used across the site.",
         "After a wrong answer you'll see the chant for the right class, with the letter's word highlighted, and can hear the letter and the chant.",
         "Easy and Medium are untimed. Hard and Expert are against the clock."
+      ],
+      "howToPlayKeys": [
+        "With a keyboard, the keys 1 to 3 answer."
       ],
       "levels": {
         "easy": "10 common letters, untimed.",
@@ -460,10 +480,13 @@
       "lede": "Each vowel is written around a consonant. Pick its sound and whether it is short or long.",
       "howTo": "You'll see 10 vowels written around a consonant. Pick each one's sound and length.",
       "howToPlay": [
-        "Answer with a click, a tap or the number keys. Each choice gives the sound and whether it is short or long.",
+        "Answer with a click or a tap. Each choice gives the sound and whether it is short or long.",
         "From Hard up, the vowel's short or long partner is always offered, so you have to tell them apart.",
         "Expert writes the vowels on different consonants instead of ก, as in real words.",
         "Open the Vowel Explorer to see where each vowel is written around its consonant."
+      ],
+      "howToPlayKeys": [
+        "With a keyboard, the number keys answer."
       ],
       "levels": {
         "easy": "Long vowels only, pick from 3.",
@@ -480,9 +503,12 @@
       "lede": "Find each letter's picture word. Every card is a button, so you can play with a keyboard too.",
       "howTo": "Turn over two cards at a time. Match each letter with its picture word in as few moves as you can.",
       "howToPlay": [
-        "Every card is a button: click, tap, or use Tab and Enter.",
+        "Every card is a button: click or tap it to turn it over.",
         "A matching pair stays face up. Two that don't match turn back over.",
         "Each level adds pairs; Expert pairs each letter with its romanised name instead of its picture. Fewer moves is a better score."
+      ],
+      "howToPlayKeysAlways": [
+        "With a keyboard, move to a card with Tab and turn it over with Enter."
       ],
       "levels": {
         "easy": "6 pairs: letters and pictures.",
@@ -535,7 +561,10 @@
         "Hard and Expert are challenges: letters speed up as you go and you have 3 lives; each letter that lands costs one. Letters in a row build a combo (×2, ×3…) worth more points; a wrong key resets it.",
         "Letters take the same time to fall on every screen, so scores compare fairly between a phone and a computer.",
         "Bests are kept for each level, separately for typing on a keyboard and tapping the screen.",
-        "Press Esc or Pause to pause, restart or quit."
+        "Press Pause to pause, restart or quit."
+      ],
+      "howToPlayKeysAlways": [
+        "With a keyboard, Esc pauses too."
       ],
       "levels": {
         "easy": "Calm: letters wait at the bottom. Home-row keys, with key hints.",
@@ -707,6 +736,8 @@
     "hearSentence": "Hear the whole sentence",
     "hint": "Next: {char}, press {key}",
     "hintSpace": "Next: press {key}",
+    "hintTouch": "Next: {char}",
+    "hintSpaceTouch": "Next: a space",
     "wpm": "WPM",
     "accuracy": "Accuracy",
     "progress": "Progress",
@@ -723,6 +754,7 @@
     "bestAt": "Your best in {lesson}: {best} WPM",
     "bestNeedsAccuracy": "Bests count from 90% accuracy.",
     "fixMistake": "Wrong key. Press Backspace to delete it.",
+    "fixMistakeTouch": "Wrong key. Tap ⌫ to delete it.",
     "bestLabel": "{lesson}, {level} ({input})",
     "keyNamesUs": "Key names are for a US or UK keyboard.",
     "keyNamesChange": "Choose your keyboard in Settings",
@@ -805,7 +837,7 @@
     "keepAwake": "Keep speakers awake",
     "keepAwakeHint": "Stops the start of sounds being cut off on some monitors and Bluetooth headphones. Plays a tone too low to hear while a page with sound is open, so your browser may show a sound icon on the tab.",
     "progress": "Reset progress",
-    "resetHelp": "This deletes your saved progress and best scores in this browser. Save a progress file first if you might want them back. Type “{word}” to confirm.",
+    "resetHelp": "This deletes your saved progress and best scores in this browser, and the tips show again as for a new learner. Your settings are kept. Save a progress file first if you might want your progress back. Type “{word}” to confirm.",
     "resetLabel": "Type “{word}” to confirm",
     "resetWord": "reset",
     "reset": "Reset progress",
@@ -947,12 +979,12 @@
     "practiseNote": "{item} needs a little more practice before you move on.",
     "practiseAgain": "Practise {item} again",
     "nextLesson": "Next lesson",
-    "breakNote": "That's {n} lessons today. Letters stick better with a break: practise what you know, or come back later.",
     "stopNote": "That's every lesson in {unit}: a good place to stop for today. New letters settle while you sleep, so do the set practice tomorrow. After a break, it shows what has really stuck.",
     "practiceNow": "Set practice now",
+    "tipsOff": "Tips are off.",
+    "tipsOffLink": "Show tips again in Settings",
     "practise": "Practise",
     "doneToday": "Done for today",
-    "nextAnyway": "Next lesson anyway",
     "backTo": "Back to {unit}",
     "cardKeys": "R to listen · Enter to continue",
     "findKeyAnyKey": "or press any key",
@@ -1029,7 +1061,9 @@
       "keyboardTopic": "Touch typing: home position and finger colours",
       "set": "Set {n}",
       "concept": "Concept {n}",
-      "vowelSet": "Vowel set {n}"
+      "vowelSet": "Vowel set {n}",
+      "intro": "How Thai writing works",
+      "introTopic": "Letter names, vowels, tones and classes, in six short screens"
     },
     "keyboard": {
       "home-position": "Home position",
@@ -1083,46 +1117,61 @@
     "practiceNext": "Set practice next",
     "resumeShort": "Resume",
     "haveFile": "Learning on another device too? Bring your progress here with a progress file:",
-    "loadFile": "Load a progress file"
+    "loadFile": "Load a progress file",
+    "intro": {
+      "how-thai-works": "How Thai writing works"
+    }
   },
   "lessonSlides": {
     "concept": {
       "final_sounds": [
         {
-          "title": "Only 8 final sounds",
-          "body": "At the end of a syllable, Thai consonants collapse into just 8 sounds: k, t, p, ng, n, m, y and w. Many letters share each one."
+          "title": "Only eight sounds at the end",
+          "body": "At the end of a syllable, Thai has just eight sounds: k, t, p, ng, n, m, y and w. That's why many letters change sound when they come last."
         },
         {
-          "title": "Stops: k, t, p",
-          "body": "Final k, t and p are cut short: the mouth closes but doesn't release the sound. ก ข ค end as k; ด ต จ ช ส end as t; บ ป พ ฟ end as p.",
+          "title": "k, t and p are cut short",
+          "body": "The mouth closes but no air comes out.",
           "notes": [
-            "ends as k",
-            "ends as t",
-            "ends as p"
+            "much",
+            "baht",
+            "picture"
           ]
         },
         {
-          "title": "Sonorants: ng, n, m, y, w",
-          "body": "These keep sounding. ร ล ญ ณ all end as n, not as their starting sound.",
+          "title": "Many letters end as t or p",
+          "body": "จ ช ซ ด ต ถ ท ธ end as t, and บ ป พ ฟ ภ end as p. ด starts ดี as d, but ends ขาด as t.",
           "notes": [
-            "ends as ng",
-            "ends as m",
-            "ร ends as n"
+            "good: starts with d",
+            "torn: ends with t"
           ]
+        },
+        {
+          "title": "n, ng, m, y and w keep sounding",
+          "body": "These endings can be held. ญ and ณ end as n.",
+          "notes": [
+            "work",
+            "guard",
+            "merit: ญ ends as n"
+          ]
+        },
+        {
+          "title": "Work one out",
+          "body": "How does each word end: k, t or p?"
         }
       ],
       "live_dead": [
         {
-          "title": "Live syllables",
-          "body": "A syllable is live if it ends in a long vowel, or in ng, n, m, y or w. It can be sung.",
+          "title": "Live syllables can be held",
+          "body": "A syllable is live if it ends in a long vowel or in ng, n, m, y or w: you could sing it.",
           "notes": [
             "long vowel",
             "ends in n"
           ]
         },
         {
-          "title": "Dead syllables",
-          "body": "A syllable is dead if it ends in a short vowel, or in k, t or p. It stops abruptly.",
+          "title": "Dead syllables stop short",
+          "body": "A syllable is dead if it ends in a short vowel or in k, t or p.",
           "notes": [
             "short vowel",
             "ends in k"
@@ -1130,102 +1179,277 @@
         },
         {
           "title": "Why it matters",
-          "body": "With no tone mark, the class and whether a syllable is live or dead decide its tone. Mid live: mid tone. High live: rising. Low live: mid. Any class dead: low, except low class, which goes high (short) or falling (long).",
+          "body": "With no tone mark, live or dead is one of the two things that decide the tone. The other is the class. Same start, different ending, different tone:",
           "notes": [
-            "mid, live: mid",
-            "high, live: rising",
-            "low, dead short: high"
+            "leg: live",
+            "torn: dead"
+          ]
+        },
+        {
+          "title": "Work one out",
+          "body": "Live or dead?"
+        }
+      ],
+      "tone_rules": [
+        {
+          "title": "Mid class: live is mid, dead is low",
+          "body": "With no tone mark, a mid class syllable is mid when it's live and low when it's dead.",
+          "notes": [
+            "eye: live, mid",
+            "fierce: dead, low"
+          ]
+        },
+        {
+          "title": "High class: live is rising, dead is low",
+          "body": "A high class syllable rises when it's live and is low when it's dead.",
+          "notes": [
+            "leg: live, rising",
+            "torn: dead, low"
+          ]
+        },
+        {
+          "title": "Low class: live is mid; dead depends on the vowel",
+          "body": "A live low class syllable is mid. A dead one is high with a short vowel and falling with a long one.",
+          "notes": [
+            "stuck: live, mid",
+            "a softener: short, high",
+            "much: long, falling"
+          ]
+        },
+        {
+          "title": "The rule card",
+          "body": "One table to come back to.",
+          "table": {
+            "head": [
+              "Class",
+              "Live",
+              "Dead, short vowel",
+              "Dead, long vowel"
+            ],
+            "rows": [
+              [
+                "Mid",
+                "mid",
+                "low",
+                "low"
+              ],
+              [
+                "High",
+                "rising",
+                "low",
+                "low"
+              ],
+              [
+                "Low",
+                "mid",
+                "high",
+                "falling"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Work one out",
+          "body": "The class and ending are shown: pick the tone.",
+          "hints": [
+            "high, live",
+            "mid, dead",
+            "low, dead, long vowel"
           ]
         }
       ],
       "mai_ek": [
         {
           "title": "Mai ek ◌่",
-          "body": "The first tone mark sits above the consonant (or above its vowel mark)."
-        },
-        {
-          "title": "Mid and high class + mai ek",
-          "body": "Mid and high class letters with mai ek take a low tone.",
+          "body": "The first tone mark sits above the consonant, or above its vowel when the vowel is written above too. With a mark, only the class decides the tone.",
           "notes": [
-            "mid: low",
-            "high: low"
+            "forest"
           ]
         },
         {
-          "title": "Low class + mai ek",
+          "title": "Mid and high class + mai ek: low",
+          "body": "Mid and high class letters with mai ek take a low tone.",
+          "notes": [
+            "forest: mid",
+            "galangal: high"
+          ]
+        },
+        {
+          "title": "Low class + mai ek: falling",
           "body": "Low class letters with mai ek take a falling tone.",
           "notes": [
-            "father",
-            "mother"
+            "mother",
+            "value"
+          ]
+        },
+        {
+          "title": "The mark makes a new word",
+          "body": "Listen to each pair: the same letters, with and without mai ek.",
+          "notes": [
+            "throw",
+            "forest",
+            "stuck",
+            "value"
+          ]
+        },
+        {
+          "title": "Work one out",
+          "body": "Pick the tone.",
+          "hints": [
+            "mid class",
+            "high class",
+            "low class"
           ]
         }
       ],
       "mai_tho": [
         {
           "title": "Mai tho ◌้",
-          "body": "The second tone mark looks like a small 2 above the consonant."
-        },
-        {
-          "title": "Mid and high class + mai tho",
-          "body": "Mid and high class letters with mai tho take a falling tone.",
+          "body": "The second tone mark looks like a small 2 above the consonant.",
           "notes": [
-            "mid: falling",
-            "high: falling"
+            "house"
           ]
         },
         {
-          "title": "Low class + mai tho",
+          "title": "Mid and high class + mai tho: falling",
+          "body": "Mid and high class letters with mai tho take a falling tone.",
+          "notes": [
+            "house: mid",
+            "rice: high"
+          ]
+        },
+        {
+          "title": "Low class + mai tho: high",
           "body": "Low class letters with mai tho take a high tone.",
           "notes": [
             "horse",
-            "water"
+            "elephant"
+          ]
+        },
+        {
+          "title": "Five tones, one syllable",
+          "body": "The kaa words from the introduction. Now you can work out each tone.",
+          "hints": [
+            "low class, live",
+            "high class, mai ek",
+            "low class, mai ek",
+            "low class, mai tho",
+            "high class, live"
+          ]
+        },
+        {
+          "title": "How fluent readers do it",
+          "body": "You now have rules for most syllables. Fluent readers don't work them out each time: they know common words on sight, as you read “the” without sounding it out. The rules are for new words, and with practice you'll need them less."
+        },
+        {
+          "title": "Work one out",
+          "body": "Pick the tone.",
+          "hints": [
+            "mid class",
+            "low class",
+            "low class"
           ]
         }
       ],
-      "mai_tri": [
+      "rare_marks": [
         {
-          "title": "Mai tri ◌๊",
-          "body": "Used only with mid class letters, and always gives a high tone. It is rare, mostly in loanwords and sounds.",
+          "title": "Mai tri ◌๊: always high",
+          "body": "Mai tri is used only with mid class letters, and always gives a high tone.",
           "notes": [
             "table",
-            "tap"
+            "a friendly “yes”"
           ]
-        }
-      ],
-      "mai_chattawa": [
+        },
         {
-          "title": "Mai chattawa ◌๋",
-          "body": "Used only with mid class letters, and always gives a rising tone. Also rare.",
+          "title": "Mai chattawa ◌๋: always rising",
+          "body": "Mai chattawa is used only with mid class letters, and always gives a rising tone.",
           "notes": [
-            "a sweet \"yes?\"",
-            "ticket"
+            "a sweet “yes?”",
+            "chic"
+          ]
+        },
+        {
+          "title": "Why only mid class uses them",
+          "body": "Mid class letters can't reach high or rising any other way, so these two marks fill the gap. They're rare: mostly in loanwords, names and sounds."
+        },
+        {
+          "title": "Work one out",
+          "body": "Pick the answer.",
+          "hints": [
+            "mid class + mai tri: which tone?",
+            "Could ข take mai tri?"
           ]
         }
       ],
       "leading_h": [
         {
-          "title": "A silent ห in front",
-          "body": "Low class letters with no high class partner (ง ญ น ม ย ร ล ว) borrow high class rules by writing a silent ห in front.",
+          "title": "The gap",
+          "body": "ง ญ น ม ย ร ล ว are low class, and no high class letter has their sounds. On their own they can't make a rising tone."
+        },
+        {
+          "title": "The fix: a silent ห",
+          "body": "Written in front, ห isn't said, but the syllable follows high class rules.",
           "notes": [
-            "mouse: rising",
-            "dog: rising"
+            "dog: rising",
+            "mouse: rising"
           ]
         },
         {
           "title": "It changes the tone, not the sound",
-          "body": "The ห isn't pronounced. The syllable follows high class rules, so with no mark a live syllable is rising.",
+          "body": "Listen to each pair. With a mark too, the syllable follows high class rules: หน้า is falling.",
           "notes": [
-            "many",
-            "woman"
+            "come",
+            "dog",
+            "rice field",
+            "thick",
+            "face"
           ]
         },
         {
-          "title": "อ in front of ย",
-          "body": "In four common words a silent อ in front of ย makes it follow mid class rules.",
+          "title": "A silent อ in front of ย",
+          "body": "In four common words, อ does the same job for mid class rules.",
           "notes": [
+            "don't",
             "to be at",
-            "don't"
+            "kind, way",
+            "to want"
           ]
+        },
+        {
+          "title": "Work one out",
+          "body": "Pick the tone."
+        }
+      ],
+      "hidden_vowels": [
+        {
+          "title": "Some vowels aren't written",
+          "body": "Two consonants with no vowel between them have a hidden short o.",
+          "notes": [
+            "person",
+            "wind",
+            "rain"
+          ]
+        },
+        {
+          "title": "A hidden a",
+          "body": "In some words a consonant on its own has a hidden short a, said quickly. These are best learnt word by word.",
+          "notes": [
+            "fun",
+            "well, comfortable"
+          ]
+        },
+        {
+          "title": "Two consonants at the start",
+          "body": "Some words start with two consonants said together, such as ปล, คร and กล. The first letter's class decides the tone.",
+          "notes": [
+            "fish",
+            "teacher",
+            "middle"
+          ]
+        },
+        {
+          "title": "Work one out",
+          "body": "How is each word said?"
         }
       ]
     },
@@ -1260,7 +1484,24 @@
           "body": "Now type real Thai words using only the home and top rows. Keep your fingers on their home keys between words."
         }
       ]
-    }
+    },
+    "answers": {
+      "k": "k",
+      "t": "t",
+      "p": "p",
+      "live": "Live",
+      "dead": "Dead",
+      "mid": "Mid",
+      "low": "Low",
+      "falling": "Falling",
+      "high": "High",
+      "rising": "Rising",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "right": "Right: {answer}.",
+    "wrong": "Not quite: it's {answer}.",
+    "answerLabel": "{word}: {answer}"
   },
   "clipReview": {
     "crumb": "Voice clips",
@@ -1503,7 +1744,8 @@
       },
       "name": {
         "title": "Its name",
-        "body": "{name}: the letter’s sound with “ɔɔ”, then its word. Several letters share a sound, and the word tells them apart. Press 🔊, or R, to hear it."
+        "body": "{name}: the letter’s sound with “ɔɔ”, then its word. Several letters share a sound, and the word tells them apart. Press 🔊 to hear it.",
+        "bodyKeys": "{name}: the letter’s sound with “ɔɔ”, then its word. Several letters share a sound, and the word tells them apart. Press 🔊, or R, to hear it."
       },
       "class": {
         "title": "Its class",
@@ -1525,7 +1767,8 @@
       },
       "name": {
         "title": "Its sound and length",
-        "body": "{roman}, {length}. Thai vowels come in short and long pairs, and the length can change a word’s meaning. Press 🔊, or R, to hear it."
+        "body": "{roman}, {length}. Thai vowels come in short and long pairs, and the length can change a word’s meaning. Press 🔊 to hear it.",
+        "bodyKeys": "{roman}, {length}. Thai vowels come in short and long pairs, and the length can change a word’s meaning. Press 🔊, or R, to hear it."
       },
       "position": {
         "title": "Where it’s written",
@@ -1533,8 +1776,107 @@
       },
       "examples": {
         "title": "Words to hear",
-        "body": "Tap a word to hear it, or Play all (R) to hear the vowel and each word in turn."
+        "body": "Tap a word to hear it, or Play all to hear the vowel and each word in turn.",
+        "bodyKeys": "Tap a word to hear it, or Play all (R) to hear the vowel and each word in turn."
       }
     }
+  },
+  "intro": {
+    "skip": "Skip the introduction",
+    "finish": "Finish",
+    "hear": "Hear {thai}, {roman}",
+    "endLine": "That's the start. Next comes Keyboard basics, or go straight to Set 1.",
+    "s1": {
+      "title": "44 letters, each with a name",
+      "lead": "Thai has 44 consonant letters. Two are no longer used, so you'll learn 42. Thai is written left to right, with no capital letters.",
+      "key": "Every letter has a name: its sound, then ɔɔ, then a word that starts with it.",
+      "rest": "ก is gɔɔ gài: g, ɔɔ, then gài (chicken).",
+      "do": "Tap each letter to hear its name."
+    },
+    "s2": {
+      "title": "Why the names matter",
+      "lead": "ข and ค both sound k.",
+      "key": "Thai tells sound-alike letters apart by their names:",
+      "rest": "ข is kɔ̌ɔ kài (egg) and ค is kɔɔ kwaai (buffalo). Thais spell words aloud this way. Several sounds have more than one letter; each card tells you when a letter shares its sound.",
+      "ask": "Which one is kɔɔ kwaai?",
+      "right": "Right: ค is kɔɔ kwaai, the buffalo.",
+      "wrong": "That's kɔ̌ɔ kài, the egg. Listen to both again."
+    },
+    "s3": {
+      "title": "Vowels go around the consonant",
+      "lead": "A vowel can be written after the consonant, before it, above it or below it.",
+      "key": "Wherever it's written, it's said after the consonant.",
+      "rest": "In charts, vowels are shown on อ, a stand-in letter that marks where the consonant goes: อา, เอ, อี, อุ.",
+      "do": "Drag each vowel onto ก, or tap a vowel and then ก.",
+      "doKeys": "With a keyboard, Tab to a vowel and press Enter to place it.",
+      "target": "{syllable}: put a vowel here",
+      "vowels": "Vowels",
+      "vowel": "Vowel {form}",
+      "placed": "{syllable}: {roman}"
+    },
+    "s4": {
+      "title": "Five tones",
+      "lead": "Thai has five tones: mid, low, falling, high and rising.",
+      "key": "The tone is part of the word: change it and you have a different word.",
+      "rest": "Here is one syllable, kaa, with each tone.",
+      "marks": "The mark over the vowel in the romanisation shows the tone; no mark means mid.",
+      "hearOne": "Hear one and guess the tone",
+      "another": "Hear another",
+      "ask": "Which tone was it?",
+      "right": "Right: {thai} {roman} is {tone}.",
+      "wrong": "Not that one. Listen again."
+    },
+    "s5": {
+      "title": "Every letter has a class",
+      "lead": "Each consonant is mid, high or low class, shown as a badge on its card.",
+      "key": "The class is one of the things that decide a syllable's tone.",
+      "rest": "ขา and คา have the same sounds, but ข is high class and ค is low, so ขา is kǎa (leg) and คา is kaa (stuck). You don't need the rules yet: short concept lessons teach them along the way.",
+      "do": "Tap each to hear the difference."
+    },
+    "s6": {
+      "title": "No spaces between words",
+      "lead": "Thai doesn't put spaces between words. A space marks the end of a phrase or sentence.",
+      "key": "Readers find the words because they know them,",
+      "rest": "and so will you.",
+      "do": "Tap the gaps to split this into its three words.",
+      "doKeys": "With a keyboard, Tab to a gap and press Enter to split it.",
+      "phrase": "ไปกินข้าว, written without spaces",
+      "gap": "Split between {a} and {b}",
+      "wrong": "Not a word break: try another gap.",
+      "meaning": "go, eat, rice (“go and eat”)"
+    },
+    "tones": {
+      "thai": "Thai",
+      "sound": "Sound",
+      "tone": "Tone",
+      "meaningHead": "Meaning",
+      "shape": {
+        "mid": "mid: level",
+        "low": "low: level, lower",
+        "falling": "falling: high, then down",
+        "high": "high: high, rising a little",
+        "rising": "rising: dips, then up"
+      },
+      "meaning": {
+        "mid": "stuck",
+        "low": "galangal",
+        "falling": "value",
+        "high": "to trade",
+        "rising": "leg"
+      }
+    }
+  },
+  "readNow": {
+    "heading": "Words you can read now",
+    "lead": "Every letter in these is one you know. Read each one, then tap to check.",
+    "all": "All your words ({n})"
+  },
+  "romanTip": {
+    "heading": "Try reading without the Latin letters?",
+    "body": "You know enough Thai now to read words like ดี and ทาง on their own. Hiding romanisation makes you read the Thai, and you can still tap any word to hear it.",
+    "hide": "Hide romanisation",
+    "notYet": "Not yet",
+    "done": "Romanisation is off. Turn it back on any time in Settings.",
+    "doneLink": "Romanisation setting"
   }
 }

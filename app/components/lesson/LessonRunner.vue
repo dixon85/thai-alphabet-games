@@ -20,11 +20,17 @@ const ClassSort = defineAsyncComponent(() => import('~/components/games/ClassSor
 const ToneCalculator = defineAsyncComponent(() => import('~/components/games/ToneCalculator.vue'))
 const VowelMatch = defineAsyncComponent(() => import('~/components/games/VowelMatch.vue'))
 const TypingDojo = defineAsyncComponent(() => import('~/components/games/TypingDojo.vue'))
+// Find the key is never a lesson's first step, so it loads when reached, like the games (Stage 6.4: keeps every
+// lesson page, the introduction's included, within the 180 KB JavaScript budget).
+const FindKey = defineAsyncComponent(() => import('~/components/lesson/FindKey.vue'))
+// Lesson complete too (with its save card), which comes last.
+const LessonComplete = defineAsyncComponent(() => import('~/components/lesson/LessonComplete.vue'))
+
 
 // One lesson: warm-up, card (or slides), the lesson games, find the key, lesson complete. Left part-way, it
 // resumes at the same step. Answers are saved after every step and update how well each item is known.
 const props = defineProps<{ lesson: LessonRef }>()
-const { t } = useI18n()
+const { t, te } = useI18n()
 const localePath = useLocalePath()
 const progress = useProgressStore()
 const settings = useSettingsStore()
@@ -131,13 +137,14 @@ function onQuiz(attempts: Attempt[]) {
 const listeningUnavailable = computed(() => audio.voicesLoaded.value && !audio.canPlay(props.lesson.item))
 
 // --- Lesson complete ------------------------------------------------------------------------------------
-const result = ref<{ accuracy: number, newItem: number } | null>(null)
+const result = ref<{ accuracy: number, newItem: number, scored: boolean } | null>(null)
 function complete() {
   const mine = progress.data.attempts.filter(a => a.context === 'lesson' && a.unitId === unit.id && a.at >= startedAt.value)
   const acc = (list: Attempt[]) => (list.length ? list.filter(a => a.correct).length / list.length : 1)
   const isItem = props.lesson.kind === 'letter' || props.lesson.kind === 'vowel'
   const newOnes = isItem ? mine.filter(a => a.itemId === props.lesson.item) : mine
-  result.value = { accuracy: acc(mine), newItem: acc(newOnes) }
+  // A lesson with nothing to answer (the introduction, Live and dead) shows no score.
+  result.value = { accuracy: acc(mine), newItem: acc(newOnes), scored: mine.length > 0 }
   progress.completeLesson(props.lesson.id, result.value.accuracy, result.value.newItem)
 }
 
@@ -154,7 +161,6 @@ function practised(attempts: Attempt[]) {
 }
 
 // The card from the keyboard: R plays it (the card's own shortcut), Enter continues once it may.
-const shortcutsOn = useShortcutsOn()
 const canContinue = computed(() => cardPlayed.value || listeningUnavailable.value)
 useShortcuts({ enter: () => (canContinue.value ? advance() : false) }, () => step.value?.kind === 'card')
 
@@ -166,10 +172,13 @@ const CARD_TIPS = { letter: 'card-letter', vowel: 'card-vowel' } as const
 const tipId = letter ? CARD_TIPS.letter : CARD_TIPS.vowel
 const showTips = computed(() => step.value?.kind === 'card' && settings.loaded && !settings.settings.seenTips.includes(tipId))
 const cardBox = ref<HTMLElement | null>(null)
+// Tips mention keys ("or R") only where a keyboard is likely (Stage 6.4).
+const showKeys = useShowKeys()
+const tipBody = (key: string, p: Record<string, string>) => t(showKeys.value && te(`${key}.bodyKeys`) ? `${key}.bodyKeys` : `${key}.body`, p)
 const cardTips = computed<CoachTip[]>(() => {
   if (letter) {
     const p = { char: letter.char, name: letter.nameRoman, word: letter.pictureWord, meaning: t(`content.letter.${letter.id}.meaning`) }
-    return (['picture', 'name', 'class', 'sounds', 'key'] as const).map(target => ({ target, title: t(`coach.letter.${target}.title`), body: t(`coach.letter.${target}.body`, p) }))
+    return (['picture', 'name', 'class', 'sounds', 'key'] as const).map(target => ({ target, title: t(`coach.letter.${target}.title`), body: tipBody(`coach.letter.${target}`, p) }))
   }
   if (!vowel) return []
   const p = {
@@ -180,10 +189,13 @@ const cardTips = computed<CoachTip[]>(() => {
     position: vowel.position.length ? vowel.position.map(pos => t(`content.position.${pos}`)).join(', ') : t('vowelCard.positionNone'),
   }
   const targets = vowel.examples.length ? (['form', 'name', 'position', 'examples'] as const) : (['form', 'name', 'position'] as const)
-  return targets.map(target => ({ target, title: t(`coach.vowel.${target}.title`), body: t(`coach.vowel.${target}.body`, p) }))
+  return targets.map(target => ({ target, title: t(`coach.vowel.${target}.title`), body: tipBody(`coach.vowel.${target}`, p) }))
 })
+// After "Don't show tips again", a line says how to bring them back (Stage 6.4: a tester couldn't find it).
+const tipsOff = ref(false)
 function tipsDone(neverAgain: boolean) {
   for (const id of neverAgain ? Object.values(CARD_TIPS) : [tipId]) settings.markTipSeen(id)
+  tipsOff.value = neverAgain
 }
 
 const warmupQuestions = computed(() => (step.value?.kind === 'warmup' ? quickQuestions(step.value.items, step.value.items) : []))
@@ -224,18 +236,29 @@ const setLetters = unit.letters
         <VowelCard v-else-if="vowel" :vowel="vowel" :link-partner="false" @played="cardPlayed = true" />
       </div>
       <CoachTips v-if="showTips" :tips="cardTips" :root="cardBox" @done="tipsDone" />
+      <p role="status" class="lesson__hint lesson__tips-off">
+        <template v-if="tipsOff">
+          {{ t('lesson.tipsOff') }} <NuxtLink :to="`${localePath('/settings')}#tips-again`">{{ t('lesson.tipsOffLink') }}</NuxtLink>
+        </template>
+      </p>
       <p class="game__actions lesson__continue">
         <button type="button" class="btn btn--primary" :disabled="!canContinue" :aria-describedby="!canContinue ? 'card-hint' : undefined" aria-keyshortcuts="Enter" @click="advance">
           {{ t('lesson.continue') }}<KeyHint k="Enter" />
         </button>
         <span v-if="!canContinue" id="card-hint" class="lesson__hint">{{ t('lesson.playFirst') }}</span>
-        <span v-if="shortcutsOn" class="lesson__hint lesson__keys">{{ t('lesson.cardKeys') }}</span>
+        <KeysOnly class="lesson__hint">{{ t('lesson.cardKeys') }}</KeysOnly>
       </p>
     </LessonStage>
 
     <!-- Slides (concepts, Keyboard basics) -->
     <LessonStage v-else-if="step.kind === 'slides'" :key="`s${index}`">
       <LessonSlides :kind="lesson.kind === 'keyboard' ? 'keyboard' : 'concept'" :item="lesson.item" @done="advance" />
+    </LessonStage>
+
+    <!-- The introduction (How Thai writing works): drawn by its own page (pages/lessons/intro/[item].vue), so its
+         code isn't part of every other lesson's. -->
+    <LessonStage v-else-if="step.kind === 'intro'" :key="`i${index}`">
+      <slot name="intro" :done="advance" />
     </LessonStage>
 
     <!-- A short quiz (short/long, final sounds) -->
@@ -268,7 +291,7 @@ const setLetters = unit.letters
     <!-- Lesson complete -->
     <LessonStage v-else-if="step.kind === 'complete'" key="done">
       <QuickQuiz v-if="practising" :questions="practiseQuestions" context="review" :unit-id="unit.id" @complete="practised" />
-      <LessonComplete v-else-if="result" :lesson="lesson" :accuracy="result.accuracy" :new-item-accuracy="result.newItem" @practise="practising = true" />
+      <LessonComplete v-else-if="result" :lesson="lesson" :accuracy="result.accuracy" :new-item-accuracy="result.newItem" :scored="result.scored" @practise="practising = true" />
     </LessonStage>
   </div>
 </template>
@@ -298,11 +321,10 @@ const setLetters = unit.letters
     font-size: $text-sm;
   }
 
-  // Keyboard shortcuts: only useful with a physical keyboard.
-  &__keys {
-    @media (pointer: coarse) {
-      display: none;
-    }
+  // A live region kept in place (empty, it takes no room), so the line is announced when it appears.
+  &__tips-off {
+    margin: 0;
+    text-align: center;
   }
 
 }

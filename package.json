@@ -25,7 +25,7 @@
     "ci:build": "pnpm run check && pnpm run generate"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
     "@fontsource/sarabun": "5.3.1",
     "@nuxtjs/i18n": "10.8.0",
     "@pinia/nuxt": "1.0.3",
@@ -46,7 +46,7 @@
     "@types/node": "24.19.4",
     "@vitest/coverage-v8": "5.1.2",
     "@vue/test-utils": "2.6.0",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "fake-indexeddb": "6.2.9",
     "happy-dom": "21.0.4",
     "jiti": "2.7.0",

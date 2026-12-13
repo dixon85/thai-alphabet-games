@@ -34,7 +34,7 @@ const ROUTES = [
   '/', '/about', '/accessibility', '/privacy', '/terms', '/help/thai-voice', '/settings',
   '/explore/letters', '/explore/letters/ko-kai', '/explore/vowels', '/explore/vowels/sara-a',
   '/games', '/lessons', '/lessons/check', '/lessons/set-1', '/lessons/set-1/ko_kai', '/lessons/set-1/practice',
-  '/lessons/concept-1', '/lessons/keyboard', '/lessons/review',
+  '/lessons/concept-1', '/lessons/keyboard', '/lessons/intro', '/lessons/review',
   '/review/clips', '/review/voices', '/review/latency', '/no-such-page',
 ]
 const GAMES = ['sound-quiz', 'listening-quiz', 'class-sort', 'vowel-match', 'memory', 'tone-calculator', 'typing-dojo', 'letter-rain']
@@ -50,6 +50,28 @@ for (const scheme of ['light', 'dark'] as const) {
         await expectNoViolations(page, path)
       })
     }
+
+    // Stage 6.4: the introduction's six screens, each after its interaction, and a concept slide's questions.
+    test('the introduction, screen by screen, has no axe violations', async ({ page }) => {
+      await open(page, '/lessons/intro/how-thai-works')
+      for (let n = 1; n <= 6; n++) {
+        if (n === 2) await page.getByRole('group').getByRole('button').first().click()
+        if (n === 3) await page.locator('.intro__chip').first().press('Enter')
+        if (n === 4) await page.getByRole('button', { name: 'Hear one and guess the tone' }).click()
+        if (n === 6) await page.locator('.intro__gap').nth(1).click()
+        await expectNoViolations(page, `introduction screen ${n}`)
+        if (n < 6) await page.getByRole('button', { name: /^Next/ }).click()
+      }
+    })
+
+    test('a concept slide\'s rule card and questions have no axe violations', async ({ page }) => {
+      await open(page, '/lessons/concept-1/tone_rules')
+      for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^Next/ }).click()
+      await expectNoViolations(page, 'the rule card')
+      await page.getByRole('button', { name: /^Next/ }).click()
+      await page.locator('.slides__option').first().click()
+      await expectNoViolations(page, 'a question answered')
+    })
 
     for (const game of GAMES) {
       test(`${game} while playing has no axe violations`, async ({ page }) => {

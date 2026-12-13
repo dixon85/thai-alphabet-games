@@ -215,7 +215,8 @@
       "khao": "he, she",
       "rao": "we",
       "ruedu": "season",
-      "ruusii": "hermit"
+      "ruusii": "hermit",
+      "dooen": "walk"
     },
     "word": {
       "sawatdii": "hello",
@@ -258,6 +259,10 @@
         "title": "Live and dead syllables",
         "summary": "A syllable is live if it ends in a long vowel or in ng, n, m, y or w. It is dead if it ends in a short vowel or in k, t or p."
       },
+      "tone_rules": {
+        "title": "Tones with no mark",
+        "summary": "With no tone mark, the class and whether the syllable is live or dead decide the tone."
+      },
       "mai_ek": {
         "title": "Mai ek (◌่)",
         "summary": "The first tone mark. Mid and high class letters take a low tone; low class letters take a falling tone."
@@ -266,17 +271,17 @@
         "title": "Mai tho (◌้)",
         "summary": "The second tone mark. Mid and high class letters take a falling tone; low class letters take a high tone."
       },
-      "mai_tri": {
-        "title": "Mai tri (◌๊)",
-        "summary": "Used only with mid class letters, and always gives a high tone."
-      },
-      "mai_chattawa": {
-        "title": "Mai chattawa (◌๋)",
-        "summary": "Used only with mid class letters, and always gives a rising tone."
+      "rare_marks": {
+        "title": "The rare tone marks (◌๊ ◌๋)",
+        "summary": "Mai tri and mai chattawa are used only with mid class letters: mai tri always gives a high tone, mai chattawa a rising one."
       },
       "leading_h": {
-        "title": "A leading ห",
+        "title": "A silent ห in front",
         "summary": "A silent ห in front of a low class letter such as น, ม or ญ makes the syllable follow high class rules, as in หนู."
+      },
+      "hidden_vowels": {
+        "title": "Hidden vowels and two-letter starts",
+        "summary": "Some syllables have an unwritten o or a, and some words start with two consonants said together."
       }
     },
     "unit": {
@@ -356,6 +361,106 @@
         "thai": "",
         "meaning": "Every other letter is low class: 24 in all, including the nasal sounds ง ญ ณ น ม."
       }
+    },
+    "readNow": {
+      "gaa": "crow",
+      "kaa": "leg",
+      "kaa_stuck": "stuck",
+      "ngaa": "sesame",
+      "ja": "will",
+      "kaang": "chin",
+      "jaang": "faded",
+      "chaa": "tea",
+      "king": "ginger",
+      "ching": "compete for",
+      "chii": "nun",
+      "dii": "good",
+      "dtaa": "eye",
+      "taa": "to paint on",
+      "duu": "look",
+      "tuu": "scrub",
+      "du": "fierce",
+      "nguu": "snake",
+      "tung": "bag",
+      "taang": "way",
+      "naa": "rice field",
+      "bpuu": "crab",
+      "bpii": "year",
+      "pii": "ghost",
+      "faa": "lid",
+      "bin": "fly",
+      "gin": "eat",
+      "din": "soil",
+      "tueue": "hold",
+      "bpueuen": "gun",
+      "maa": "come",
+      "mii": "have",
+      "mueue": "hand",
+      "yaa": "medicine",
+      "paa": "take along",
+      "yueuen": "stand",
+      "faang": "straw",
+      "tee": "pour",
+      "maak": "much",
+      "maeaeo": "cat",
+      "daeaeng": "red",
+      "paeaeng": "expensive",
+      "ling": "monkey",
+      "kaao": "white",
+      "daao": "star",
+      "laao": "Lao",
+      "kaeaek": "guest",
+      "riip": "hurry",
+      "saa_laa": "pavilion",
+      "sii": "colour",
+      "saam": "three",
+      "huu": "ear",
+      "haa": "five",
+      "aa_haan": "food",
+      "baan": "house",
+      "kaao_rice": "rice",
+      "maeae": "mother",
+      "chaang": "elephant",
+      "bpaa": "forest",
+      "moong": "o'clock",
+      "kawaw": "ask for",
+      "rawaw": "wait",
+      "sawawng": "two",
+      "pawaw": "father",
+      "rawawn": "hot",
+      "gaw": "island",
+      "tawawng": "gold",
+      "kawawp_kun": "thank you",
+      "maa_dog": "dog",
+      "nuu": "mouse",
+      "kawawng": "gong",
+      "toeoe": "you",
+      "joeoe": "meet",
+      "doeoen": "walk",
+      "ngoen": "money",
+      "bpoeoet": "open",
+      "taan": "base",
+      "ju_laa": "star kite",
+      "rian": "study",
+      "roong_rian": "school",
+      "kian": "write",
+      "suea": "tiger",
+      "ruea": "boat",
+      "puean": "friend",
+      "dtua": "body",
+      "hua": "head",
+      "naam": "water",
+      "tam": "do",
+      "jai": "heart",
+      "bpai": "go",
+      "gai": "chicken",
+      "mai": "new",
+      "kao": "he, she",
+      "rao": "we",
+      "rue_duu": "season"
+    },
+    "vowelNote": {
+      "sara_ooe": "Before a final consonant, เออ is written เอิ: เดิน is dəən."
     }
   }
 }

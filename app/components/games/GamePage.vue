@@ -11,6 +11,18 @@ const { t, tm, rt } = useI18n()
 const playing = usePlaying()
 // The full instructions stay on the page below the game (for reading first, and for search engines).
 const howToPlay = computed(() => ((tm(`games.${props.gameKey}.howToPlay`) as unknown[]) ?? []).map(s => rt(s as Parameters<typeof rt>[0])))
+// What the keyboard does in this game, shown where a keyboard is likely (Stage 6.4: not on a phone):
+// howToPlayKeys are shortcuts (number keys, R: off with Settings → Keyboard shortcuts), howToPlayKeysAlways
+// keys that always work (Esc, Tab and Enter).
+// tm() gives back the key itself for a message that doesn't exist: most games have no keyboard lines.
+const lines = (key: string) => {
+  const found = tm(key) as unknown
+  return Array.isArray(found) ? found.map(s => rt(s as Parameters<typeof rt>[0])) : []
+}
+const howToPlayKeys = computed(() => [
+  ...lines(`games.${props.gameKey}.howToPlayKeys`).map(text => ({ text, shortcut: true })),
+  ...lines(`games.${props.gameKey}.howToPlayKeysAlways`).map(text => ({ text, shortcut: false })),
+])
 usePageSeo({ titleKey: `games.${props.gameKey}.title`, descriptionKey: `games.${props.gameKey}.description` })
 useLearningResourceLd(() => t(`games.${props.gameKey}.name`), () => t(`games.${props.gameKey}.description`))
 </script>
@@ -27,6 +39,7 @@ useLearningResourceLd(() => t(`games.${props.gameKey}.name`), () => t(`games.${p
       <summary><h2 class="how__title">{{ t('gameUi.howToPlay') }}</h2></summary>
       <ul>
         <li v-for="(line, i) in howToPlay" :key="i">{{ line }}</li>
+        <KeysOnly v-for="(line, i) in howToPlayKeys" :key="`keys-${i}`" as="li" :shortcut="line.shortcut">{{ line.text }}</KeysOnly>
       </ul>
     </details>
   </div>
