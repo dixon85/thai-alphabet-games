@@ -172,9 +172,10 @@ export function useAudio() {
       if (spoken && speak(spoken, settings.settings.voiceName, settings.settings.speechRate)) source = 'voice'
     }
     if (source !== 'none' && mine === playCount) {
-      // Marked until it finishes, or another sound (or Stop) takes over.
+      // Marked until it finishes, or another sound (or Stop) takes over; 8 s at most, as for Play all, so a sound
+      // that never reports its end can't hold up what waits for it (the introduction's Next: Stage 6.4.2).
       nowPlaying.value = itemId
-      void finished().then(() => {
+      void Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, 8000))]).then(() => {
         if (mine === playCount) nowPlaying.value = null
       })
     }

@@ -114,12 +114,13 @@ test('R plays the card, Play all plays a vowel and its words in turn, and keys w
   await expect(proceed).toBeDisabled()
   // R, sent as the Thai layout sends it (the R key types พ there).
   await page.locator('body').dispatchEvent('keydown', { code: 'KeyR', key: 'พ', bubbles: true })
-  await expect(proceed).toBeEnabled()
   // The vowel's name (its clip, or สะหระ อา from the voice), then each example word, one after another.
   const words = await page.locator('.vowel-card__word').allInnerTexts()
   expect(words.length).toBeGreaterThan(1)
   const sounds = [{ id: 'sara_aa', text: /อา/ }, ...words.map(w => ({ id: phraseId(w), text: w }))]
-  await expect.poll(() => heard(page, sounds), { timeout: 8000 }).toEqual(sounds.map(s => s.id))
+  await expect.poll(() => heard(page, sounds), { timeout: 15_000 }).toEqual(sounds.map(s => s.id))
+  // Continue once Play all has reached the end (Stage 6.4.2), which with recordings takes several seconds.
+  await expect(proceed).toBeEnabled({ timeout: 15_000 })
 
   // The button: Play all again, then Stop part-way.
   await page.getByRole('button', { name: /^Play all/ }).click()

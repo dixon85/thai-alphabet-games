@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeIntroScreen, fakeThaiVoice, seed } from './support'
+import { completeIntroScreen, fakeThaiVoice, INTRO_WALK_MS, seed } from './support'
 
 // Stage 6.4: the introduction (How Thai writing works) on the path, by touch, and the new concept screens at
 // phone sizes.
@@ -10,6 +10,7 @@ test.beforeEach(() => test.skip(test.info().project.name !== 'chromium', 'behavi
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
 test('a new learner starts with the introduction, then goes on to Keyboard basics', async ({ page }) => {
+  test.setTimeout(INTRO_WALK_MS)
   await fakeThaiVoice(page)
   await page.goto('/lessons')
   await page.waitForLoadState('networkidle')
@@ -43,6 +44,7 @@ for (const size of [{ width: 320, height: 640 }, { width: 375, height: 548 }]) {
     test.use({ viewport: size, hasTouch: true, isMobile: true })
 
     test('every introduction screen fits across, and a vowel can be dragged onto ก', async ({ page }) => {
+      test.setTimeout(INTRO_WALK_MS)
       await fakeThaiVoice(page)
       await page.goto('/lessons/intro/how-thai-works')
       for (let n = 1; n <= 6; n++) {

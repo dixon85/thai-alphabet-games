@@ -102,14 +102,16 @@ export async function seed(page: Page, opts: { lessons?: string[], at?: number, 
 
 /**
  * Does what introduction screen n asks, so its Next (or Continue) is ready (Stage 6.4.2: Next waits for each
- * screen's sounds and task). Works with a Thai voice (fakeThaiVoice) or without one.
+ * screen's sounds and task). Works with a Thai voice (fakeThaiVoice), recorded clips, or neither. With real
+ * recordings a screen takes several seconds (Play all of five tones is about 7), so a whole walk needs a test
+ * timeout of its own: INTRO_WALK_MS.
  */
 export async function completeIntroScreen(page: Page, n: number) {
   const main = page.locator('main')
   const playAll = main.getByRole('button', { name: /Play all/ })
   if ([1, 2, 4, 5].includes(n)) {
     await playAll.click()
-    await expect(main.getByRole('button', { name: /Play all/ })).toBeVisible({ timeout: 10_000 })
+    await expect(main.getByRole('button', { name: /Play all/ }), `screen ${n}: Play all didn't finish`).toBeVisible({ timeout: 20_000 })
   }
   if (n === 2) await main.locator('.intro__options button').nth(1).click()
   if (n === 3) {
@@ -127,5 +129,10 @@ export async function completeIntroScreen(page: Page, n: number) {
     await main.locator('.intro__gap').nth(1).click()
     await main.locator('.intro__gap').nth(3).click()
   }
-  await expect(main.getByRole('button', { name: /^(Next|Continue)/ })).toBeEnabled({ timeout: 10_000 })
+  // On a failure, the message says which screen and what it was still waiting for (the line under Next).
+  const next = main.getByRole('button', { name: /^(Next|Continue)/ })
+  await expect.poll(async () => (await next.isEnabled()) ? 'ready' : `screen ${n}: ${await main.locator('#intro-wait').innerText().catch(() => '?')}`, { timeout: 20_000 }).toBe('ready')
 }
+
+/** A walk through the whole introduction, with real recordings and axe checks between screens. */
+export const INTRO_WALK_MS = 150_000

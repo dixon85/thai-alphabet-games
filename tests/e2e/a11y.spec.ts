@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { completeIntroScreen } from './support'
+import { completeIntroScreen, INTRO_WALK_MS } from './support'
 import { expect, test, type Page } from '@playwright/test'
 import { keyForChar } from '../../app/utils/kedmanee'
 
@@ -54,6 +54,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
     // Stage 6.4: the introduction's six screens, each after its interaction, and a concept slide's questions.
     test('the introduction, screen by screen, has no axe violations', async ({ page }) => {
+      test.setTimeout(INTRO_WALK_MS)
       await open(page, '/lessons/intro/how-thai-works')
       for (let n = 1; n <= 6; n++) {
         await completeIntroScreen(page, n)

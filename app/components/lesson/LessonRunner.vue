@@ -262,11 +262,7 @@ const setLetters = unit.letters
       <LessonSlides :kind="lesson.kind === 'keyboard' ? 'keyboard' : 'concept'" :item="lesson.item" :practice-next="steps[index + 1]?.kind !== 'complete'" @done="advance" />
     </LessonStage>
 
-    <!-- The introduction (How Thai writing works): drawn by its own page (pages/lessons/intro/[item].vue), so its
-         code isn't part of every other lesson's. -->
-    <LessonStage v-else-if="step.kind === 'intro'" :key="`i${index}`">
-      <slot name="intro" :done="advance" />
-    </LessonStage>
+    <!-- The introduction has its own page and runner (pages/lessons/intro/[item].vue, IntroRunner). -->
 
     <!-- A short quiz (short/long, final sounds) -->
     <LessonStage v-else-if="step.kind === 'quiz'" :key="`q${index}`">
