@@ -3,7 +3,6 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { lessonById } from '#content/curriculum'
 import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
-import IntroLesson from '~/components/lesson/IntroLesson.vue'
 import LessonSlides from '~/components/lesson/LessonSlides.vue'
 import LessonComplete from '~/components/lesson/LessonComplete.vue'
 import ReadNowWords from '~/components/lesson/ReadNowWords.vue'
@@ -12,58 +11,11 @@ import LetterCard from '~/components/common/LetterCard.vue'
 import VowelCard from '~/components/common/VowelCard.vue'
 import { validateSavedProgress } from '~/utils/progressFile'
 
-// Stage 6.4: the introduction, the deeper concept lessons, words you can read now, sound-alike families and
+// Stage 6.4: the deeper concept lessons, words you can read now, sound-alike families and
 // the romanisation suggestion.
 
 const nextButton = (w: { findAll: (s: string) => { text: () => string, trigger: (e: string) => Promise<void> }[] }) =>
-  w.findAll('button').find(b => /^(Next|Finish)/.test(b.text()))!
-
-describe('IntroLesson', () => {
-  it('has six screens, each with Skip, and finishes on the last', async () => {
-    const w = await mountSuspended(IntroLesson)
-    const titles: string[] = []
-    for (let i = 0; i < 6; i++) {
-      titles.push(w.find('h2').text())
-      if (i < 5) expect(w.text()).toContain('Skip the introduction')
-      await nextButton(w).trigger('click')
-    }
-    expect(titles).toEqual(['44 letters, each with a name', 'Why the names matter', 'Vowels go around the consonant', 'Five tones', 'Every letter has a class', 'No spaces between words'])
-    expect(w.emitted('done')).toHaveLength(1)
-  })
-
-  it('ends straight away on Skip', async () => {
-    const w = await mountSuspended(IntroLesson)
-    await w.findAll('button').find(b => b.text() === 'Skip the introduction')!.trigger('click')
-    expect(w.emitted('done')).toHaveLength(1)
-  })
-
-  it('places a vowel by tapping it and then ก, or with Enter on it', async () => {
-    const w = await mountSuspended(IntroLesson)
-    await nextButton(w).trigger('click')
-    await nextButton(w).trigger('click')
-    const chips = w.findAll('.intro__chip')
-    await chips[1]!.trigger('click')
-    expect(chips[1]!.attributes('aria-pressed')).toBe('true')
-    await w.find('.intro__target').trigger('click')
-    expect(w.find('.intro__target').text()).toBe('เก')
-    expect(w.find('.intro__verdict').text()).toBe('เก: gee')
-    await chips[3]!.trigger('keydown', { key: 'Enter' })
-    expect(w.find('.intro__target').text()).toBe('กุ')
-  })
-
-  it('splits the phrase only at word breaks', async () => {
-    const w = await mountSuspended(IntroLesson)
-    for (let i = 0; i < 5; i++) await nextButton(w).trigger('click')
-    const gaps = w.findAll('.intro__gap')
-    expect(gaps).toHaveLength(6)
-    await gaps[0]!.trigger('click')
-    expect(gaps[0]!.attributes('aria-pressed')).toBe('false')
-    expect(w.find('.intro__verdict').text()).toBe('Not a word break: try another gap.')
-    await gaps[1]!.trigger('click')
-    await gaps[3]!.trigger('click')
-    expect(w.find('.intro__verdict').text()).toContain('ไป bpai · กิน gin · ข้าว kâao')
-  })
-})
+  w.findAll('button').find(b => /^(Next|Practise it|Continue)/.test(b.text()))!
 
 describe('LessonSlides questions', () => {
   it('hide the romanisation until answered, then say whether it was right', async () => {
@@ -79,6 +31,18 @@ describe('LessonSlides questions', () => {
     // One answer each: a second pick changes nothing.
     await first.findAll('button').find(b => b.text().endsWith('Rising'))!.trigger('click')
     expect(first.find('.slides__verdict').text()).toBe('Not quite: it\'s Rising, tǔng.')
+  })
+})
+
+describe('LessonSlides last button', () => {
+  it('says Practise it when a game follows, and Continue when Lesson complete does', async () => {
+    const lastLabel = async (practiceNext: boolean) => {
+      const w = await mountSuspended(LessonSlides, { props: { kind: 'concept', item: 'live_dead', practiceNext } })
+      for (let i = 0; i < 3; i++) await nextButton(w).trigger('click')
+      return nextButton(w).text()
+    }
+    expect(await lastLabel(true)).toMatch(/^Practise it/)
+    expect(await lastLabel(false)).toMatch(/^Continue/)
   })
 })
 

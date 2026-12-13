@@ -18,6 +18,7 @@ const n = computed(() => index.value + 1)
 const title = ref<HTMLElement | null>(null)
 watch(index, () => void nextTick(() => title.value?.focus()))
 function next() {
+  if (!ready.value) return false
   if (last.value) emit('done')
   else index.value += 1
 }
@@ -29,10 +30,36 @@ const shownAt = useShownAt(() => true)
 const guarded = (fn: () => unknown) => () => {
   if (performance.now() - shownAt() >= ENTER_GUARD_MS) fn()
 }
-useShortcuts({ enter: guarded(next), next: guarded(next), previous })
+useShortcuts({ enter: guarded(next), next: guarded(next), previous, play: () => (screenSounds.value.length ? playScreen() : false) })
 
-const say = (thai: string) => void audio.play(phraseId(thai), thai)
-const sayLetter = (id: string) => void audio.play(id)
+// Next waits until the screen's sounds have each been heard to the end, its task is done, and nothing is still
+// playing, feedback included (Stage 6.4.2). Skip is always there. A sound the device can't play (no Thai voice
+// and no recording) counts as heard, as on a card.
+const heard = ref<Set<string>>(new Set())
+const markHeard = (ids: readonly string[]) => (heard.value = new Set([...heard.value, ...ids]))
+const counted = (id: string) => heard.value.has(id) || (audio.voicesLoaded.value && !audio.canPlay(id))
+async function hear(id: string, text?: string) {
+  if (await audio.playToEnd(id, text) !== 'none') markHeard([id])
+}
+const say = (thai: string) => void hear(phraseId(thai), thai)
+const sayLetter = (id: string) => void hear(id)
+const busy = computed(() => audio.nowPlaying.value !== null || audio.playingInTurn.value)
+
+// Play all (or R) where listening is the screen's point: the names, the tones, the class pair. Not where the
+// sound is the result of an action (placing a vowel, splitting the phrase) or would give away the tone question.
+const screenSounds = computed<{ id: string, text?: string }[]>(() => {
+  if (n.value === 1) return introNameLetters.map(id => ({ id }))
+  if (n.value === 2) return introSoundAlikes.map(id => ({ id }))
+  if (n.value === 4) return introTones.map(x => ({ id: phraseId(x.thai), text: x.thai }))
+  if (n.value === 5) return introClassPair.map(x => ({ id: phraseId(x.thai), text: x.thai }))
+  return []
+})
+const playingAll = computed(() => audio.playingInTurn.value)
+async function playScreen() {
+  if (playingAll.value) return audio.stop()
+  const sounds = screenSounds.value
+  if (await audio.playAll(sounds)) markHeard(sounds.map(x => x.id))
+}
 const playing = (id: string) => audio.nowPlaying.value === id
 const letter = (id: string) => letterById.get(id)!
 
@@ -136,6 +163,19 @@ function splitAt(gap: number) {
   void audio.playAll(done.map(w => ({ id: phraseId(w.thai), text: w.thai })))
 }
 const allSplit = computed(() => splits.value.length === wordStarts.length)
+
+const allHeard = (ids: readonly string[]) => ids.every(counted)
+const taskDone = computed(() => {
+  switch (n.value) {
+    case 1: return allHeard(introNameLetters)
+    case 2: return allHeard(introSoundAlikes) && alikePick.value === introSoundAlikeAnswer
+    case 3: return placed.value.length === introVowels.length
+    case 4: return allHeard(introTones.map(x => phraseId(x.thai))) && toneRight.value
+    case 5: return allHeard(introClassPair.map(x => phraseId(x.thai)))
+    default: return allSplit.value
+  }
+})
+const ready = computed(() => taskDone.value && !busy.value)
 </script>
 
 <template>
@@ -300,12 +340,19 @@ const allSplit = computed(() => splits.value.length === wordStarts.length)
       </p>
     </template>
 
-    <p class="game__actions intro__actions">
-      <button v-if="index > 0" type="button" class="btn" aria-keyshortcuts="ArrowLeft" @click="previous">{{ t('lesson.back') }}<KeyHint k="←" /></button>
-      <button type="button" class="btn btn--primary" aria-keyshortcuts="Enter ArrowRight" @click="next">
-        {{ last ? t('intro.finish') : t('gameUi.next') }}<KeyHint k="Enter" />
+    <p v-if="screenSounds.length" class="intro__play-all">
+      <button type="button" class="btn btn--small" aria-keyshortcuts="R" @click="playScreen">
+        <span aria-hidden="true">{{ playingAll ? '■' : '▶' }}</span> {{ playingAll ? t('vowelCard.stop') : t('vowelCard.playAll') }}<KeyHint k="R" />
       </button>
     </p>
+
+    <p class="game__actions intro__actions">
+      <button v-if="index > 0" type="button" class="btn" aria-keyshortcuts="ArrowLeft" @click="previous">{{ t('lesson.back') }}<KeyHint k="←" /></button>
+      <button type="button" class="btn btn--primary" :disabled="!ready" :aria-describedby="!ready ? 'intro-wait' : undefined" aria-keyshortcuts="Enter ArrowRight" @click="next">
+        {{ last ? t('lesson.continue') : t('gameUi.next') }}<KeyHint k="Enter" />
+      </button>
+    </p>
+    <p v-if="!ready" id="intro-wait" class="intro__note">{{ taskDone ? t('intro.waitSound') : t(`intro.s${n}.wait`) }}</p>
     <p v-if="!last" class="intro__skip">
       <button type="button" class="btn btn--link" @click="emit('done')">{{ t('intro.skip') }}</button>
     </p>
@@ -331,7 +378,8 @@ const allSplit = computed(() => splits.value.length === wordStarts.length)
   &__do,
   &__note,
   &__keys,
-  &__skip {
+  &__skip,
+  &__play-all {
     margin: 0;
   }
 

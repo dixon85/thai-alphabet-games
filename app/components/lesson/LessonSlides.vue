@@ -5,7 +5,9 @@ import { slideExamples, slideQuestions, type SlideQuestion } from '#content/slid
 
 // A few explanation slides (a concept lesson, a Keyboard basics step), one at a time, with examples to hear.
 // Text lives in i18n (lessonSlides.<kind>.<item>); some keyboard slides add a picture of the keyboard.
-const props = defineProps<{ kind: 'concept' | 'keyboard', item: string }>()
+// practiceNext: a game or drill follows the slides, so the last slide's button says Practise it; otherwise
+// Lesson complete is next and it says Continue, as a card does (Stage 6.4.2).
+const props = withDefaults(defineProps<{ kind: 'concept' | 'keyboard', item: string, practiceNext?: boolean }>(), { practiceNext: true })
 const emit = defineEmits<{ done: [] }>()
 const { t, te, tm, rt } = useI18n()
 
@@ -161,7 +163,7 @@ useShortcuts({ enter: guarded(next), next: guarded(next), previous, play: playAl
     <p class="game__actions">
       <button v-if="index > 0" type="button" class="btn" aria-keyshortcuts="ArrowLeft" @click="previous">{{ t('lesson.back') }}<KeyHint k="←" /></button>
       <button type="button" class="btn btn--primary" aria-keyshortcuts="Enter ArrowRight" @click="next">
-        {{ last ? t('lesson.slidesDone') : t('gameUi.next') }}<KeyHint k="Enter" />
+        {{ last ? (practiceNext ? t('lesson.slidesDone') : t('lesson.continue')) : t('gameUi.next') }}<KeyHint k="Enter" />
       </button>
     </p>
   </div>

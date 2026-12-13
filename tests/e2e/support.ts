@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 
 // Shared by the end-to-end tests: a stand-in Thai voice, and saved progress and settings as a returning
 // learner's browser has them.
@@ -99,3 +99,33 @@ export async function seed(page: Page, opts: { lessons?: string[], at?: number, 
   }, opts)
 }
 
+
+/**
+ * Does what introduction screen n asks, so its Next (or Continue) is ready (Stage 6.4.2: Next waits for each
+ * screen's sounds and task). Works with a Thai voice (fakeThaiVoice) or without one.
+ */
+export async function completeIntroScreen(page: Page, n: number) {
+  const main = page.locator('main')
+  const playAll = main.getByRole('button', { name: /Play all/ })
+  if ([1, 2, 4, 5].includes(n)) {
+    await playAll.click()
+    await expect(main.getByRole('button', { name: /Play all/ })).toBeVisible({ timeout: 10_000 })
+  }
+  if (n === 2) await main.locator('.intro__options button').nth(1).click()
+  if (n === 3) {
+    for (let i = 0; i < 4; i++) await main.locator('.intro__chip').nth(i).press('Enter')
+  }
+  if (n === 4) {
+    await main.getByRole('button', { name: /Hear one and guess the tone/ }).click()
+    const options = main.locator('.intro__options button')
+    for (let i = 0; i < 5; i++) {
+      await options.nth(i).click()
+      if ((await main.locator('.intro__verdict').innerText()).startsWith('Right')) break
+    }
+  }
+  if (n === 6) {
+    await main.locator('.intro__gap').nth(1).click()
+    await main.locator('.intro__gap').nth(3).click()
+  }
+  await expect(main.getByRole('button', { name: /^(Next|Continue)/ })).toBeEnabled({ timeout: 10_000 })
+}

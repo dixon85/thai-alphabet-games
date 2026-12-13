@@ -379,6 +379,17 @@ export function unitStatus(unit: Unit, s: PathState): UnitStatus {
 
 export type NextStep = { kind: 'lesson', lesson: LessonRef } | { kind: 'practice', unitId: string }
 
+/**
+ * The lessons whose cards come with tips (the card tours): the first letter lesson and the first vowel lesson
+ * from where the learner starts, set 1 or the set the placement check chose. While the tips are off, these cards
+ * say so, with the way back (Stage 6.4.2).
+ */
+export function tipCardLessons(startUnitId: string | undefined): string[] {
+  const from = Math.max(0, units.findIndex(u => u.id === (startUnitId ?? 'set-1')))
+  const lessons = units.slice(from).flatMap(lessonsOf)
+  return (['letter', 'vowel'] as const).flatMap(kind => lessons.find(l => l.kind === kind)?.id ?? [])
+}
+
 /** Any lesson done beyond the introduction and Keyboard basics. */
 const startedLetters = (lessons: Readonly<Record<string, LessonRecord>>) =>
   Object.keys(lessons).some(id => !id.startsWith('intro/') && !id.startsWith('keyboard/'))

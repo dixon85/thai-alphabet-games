@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { fakeThaiVoice, seed } from './support'
+import { completeIntroScreen, fakeThaiVoice, seed } from './support'
 
 // Stage 6.4: the introduction (How Thai writing works) on the path, by touch, and the new concept screens at
 // phone sizes.
@@ -16,8 +16,12 @@ test('a new learner starts with the introduction, then goes on to Keyboard basic
   await page.getByRole('link', { name: 'Start from lesson 1' }).click()
   await expect(page).toHaveURL(/\/lessons\/intro\/how-thai-works/)
   await expect(page.getByRole('heading', { name: '44 letters, each with a name' })).toBeVisible()
-  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: /^Next/ }).click()
-  await page.getByRole('button', { name: /^Finish/ }).click()
+  // Next waits for each screen: before its sounds and task, it's disabled.
+  await expect(page.getByRole('button', { name: /^Next/ })).toBeDisabled()
+  for (let n = 1; n <= 6; n++) {
+    await completeIntroScreen(page, n)
+    await page.getByRole('button', { name: n < 6 ? /^Next/ : /^Continue/ }).click()
+  }
   await expect(page.getByText('Next comes Keyboard basics')).toBeVisible()
   await expect(page.getByText(/\d+%/)).toHaveCount(0)
   await page.getByRole('link', { name: /^Next lesson/ }).click()
@@ -56,7 +60,10 @@ for (const size of [{ width: 320, height: 640 }, { width: 375, height: 548 }]) {
           await page.mouse.up()
           await expect(target).toHaveText('กา')
         }
-        if (n < 6) await page.getByRole('button', { name: /^Next/ }).click()
+        if (n < 6) {
+          await completeIntroScreen(page, n)
+          await page.getByRole('button', { name: /^Next/ }).click()
+        }
       }
     })
 

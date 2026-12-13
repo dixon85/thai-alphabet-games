@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{
   showKeyboard?: boolean
 }>(), { headingTag: 'h2', showKeyboard: true })
 
-// `played`: the name was played (a lesson's Continue waits for it).
+// `played`: the name was heard to the end (a lesson's Continue waits for it).
 const emit = defineEmits<{ played: [] }>()
 const { t } = useI18n()
 
@@ -142,7 +142,7 @@ const keyboardOpen = ref(false)
       <div data-tip="key">
         <dt>{{ t('letterCard.key') }}</dt>
         <dd>
-          <kbd class="letter-card__key">{{ key }}</kbd>
+          <kbd class="letter-card__key" :class="{ 'letter-card__key--always': !showKeyboard }">{{ key }}</kbd>
           <button
             v-if="showKeyboard"
             type="button"
@@ -325,7 +325,9 @@ const keyboardOpen = ref(false)
       display: none;
     }
 
-    &__key {
+    // Hidden only where the toggle takes its place: with no map (lessons), the key stays (Stage 6.4.2: the
+    // Keyboard fact was left empty on phones).
+    &__key:not(.letter-card__key--always) {
       display: none;
     }
 

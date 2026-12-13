@@ -7,7 +7,7 @@ import { letterById } from '#content/letters'
 import { vowelById } from '#content/vowels'
 import { typingWeakest } from '#shared/utils/mastery'
 import { lessonContextKey } from '~/utils/lessonContext'
-import { findKeyDrill, lessonSteps, lookAlikesOf, resumeStep, type LessonStep } from '~/utils/lessonPlan'
+import { findKeyDrill, lessonSteps, lookAlikesOf, resumeStep, tipCardLessons, type LessonStep } from '~/utils/lessonPlan'
 import { quickQuestions, repeatQuestions, type QuickFormat } from '~/utils/quickQuiz'
 import { vowelOnConsonant } from '~/utils/questions'
 import type { CoachTip } from '~/components/lesson/CoachTips.vue'
@@ -169,6 +169,8 @@ useShortcuts({ enter: () => (canContinue.value ? advance() : false) }, () => ste
 // the start; another letter after the placement check). Once done, or "Don't show tips again", not again
 // (Settings → Show tips again brings them back).
 const CARD_TIPS = { letter: 'card-letter', vowel: 'card-vowel' } as const
+/** Set by Don't show tips again (finishing a tour with Got it doesn't turn tips off). */
+const TIPS_OFF = 'card-tips-off'
 const tipId = letter ? CARD_TIPS.letter : CARD_TIPS.vowel
 const showTips = computed(() => step.value?.kind === 'card' && settings.loaded && !settings.settings.seenTips.includes(tipId))
 const cardBox = ref<HTMLElement | null>(null)
@@ -191,11 +193,14 @@ const cardTips = computed<CoachTip[]>(() => {
   const targets = vowel.examples.length ? (['form', 'name', 'position', 'examples'] as const) : (['form', 'name', 'position'] as const)
   return targets.map(target => ({ target, title: t(`coach.vowel.${target}.title`), body: tipBody(`coach.vowel.${target}`, p) }))
 })
-// After "Don't show tips again", a line says how to bring them back (Stage 6.4: a tester couldn't find it).
-const tipsOff = ref(false)
+// While tips are off, the cards that would have had them say so, with the way back (Stage 6.4.2: shown only
+// straight after Don't show tips again, it was gone when the lesson was opened again, and a learner couldn't
+// tell the lesson ever had tips). Settings → Show tips again, and Reset progress, clear it.
+const tipsOff = computed(() => step.value?.kind === 'card' && settings.loaded
+  && settings.settings.seenTips.includes(TIPS_OFF)
+  && tipCardLessons(progress.data.placement?.startUnitId).includes(props.lesson.id))
 function tipsDone(neverAgain: boolean) {
-  for (const id of neverAgain ? Object.values(CARD_TIPS) : [tipId]) settings.markTipSeen(id)
-  tipsOff.value = neverAgain
+  for (const id of neverAgain ? [...Object.values(CARD_TIPS), TIPS_OFF] : [tipId]) settings.markTipSeen(id)
 }
 
 const warmupQuestions = computed(() => (step.value?.kind === 'warmup' ? quickQuestions(step.value.items, step.value.items) : []))
@@ -236,23 +241,25 @@ const setLetters = unit.letters
         <VowelCard v-else-if="vowel" :vowel="vowel" :link-partner="false" @played="cardPlayed = true" />
       </div>
       <CoachTips v-if="showTips" :tips="cardTips" :root="cardBox" @done="tipsDone" />
-      <p role="status" class="lesson__hint lesson__tips-off">
-        <template v-if="tipsOff">
-          {{ t('lesson.tipsOff') }} <NuxtLink :to="`${localePath('/settings')}#tips-again`">{{ t('lesson.tipsOffLink') }}</NuxtLink>
-        </template>
-      </p>
       <p class="game__actions lesson__continue">
         <button type="button" class="btn btn--primary" :disabled="!canContinue" :aria-describedby="!canContinue ? 'card-hint' : undefined" aria-keyshortcuts="Enter" @click="advance">
           {{ t('lesson.continue') }}<KeyHint k="Enter" />
         </button>
         <span v-if="!canContinue" id="card-hint" class="lesson__hint">{{ t('lesson.playFirst') }}</span>
         <KeysOnly class="lesson__hint">{{ t('lesson.cardKeys') }}</KeysOnly>
+        <!-- In the Continue block, 4 px under the hints: as a line of its own it made ก's card 6 px too tall for
+             an iPhone SE (Stage 6.4.2). A live region kept in place, so it's announced when it appears. -->
+        <span role="status" class="lesson__hint lesson__tips-off">
+          <template v-if="tipsOff">
+            {{ t('lesson.tipsOff') }} <NuxtLink :to="`${localePath('/settings')}#tips-again`">{{ t('lesson.tipsOffLink') }}</NuxtLink>
+          </template>
+        </span>
       </p>
     </LessonStage>
 
     <!-- Slides (concepts, Keyboard basics) -->
     <LessonStage v-else-if="step.kind === 'slides'" :key="`s${index}`">
-      <LessonSlides :kind="lesson.kind === 'keyboard' ? 'keyboard' : 'concept'" :item="lesson.item" @done="advance" />
+      <LessonSlides :kind="lesson.kind === 'keyboard' ? 'keyboard' : 'concept'" :item="lesson.item" :practice-next="steps[index + 1]?.kind !== 'complete'" @done="advance" />
     </LessonStage>
 
     <!-- The introduction (How Thai writing works): drawn by its own page (pages/lessons/intro/[item].vue), so its
@@ -321,9 +328,9 @@ const setLetters = unit.letters
     font-size: $text-sm;
   }
 
-  // A live region kept in place (empty, it takes no room), so the line is announced when it appears.
+  // A single tight line, so ก's card still fits an iPhone SE with it and the "play first" hint (Stage 6.4.2).
   &__tips-off {
-    margin: 0;
+    line-height: 1.2;
     text-align: center;
   }
 

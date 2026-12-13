@@ -1783,7 +1783,6 @@
   },
   "intro": {
     "skip": "Skip the introduction",
-    "finish": "Finish",
     "hear": "Hear {thai}, {roman}",
     "endLine": "That's the start. Next comes Keyboard basics, or go straight to Set 1.",
     "s1": {
@@ -1791,7 +1790,8 @@
       "lead": "Thai has 44 consonant letters. Two are no longer used, so you'll learn 42. Thai is written left to right, with no capital letters.",
       "key": "Every letter has a name: its sound, then ɔɔ, then a word that starts with it.",
       "rest": "ก is gɔɔ gài: g, ɔɔ, then gài (chicken).",
-      "do": "Tap each letter to hear its name."
+      "do": "Tap each letter to hear its name.",
+      "wait": "Hear each letter's name first: tap each one, or Play all."
     },
     "s2": {
       "title": "Why the names matter",
@@ -1800,7 +1800,8 @@
       "rest": "ข is kɔ̌ɔ kài (egg) and ค is kɔɔ kwaai (buffalo). Thais spell words aloud this way. Several sounds have more than one letter; each card tells you when a letter shares its sound.",
       "ask": "Which one is kɔɔ kwaai?",
       "right": "Right: ค is kɔɔ kwaai, the buffalo.",
-      "wrong": "That's kɔ̌ɔ kài, the egg. Listen to both again."
+      "wrong": "That's kɔ̌ɔ kài, the egg. Listen to both again.",
+      "wait": "Hear both names, then pick kɔɔ kwaai."
     },
     "s3": {
       "title": "Vowels go around the consonant",
@@ -1812,7 +1813,8 @@
       "target": "{syllable}: put a vowel here",
       "vowels": "Vowels",
       "vowel": "Vowel {form}",
-      "placed": "{syllable}: {roman}"
+      "placed": "{syllable}: {roman}",
+      "wait": "Put all four vowels on ก first."
     },
     "s4": {
       "title": "Five tones",
@@ -1824,14 +1826,16 @@
       "another": "Hear another",
       "ask": "Which tone was it?",
       "right": "Right: {thai} {roman} is {tone}.",
-      "wrong": "Not that one. Listen again."
+      "wrong": "Not that one. Listen again.",
+      "wait": "Hear each tone, then guess one right."
     },
     "s5": {
       "title": "Every letter has a class",
       "lead": "Each consonant is mid, high or low class, shown as a badge on its card.",
       "key": "The class is one of the things that decide a syllable's tone.",
       "rest": "ขา and คา have the same sounds, but ข is high class and ค is low, so ขา is kǎa (leg) and คา is kaa (stuck). You don't need the rules yet: short concept lessons teach them along the way.",
-      "do": "Tap each to hear the difference."
+      "do": "Tap each to hear the difference.",
+      "wait": "Hear both words first."
     },
     "s6": {
       "title": "No spaces between words",
@@ -1843,7 +1847,8 @@
       "phrase": "ไปกินข้าว, written without spaces",
       "gap": "Split between {a} and {b}",
       "wrong": "Not a word break: try another gap.",
-      "meaning": "go, eat, rice (“go and eat”)"
+      "meaning": "go, eat, rice (“go and eat”)",
+      "wait": "Split the phrase into its three words first."
     },
     "tones": {
       "thai": "Thai",
@@ -1864,7 +1869,8 @@
         "high": "to trade",
         "rising": "leg"
       }
-    }
+    },
+    "waitSound": "Next is ready when the sound ends."
   },
   "readNow": {
     "heading": "Words you can read now",

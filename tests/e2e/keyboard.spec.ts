@@ -68,9 +68,13 @@ test('a whole lesson can be done from the keyboard, and the set\'s last lesson s
       continue
     }
     else if (await card.count()) {
-      // The card: R to hear it (Continue waits for that), then Enter.
+      // The card: R to hear it (Continue waits until it has finished), then Enter. Not R again while a vowel
+      // card's Play all is still going: that would stop it.
       const proceed = main.getByRole('button', { name: /^Continue/ })
-      if (await proceed.isDisabled()) await page.keyboard.press('KeyR')
+      const playingAll = await main.getByRole('button', { name: /Stop/ }).count()
+      if (await proceed.isDisabled()) {
+        if (!playingAll) await page.keyboard.press('KeyR')
+      }
       else await page.keyboard.press('Enter')
     }
     // An answer (1), or any key once Next is up (X), or any key to start typing.

@@ -16,11 +16,13 @@ const props = withDefaults(defineProps<{
   icon?: boolean
 }>(), { text: undefined, showNote: true, icon: false })
 
+// `played`: the sound has finished (or couldn't play). A lesson's Continue waits for it: Stage 6.4.2 made it the
+// end, not the start, so the name is heard before the learner can go on.
 const emit = defineEmits<{ played: [source: 'recording' | 'voice' | 'none'] }>()
 
 const { t } = useI18n()
 const localePath = useLocalePath()
-const { canPlay, voicesLoaded, play } = useAudio()
+const { canPlay, voicesLoaded, playToEnd } = useAudio()
 
 const mounted = ref(false)
 onMounted(() => (mounted.value = true))
@@ -28,7 +30,7 @@ onMounted(() => (mounted.value = true))
 const unavailable = computed(() => mounted.value && voicesLoaded.value && !canPlay(props.itemId))
 
 async function onClick() {
-  emit('played', await play(props.itemId, props.text))
+  emit('played', await playToEnd(props.itemId, props.text))
 }
 
 defineExpose({ play: onClick })

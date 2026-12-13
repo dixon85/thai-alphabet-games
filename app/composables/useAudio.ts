@@ -182,6 +182,16 @@ export function useAudio() {
   }
 
   /**
+   * Play an item and resolve once it has finished (Stage 6.4.2: a card's Continue waits for the name to be heard,
+   * not just started). A sound that never reports its end can't hold things up for more than 8 s.
+   */
+  async function playToEnd(itemId: string, text?: string): Promise<AudioSource> {
+    const source = await play(itemId, text)
+    if (source !== 'none') await Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, 8000))])
+    return source
+  }
+
+  /**
    * Play several sounds one after another (a vowel and its example words: Play all, or R). Any other sound,
    * or `stop`, ends it. Resolves true if every sound played.
    */
@@ -219,6 +229,7 @@ export function useAudio() {
     hasThaiVoice,
     canPlay,
     play,
+    playToEnd,
     playAll,
     stop,
     playingInTurn: readonly(playingInTurn),

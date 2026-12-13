@@ -179,8 +179,46 @@ test.describe('a computer', () => {
     await page.getByRole('button', { name: 'Don\'t show tips again' }).click()
     const line = page.getByRole('status').filter({ hasText: 'Tips are off.' })
     await expect(line).toBeVisible()
+    // Still said when the lesson is opened again, and on the other card that had tips (อา), but not on a card
+    // that never had them (Stage 6.4.2).
+    await page.reload()
+    await expect(line).toBeVisible()
+    await page.goto('/lessons/set-1/sara_aa')
+    await expect(page.locator('.vowel-card')).toBeVisible()
+    await expect(line).toBeVisible()
+    await page.goto('/lessons/set-1/kho_khai')
+    await expect(page.locator('.letter-card')).toBeVisible()
+    await expect(line).toHaveCount(0)
+    await page.goto('/lessons/set-1/ko_kai')
     await line.getByRole('link', { name: 'Show tips again in Settings' }).click()
     await expect(page).toHaveURL(/\/settings#tips-again$/)
-    await expect(page.getByRole('button', { name: 'Show tips again' })).toBeVisible()
+    await page.getByRole('button', { name: 'Show tips again' }).click()
+    await page.goto('/lessons/set-1/ko_kai')
+    await expect(page.getByRole('dialog').filter({ hasText: /Tip 1 of 5/ })).toBeVisible()
+    await expect(line).toHaveCount(0)
+  })
+
+  test('Continue on a card waits until the name has finished playing', async ({ page }) => {
+    // A long name (2.5 s), so the check while it plays can't miss it.
+    await fakeThaiVoice(page, 2500)
+    await seed(page, { seenTips: ['card-letter', 'card-vowel'] })
+    await page.goto('/lessons/set-1/ko_kai')
+    const go = page.getByRole('button', { name: /^Continue/ })
+    await expect(go).toBeDisabled()
+    await page.getByRole('button', { name: 'Hear the name', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => (window as unknown as { said: string[] }).said.length), { intervals: [50] }).toBeGreaterThan(0)
+    await expect(go).toBeDisabled()
+    await expect(go).toBeEnabled({ timeout: 5000 })
+  })
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 548 }, hasTouch: true, isMobile: true })
+
+  test('a lesson\'s letter card still names the key (no keyboard map to open there)', async ({ page }) => {
+    await seed(page, { seenTips: ['card-letter', 'card-vowel'] })
+    await page.goto('/lessons/set-1/ko_kai')
+    await expect(page.locator('.letter-card__key')).toBeVisible()
+    await expect(page.locator('.letter-card__key')).not.toBeEmpty()
   })
 })

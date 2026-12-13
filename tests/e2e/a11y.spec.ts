@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { completeIntroScreen } from './support'
 import { expect, test, type Page } from '@playwright/test'
 import { keyForChar } from '../../app/utils/kedmanee'
 
@@ -55,10 +56,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test('the introduction, screen by screen, has no axe violations', async ({ page }) => {
       await open(page, '/lessons/intro/how-thai-works')
       for (let n = 1; n <= 6; n++) {
-        if (n === 2) await page.getByRole('group').getByRole('button').first().click()
-        if (n === 3) await page.locator('.intro__chip').first().press('Enter')
-        if (n === 4) await page.getByRole('button', { name: 'Hear one and guess the tone' }).click()
-        if (n === 6) await page.locator('.intro__gap').nth(1).click()
+        await completeIntroScreen(page, n)
         await expectNoViolations(page, `introduction screen ${n}`)
         if (n < 6) await page.getByRole('button', { name: /^Next/ }).click()
       }

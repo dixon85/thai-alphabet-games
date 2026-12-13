@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Mastery } from '#shared/types/progress'
 import { allLessons, lessonById, lessonsOf, unitById } from '#content/curriculum'
 import { applyAnswer, INTERVALS, isWeak, masteryFrom, needScore, typingWeakest, weakest } from '#shared/utils/mastery'
-import { carryOverItems, findKeyDrill, finishedSetToday, learnedItems, lessonSteps, lookAlikesOf, nextStep, placementQuestions, placementResult, practiceGames, practiceTypingText, resumeStep, typeableWords, unitStatus, warmupItems, type PathState } from '~/utils/lessonPlan'
+import { carryOverItems, findKeyDrill, finishedSetToday, learnedItems, lessonSteps, lookAlikesOf, nextStep, placementQuestions, placementResult, practiceGames, practiceTypingText, resumeStep, tipCardLessons, typeableWords, unitStatus, warmupItems, type PathState } from '~/utils/lessonPlan'
 import { quickQuestion, repeatQuestions } from '~/utils/quickQuiz'
 import { noRepeats } from '~/utils/syllableDrill'
 import { seeded } from '~/utils/random'
@@ -266,5 +266,13 @@ describe('a good place to stop (Stage 6.3)', () => {
     expect(finishedSetToday(set1, all(day), [result as never], day)).toBe(false)
     expect(finishedSetToday(set1, all(day - 24 * 3600_000), [], day)).toBe(false)
     expect(finishedSetToday(unitById.get('concept-1')!, {}, [], day)).toBe(false)
+  })
+})
+
+describe('tipCardLessons', () => {
+  it('is the first letter and the first vowel from where the learner starts', () => {
+    expect(tipCardLessons(undefined)).toEqual(['set-1/ko_kai', 'set-1/sara_aa'])
+    expect(tipCardLessons('set-3')).toEqual(['set-3/do_dek', 'set-3/sara_uu'])
+    expect(tipCardLessons('vowels-a')).toEqual(['vowels-a/sara_iia'])
   })
 })

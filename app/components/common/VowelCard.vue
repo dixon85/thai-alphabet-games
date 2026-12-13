@@ -12,7 +12,7 @@ const props = withDefaults(defineProps<{
   linkPartner?: boolean
 }>(), { headingTag: 'h2', linkPartner: true })
 
-// `played`: the name was played (a lesson's Continue waits for it).
+// `played`: the name, or Play all, was heard to the end (a lesson's Continue waits for it).
 const emit = defineEmits<{ played: [] }>()
 const { t, te } = useI18n()
 // Tapping the big vowel plays it too (the 🔊 button is the keyboard and screen-reader route).
@@ -27,10 +27,10 @@ const mounted = ref(false)
 onMounted(() => (mounted.value = true))
 const canPlayAll = computed(() => mounted.value && audio.canPlay(props.vowel.id))
 const playingAll = computed(() => audio.playingInTurn.value)
-function playAll() {
+async function playAll() {
   if (playingAll.value) return audio.stop()
-  emit('played')
-  void audio.playAll(sounds.value)
+  // Heard once every sound has played to its end (stopped part-way, it doesn't count: Stage 6.4.2).
+  if (await audio.playAll(sounds.value)) emit('played')
 }
 defineExpose({ play: () => player.value?.play(), playAll })
 useShortcuts({ play: () => (canPlayAll.value ? playAll() : false) })

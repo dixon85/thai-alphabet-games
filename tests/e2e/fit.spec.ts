@@ -69,6 +69,11 @@ for (const size of [{ width: 375, height: 548 }, { width: 320, height: 640 }]) {
       await page.goto('/lessons/set-1/kho_khwai')
       await expect(page.locator('.letter-card')).toBeVisible()
       expect(await overflow(page), 'ค\'s card scrolls').toBeLessThanOrEqual(1)
+      // With tips turned off, ก's card also says so (Stage 6.4.2), above Continue and its "play first" hint.
+      await page.addInitScript(() => localStorage.setItem('tag:v1:settings', JSON.stringify({ schemaVersion: 1, data: { seenTips: ['card-letter', 'card-vowel', 'card-tips-off'] } })))
+      await page.goto('/lessons/set-1/ko_kai')
+      await expect(page.getByText('Tips are off.')).toBeVisible()
+      expect(await overflow(page), 'ก\'s card with the tips-off line scrolls').toBeLessThanOrEqual(1)
     })
   })
 }
