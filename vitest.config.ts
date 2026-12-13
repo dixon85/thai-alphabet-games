@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import { defineVitestProject } from '@nuxt/test-utils/config'
+import { recordedIdsPlugin } from './modules/recorded-ids/plugin'
 
 const alias = {
   '#content': fileURLToPath(new URL('./content', import.meta.url)),
@@ -14,6 +15,7 @@ export default defineConfig({
     projects: [
       {
         resolve: { alias },
+        plugins: [recordedIdsPlugin(fileURLToPath(new URL('./content/recorded.json', import.meta.url)))],
         test: {
           name: 'unit',
           include: ['tests/unit/**/*.test.ts'],

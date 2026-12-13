@@ -1,27 +1,7 @@
 import { keyNameByChar, keyNameById, keyNames } from './keyNames'
 import { letterByChar, letterById, letters } from './letters'
-import recorded from './recorded.json'
 import { vowelById, vowels } from './vowels'
 
-/**
- * The clips in public/audio, as written by `pnpm voices generate` (scripts/voices): the voice that made them
- * and, per item id, a hash of that voice and the text it read, so changed text is regenerated and the review
- * page shows a regenerated clip as unchecked. A native speaker's recordings will later replace the files.
- */
-export interface RecordedClips {
-  /** Google Cloud voice name, e.g. 'th-TH-Chirp3-HD-Kore'; null before any clip is generated. */
-  voice: string | null
-  clips: Record<string, string>
-  /**
-   * Every clip starts with the voice (leading silence trimmed, Stage 5.3.5): the trim method's version, set by
-   * `pnpm voices trim` and kept by `generate`, which trims what it makes. Missing: some clips aren't trimmed.
-   */
-  trimmed?: number
-}
-export const recordedClips: RecordedClips = recorded
-
-/** Item ids with a clip at /audio/<id>.mp3. Items without one use the device's Thai voice. */
-export const recordedItems: ReadonlySet<string> = new Set(Object.keys(recordedClips.clips))
 
 /** Sound-only items: 'sound-ko_kai' is ก said as กอ, without ไก่. */
 export const SOUND_PREFIX = 'sound-'

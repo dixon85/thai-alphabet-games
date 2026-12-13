@@ -263,14 +263,14 @@
     "silentShort": "Silent",
     "noFinalShort": "None",
     "family": {
-      "label": "Sounds like",
       "place2": "second",
       "place3": "third",
       "nth": "The {nth} {sound}: it sounds like {chars}. Thai tells them apart by name: this is {name}.",
       "joins": "It joins the {sound} family: {chars}. Thai tells them apart by name: this is {name}.",
       "isClass": "{chars} is {cls}",
       "areClass": "{chars} are {cls}",
-      "classes": "Same sound, different class: {list}, so the same syllable can take a different tone."
+      "classes": "Same sound, different class: {list}, so the same syllable can take a different tone.",
+      "like": "like"
     }
   },
   "vowelCard": {

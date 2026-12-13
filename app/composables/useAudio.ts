@@ -1,4 +1,5 @@
-import { recordedItems, spokenText } from '#content/audio'
+import { spokenText } from '#content/audio'
+import { recordedItems } from '#content/recordedItems'
 import { clipFinished, clipUrl, playClip, preloadClips, stopClip, unlockClipsOnInput } from '~/utils/clipPlayer'
 import { playInTurn, type InTurnSound } from '~/utils/playInTurn'
 import { holdKeepAwake, keepAwakeReady, setKeepAwakeEnabled } from '~/utils/keepAwake'

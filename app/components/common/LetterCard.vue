@@ -37,11 +37,16 @@ const noteText = computed(() => {
   return undefined
 })
 const noteId = computed(() => `note-${props.letter.id}`)
-// Sound-alikes taught before this letter (Stage 6.4): "Sounds like ข", and in the ⓘ note which one this is,
+// Sound-alikes taught before this letter (Stage 6.4): "k, like ข" on the start sound, and in the ⓘ note which one this is,
 // how Thai tells them apart (by name) and, when the classes differ, that the tone can differ too.
 const { locale } = useI18n()
 const family = computed(() => soundFamily(props.letter.id))
 const list = (items: string[]) => new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(items)
+// The letters it sounds like, two at most on the card (ฒ: ถ ท…); the note names them all.
+const familyShort = computed(() => {
+  const chars = family.value?.earlier.map(l => l.char) ?? []
+  return chars.length > 2 ? `${chars.slice(0, 2).join(' ')}…` : chars.join(' ')
+})
 const familyNote = computed(() => {
   const f = family.value
   if (!f) return undefined
@@ -117,6 +122,11 @@ const keyboardOpen = ref(false)
           <button v-if="startSound.note" type="button" class="letter-card__more" :aria-expanded="openNote === 'start'" :aria-controls="noteId" @click="toggle('start')">
             {{ startSound.value }} <span aria-hidden="true">ⓘ</span>
           </button>
+          <!-- A sound-alike shares the start sound's line ("k, like ข"), so the facts stay two rows and the card
+               fits an iPhone SE (Stage 6.4: a row of its own made ค's card 12 px too tall). -->
+          <button v-else-if="family" type="button" class="letter-card__more" :aria-expanded="openNote === 'family'" :aria-controls="noteId" @click="toggle('family')">
+            {{ startSound.value }}, {{ t('letterCard.family.like') }} <ThaiText>{{ familyShort }}</ThaiText> <span aria-hidden="true">ⓘ</span>
+          </button>
           <template v-else>{{ startSound.value }}</template>
         </dd>
       </div>
@@ -127,14 +137,6 @@ const keyboardOpen = ref(false)
             {{ endSound.value }} <span aria-hidden="true">ⓘ</span>
           </button>
           <template v-else>{{ endSound.value }}</template>
-        </dd>
-      </div>
-      <div v-if="family">
-        <dt>{{ t('letterCard.family.label') }}</dt>
-        <dd>
-          <button type="button" class="letter-card__more" :aria-expanded="openNote === 'family'" :aria-controls="noteId" @click="toggle('family')">
-            <ThaiText>{{ family.earlier.map(l => l.char).join(' ') }}</ThaiText> <span aria-hidden="true">ⓘ</span>
-          </button>
         </dd>
       </div>
       <div data-tip="key">

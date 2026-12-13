@@ -14,7 +14,8 @@ import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { recordedClips, spokenText } from '../../content/audio'
+import { spokenText } from '../../content/audio'
+import { recordedClips } from '../../content/recordedClips'
 import { allClips } from '../../content/clips'
 import {
   AUDITION_IDS, auditionVoices, fullVoiceName, nextRecorded, planGeneration, shortVoiceName, TRIM_VERSION, unknownIds,

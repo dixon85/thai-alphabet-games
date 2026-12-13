@@ -1,6 +1,6 @@
 // The parts of the voice-clip script that don't touch the network or the disk, so they can be unit-tested.
 import { createHash } from 'node:crypto'
-import type { RecordedClips } from '../../content/audio'
+import type { RecordedClips } from '../../content/recordedClips'
 import type { AuditionManifest } from '../../shared/types/voices'
 
 export type { AuditionManifest }

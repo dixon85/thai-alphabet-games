@@ -133,7 +133,7 @@ describe('cards', () => {
     expect(note).toContain('The second k: it sounds like ข. Thai tells them apart by name: this is kɔɔ kwaai.')
     expect(note).toContain('ข is high class and ค is low class')
     const first = await mountSuspended(LetterCard, { props: { letter: letterById.get('kho_khai')!, showKeyboard: false } })
-    expect(first.text()).not.toContain('Sounds like')
+    expect(first.text()).not.toContain('like')
   })
 
   it('show เอิ on the เออ card', async () => {

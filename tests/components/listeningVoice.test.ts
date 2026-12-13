@@ -8,7 +8,7 @@ import ListeningQuiz from '~/components/games/ListeningQuiz.vue'
 // Which items have a clip is set here, not by content/recorded.json, so these tests mean the same before and
 // after the clips are made. The test environment has no Thai device voice.
 const recorded = vi.hoisted(() => new Set<string>())
-vi.mock('#content/audio', async importOriginal => ({ ...await importOriginal<object>(), recordedItems: recorded }))
+vi.mock('#content/recordedItems', () => ({ recordedItems: recorded }))
 
 const pool = ['ko_kai', 'kho_khai', 'ngo_ngu', 'cho_chan']
 

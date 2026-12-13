@@ -3,7 +3,7 @@ import { useAudio } from '~/composables/useAudio'
 import { useSettingsStore } from '~/stores/settings'
 
 // Every letter here has a clip, whatever content/recorded.json holds.
-vi.mock('#content/audio', async importOriginal => ({ ...await importOriginal<object>(), recordedItems: new Set(['ko_kai', 'kho_khai']) }))
+vi.mock('#content/recordedItems', () => ({ recordedItems: new Set(['ko_kai', 'kho_khai']) }))
 
 describe('playing clips', () => {
   it('stops the last clip when the next one starts, so fast typing never layers sounds', async () => {

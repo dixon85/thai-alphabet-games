@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { recordedClips, recordedItems } from '#content/audio'
+import { recordedClips } from '#content/recordedClips'
+import { recordedItems } from '#content/recordedItems'
 import { allClips, type ClipKind } from '#content/clips'
 import type { ReviewClip } from '~/composables/useClipReview'
 import { clipKey, reviewNotes } from '~/utils/clipReview'

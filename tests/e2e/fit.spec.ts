@@ -52,16 +52,20 @@ for (const size of [{ width: 375, height: 548 }, { width: 320, height: 640 }]) {
     }
 
     test('a lesson\'s card and its first game fit', async ({ page }) => {
+      // A Thai voice, so the name can be played: Continue waits for that wherever a sound exists (with a recording
+      // or a device voice), and goes straight on only when neither does (Stage 6.4: this test assumed the last).
+      await thaiVoice(page)
       // Tips seen, so the card is measured on its own (the tips have their own test in keyboard.spec.ts).
       await page.addInitScript(() => localStorage.setItem('tag:v1:settings', JSON.stringify({ schemaVersion: 1, data: { seenTips: ['card-letter', 'card-vowel'] } })))
       await page.goto('/lessons/set-1/ko_kai')
       await expect(page.locator('.letter-card')).toBeVisible()
       expect(await overflow(page), 'the card scrolls').toBeLessThanOrEqual(1)
+      await page.getByRole('button', { name: 'Hear the name', exact: true }).click()
       await page.getByRole('button', { name: /^Continue/ }).click()
       await expect(page.locator('.letter-card')).toHaveCount(0)
       await page.waitForTimeout(300)
       expect(await overflow(page), 'the first game scrolls').toBeLessThanOrEqual(1)
-      // A card with the "Sounds like" fact too (Stage 6.4: ค sounds like ข).
+      // A card with a sound-alike too (Stage 6.4: "k, like ข").
       await page.goto('/lessons/set-1/kho_khwai')
       await expect(page.locator('.letter-card')).toBeVisible()
       expect(await overflow(page), 'ค\'s card scrolls').toBeLessThanOrEqual(1)
