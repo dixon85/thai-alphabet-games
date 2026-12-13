@@ -158,7 +158,8 @@ const shortcutsOn = useShortcutsOn()
 const canContinue = computed(() => cardPlayed.value || listeningUnavailable.value)
 useShortcuts({ enter: () => (canContinue.value ? advance() : false) }, () => step.value?.kind === 'card')
 
-// Tips on reading the card: on the first letter card and the first vowel card a learner meets (ก and อา from
+// Tips on reading the card (drawn with the card, not loaded after it: a tip panel painted later became the
+// page's largest paint, 4.9 s in Lighthouse; Stage 6.3.2): on the first letter card and the first vowel card a learner meets (ก and อา from
 // the start; another letter after the placement check). Once done, or "Don't show tips again", not again
 // (Settings → Show tips again brings them back).
 const CARD_TIPS = { letter: 'card-letter', vowel: 'card-vowel' } as const
@@ -222,7 +223,7 @@ const setLetters = unit.letters
         <LetterCard v-if="letter" :letter="letter" :show-keyboard="false" @played="cardPlayed = true" />
         <VowelCard v-else-if="vowel" :vowel="vowel" :link-partner="false" @played="cardPlayed = true" />
       </div>
-      <LazyCoachTips v-if="showTips" :tips="cardTips" :root="cardBox" @done="tipsDone" />
+      <CoachTips v-if="showTips" :tips="cardTips" :root="cardBox" @done="tipsDone" />
       <p class="game__actions lesson__continue">
         <button type="button" class="btn btn--primary" :disabled="!canContinue" :aria-describedby="!canContinue ? 'card-hint' : undefined" aria-keyshortcuts="Enter" @click="advance">
           {{ t('lesson.continue') }}<KeyHint k="Enter" />

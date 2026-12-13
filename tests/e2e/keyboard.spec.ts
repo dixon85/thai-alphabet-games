@@ -277,6 +277,27 @@ test('the first card\'s tips: keys step through them, Don\'t show tips again end
   await expect.poll(() => seenTips(page)).toEqual(['card-letter'])
 })
 
+test('the tips draw with the card, not after it (a later panel became the page\'s largest paint: LCP 4.9 s)', async ({ page }) => {
+  // Stage 6.3.2: the tips' code loaded separately, after the card, on a slow phone a second later.
+  await page.addInitScript(() => {
+    const seen: Record<string, number> = {}
+    ;(window as unknown as { seen: Record<string, number> }).seen = seen
+    new MutationObserver(() => {
+      for (const sel of ['.letter-card', '.coach']) if (!seen[sel] && document.querySelector(sel)) seen[sel] = performance.now()
+    }).observe(document, { childList: true, subtree: true })
+  })
+  // Scripts arrive 400 ms late, as on a phone's connection, so code fetched after the card would show here.
+  await page.route('**/_nuxt/**/*.js', async (route) => {
+    await new Promise(resolve => setTimeout(resolve, 400))
+    await route.continue()
+  })
+  await seed(page, {})
+  await page.goto('/lessons/set-1/ko_kai')
+  await expect(page.locator('.coach')).toBeVisible()
+  const seen = await page.evaluate(() => (window as unknown as { seen: Record<string, number> }).seen)
+  expect(seen['.coach']! - seen['.letter-card']!).toBeLessThan(50)
+})
+
 test('concept slides: Enter and → go on, ← goes back, and each slide\'s title takes focus', async ({ page }) => {
   await page.goto('/lessons/concept-1/final_sounds')
   const title = page.locator('.slides__title')
