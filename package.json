@@ -21,6 +21,7 @@
     "lighthouse": "NUXT_PUBLIC_SITE_URL=https://thai-alphabet.example nuxi generate && lhci autorun",
     "e2e": "playwright test",
     "voices": "jiti scripts/voices/cli.ts",
+    "feedback": "jiti scripts/feedback.ts",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run coverage",
     "ci:build": "pnpm run check && pnpm run generate"
   },

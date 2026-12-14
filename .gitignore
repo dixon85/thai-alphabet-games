@@ -32,3 +32,6 @@ voice-try
 .idea
 *.log
 .lighthouseci
+
+# Tester reports downloaded by pnpm feedback (Stage 6.5): testers' words and screenshots, never committed.
+feedback-reports

@@ -74,6 +74,14 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectNoViolations(page, 'a question answered')
     })
 
+    test('the Report a problem button and its form have no axe violations', async ({ page }) => {
+      await open(page, '/about')
+      await page.getByRole('button', { name: 'Report a problem' }).click()
+      await expect(page.getByRole('dialog', { name: 'Report a problem or an idea' })).toBeVisible()
+      await page.getByText('What\'s sent with your report').click()
+      await expectNoViolations(page, 'the report form')
+    })
+
     for (const game of GAMES) {
       test(`${game} while playing has no axe violations`, async ({ page }) => {
         await open(page, `/games/${game}`)

@@ -21,5 +21,5 @@ export const owner = {
    */
   analyticsRegion: 'the European Union (Germany)',
   /** When /privacy and /terms last changed in substance (YYYY-MM-DD). */
-  legalUpdated: '2026-12-11',
+  legalUpdated: '2026-12-14',
 } as const

@@ -1,8 +1,11 @@
 <script setup lang="ts">
+// Report a problem (Stage 6.5, trial builds): a flag before the bar's own buttons, naming the step it was sent
+// from. Left out of a full or wrapping bar, which has no room; the report can be sent after the round.
+const feedbackOn = useFeedbackOn()
 // The slim bar at the top of every game, lesson step and the placement check: the title on the left, the
 // progress straight after it, any scores, and the buttons (Pause, ×) at the far end. One component, so the
 // three can't drift apart again (the lesson bar once centred its title and put "5/6" by the ×).
-defineProps<{
+const props = defineProps<{
   /** "Sound Quiz", "Set 1 · ข", "Check where to start · Set 1". */
   title: string
   /** A shorter title for narrow bars ("Check · Set 1"). Without one, a long title is cut with "…". */
@@ -34,7 +37,8 @@ defineProps<{
       <span aria-hidden="true">{{ s.text }}</span>
       <span class="visually-hidden">{{ s.label }}</span>
     </span>
-    <span v-if="$slots.default" class="bar__end">
+    <span v-if="$slots.default || (feedbackOn && !busy && !wrap)" class="bar__end">
+      <FeedbackButton v-if="feedbackOn && !busy && !wrap" variant="bar" :where="props.progress ? `${props.title} ${props.progress.short}` : props.title" />
       <slot />
     </span>
   </div>

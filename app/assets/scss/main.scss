@@ -324,3 +324,13 @@ fieldset {
     outline-color: color-mix(in srgb, var(--accent) 55%, transparent);
   }
 }
+
+// Report a problem (Stage 6.5, trial builds): room for the floating button below the page's last line, and
+// keyboard focus never scrolled underneath it (WCAG 2.4.11).
+html.has-report-fab {
+  scroll-padding-bottom: 5rem;
+
+  body {
+    padding-bottom: 4.5rem;
+  }
+}

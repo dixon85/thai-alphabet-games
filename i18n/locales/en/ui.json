@@ -128,7 +128,14 @@
           "If we change what we collect or why, we'll update this page and the date at the top before the change happens."
         ]
       }
-    ]
+    ],
+    "reports": {
+      "heading": "Problem reports (trial only)",
+      "body": [
+        "While the app is being tried out, Report a problem sends us what you write: the kind of report, your message, your email or name if you give one, and a screenshot if you attach one. With it go a few details so we can find the problem: the page and step you were on, the app's version, your browser and screen size, and the settings that change what you see and hear (such as keyboard layout, theme and romanisation). Never your progress, your answers or anything else you've typed. The form lists these details before you send it.",
+        "Reports are kept in Cloudflare's storage (Workers KV), are read only by us, and are deleted when the trial ends, within 6 months at most. We use them because we have a legitimate interest in fixing the app, and only ever when you choose to send one. To have a report deleted, email us with its reference number."
+      ]
+    }
   },
   "terms": {
     "title": "Terms of use",
@@ -1892,5 +1899,46 @@
     "notYet": "Not yet",
     "done": "Romanisation is off. Turn it back on any time in Settings.",
     "doneLink": "Romanisation setting"
+  },
+  "feedback": {
+    "button": "Report a problem",
+    "heading": "Report a problem or an idea",
+    "intro": "Thank you for trying the app. Tell us what happened, in your own words; a screenshot helps a lot.",
+    "typeLabel": "What kind of report?",
+    "types": {
+      "bug": "Something's broken or doesn't work",
+      "content": "The Thai or the wording is wrong",
+      "idea": "An idea or a suggestion"
+    },
+    "messageLabel": {
+      "bug": "What happened, and what did you expect?",
+      "content": "What's wrong, and what should it say?",
+      "idea": "Your idea"
+    },
+    "contactLabel": "Your email or name, if you'd like a reply (optional)",
+    "contactShort": "Contact",
+    "shotLabel": "Screenshot (optional)",
+    "shotHint": "Take one first, then choose it here. PNG, JPEG or WebP.",
+    "shotType": "That file isn't a PNG, JPEG or WebP picture. Choose a screenshot instead.",
+    "shotUnreadable": "That picture couldn't be read. Try another screenshot, or send the report without one.",
+    "shotLarge": "That picture is too large, even made smaller. Try a smaller screenshot.",
+    "detailsSummary": "What's sent with your report",
+    "detailsIntro": "These details help us find the problem. They don't include your progress or answers.",
+    "needMessage": "Write a few words about the problem first.",
+    "send": "Send report",
+    "sending": "Sending…",
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "close": "Close",
+    "sent": "Thank you: your report was sent. Its reference is {ref}.",
+    "failed": "Your report couldn't be sent just now. Try again later, or copy it or email it to us instead.",
+    "copy": "Copy the report",
+    "copied": "Copied",
+    "email": "Email it",
+    "emailNote": "Emails go to {email}. Attach the screenshot yourself: an email link can't carry it.",
+    "mailSubject": "@:{'site.name'}: problem report",
+    "privacy": "How we use reports:",
+    "privacyLink": "Privacy notice",
+    "trap": "Leave this empty"
   }
 }

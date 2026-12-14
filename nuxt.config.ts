@@ -59,9 +59,10 @@ export default defineNuxtConfig({
       },
     },
     // This file imports the curriculum (to list the lesson pages), so the Node context needs the #shared alias.
-    // The voice-clip script (scripts/voices) runs in Node too, so it is type-checked here.
+    // The voice-clip and feedback scripts (scripts/) run in Node too, and so does the Worker (worker/, Stage 6.5)
+    // as far as types go, so they are type-checked here.
     nodeTsConfig: {
-      include: ['../scripts/**/*'],
+      include: ['../scripts/**/*', '../worker/**/*'],
       compilerOptions: {
         paths: { '#shared': ['../shared'], '#shared/*': ['../shared/*'] },
       },

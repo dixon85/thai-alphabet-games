@@ -68,6 +68,10 @@ const inLessonOrGame = computed(() => /\/(lessons|games)\/./.test(route.path))
 // The shortcuts list: ? on any page, or the footer button (offered where a keyboard is likely). Its code loads
 // when it's first opened.
 const shortcutsHelp = useShortcutsHelp()
+// Report a problem (Stage 6.5), trial builds only. A game or lesson bar carries its own button instead.
+const feedbackOn = useFeedbackOn()
+const feedbackOpen = useFeedbackOpen()
+const feedbackBars = useFeedbackBars()
 useShortcuts({ help: () => void (shortcutsHelp.value = true) })
 const footerNav = [
   { key: 'nav.about', to: '/about' },
@@ -137,6 +141,8 @@ const footerNav = [
       </div>
     </footer>
     <LazyShortcutsHelp v-if="shortcutsHelp" />
+    <FeedbackButton v-if="feedbackOn && !playing && feedbackBars === 0" />
+    <LazyFeedbackDialog v-if="feedbackOpen" />
   </div>
 </template>
 

@@ -22,6 +22,14 @@ Put the mouse out of reach. Use Tab, Shift+Tab, Enter, Space, the arrow keys and
 - [ ] On a letter or vowel page, the arrow keys move to the next and previous one.
 - [ ] Esc pauses a timed game, and the pause menu's buttons all work from the keyboard.
 - [ ] A whole lesson can be done from the keyboard, including leaving and resuming it.
+- [ ] **How Thai writing works** (the introduction): every screen can be finished from the keyboard, including
+      putting a vowel onto ก on screen 3 without dragging (Enter on a vowel), and Play all works with R.
+- [ ] Buttons that wait (Stage 6.4.4): on a card, a concept slide and each introduction screen, Next or Continue
+      stays disabled until the sounds are heard, the questions answered and, with tips on, the last tip's
+      **Got it** pressed (or **Don't show tips again**). Tab still reaches the disabled button, and the line under
+      it says what's left. It becomes enabled without moving focus.
+- [ ] **Play all** plays each example in turn; R does the same. Pressing R again, or a 🔊, doesn't start a second
+      sound on top of the first.
 - [ ] The shortcuts (Stage 6.3) do what the list says (press ?): Enter moves on from every lesson screen (cards,
       slides, Next, Lesson complete), 1–4 answer, R plays, ← → move through slides and card tips. Try them once
       with the Thai keyboard layout switched on too: they should still work.
@@ -30,8 +38,14 @@ Put the mouse out of reach. Use Tab, Shift+Tab, Enter, Space, the arrow keys and
 - [ ] The first letter card's tips: Enter and → step through them, ← goes back, Esc closes; the outlined part is
       never under the tip panel.
 - [ ] Settings: every switch, list and button works; the progress file can be saved and loaded.
-- [ ] A dialog (the iPhone install steps) keeps focus inside it, closes with Esc, and returns focus to the
-      button that opened it.
+- [ ] A dialog (the iPhone install steps, the shortcuts list, Report a problem) keeps focus inside it, closes with
+      Esc, and returns focus to the button that opened it. While one is open, shortcuts (R, 1–4, Enter) do nothing.
+- [ ] **Report a problem** (trial builds, Stage 6.5): the floating button is reached by Tab on ordinary pages, and
+      the flag in a lesson or game bar on those screens. The form can be filled in and sent from the keyboard:
+      the report type with the arrow keys, the screenshot picker with Enter, **What's sent with your report**
+      opened with Enter. Leaving the message empty and sending moves focus to it.
+- [ ] Tabbing to the last links on a page (the footer) never leaves focus hidden under the floating Report a
+      problem button.
 - [ ] Nothing traps focus (you can always Tab out), except an open dialog.
 
 ## 2. Screen reader
@@ -53,6 +67,14 @@ Check:
 - [ ] The first card's tips: each tip's heading is read when it appears ("Tip 2 of 5" before it), and the card
       can still be read and played around it.
 - [ ] Concept slides: each new slide's title is read when Next or Enter moves on.
+- [ ] A disabled Next or Continue is read as unavailable, with the reason after it ("Hear each example first…").
+- [ ] Slide questions: the choices are read as buttons; after one is picked, the verdict ("Not quite: it's
+      Rising, tǔng.") is read, and the romanisation is shown only then.
+- [ ] The letter card's **Keyboard key** line names the key on the layout chosen in Settings.
+- [ ] Words you can read now (Lesson complete) and the romanisation tip are read in order and make sense alone.
+- [ ] Report a problem: the form's name ("Report a problem or an idea") is read when it opens; each field's
+      label is read; a missing message, a refused screenshot and "couldn't be sent" are announced; after sending,
+      the reference number is read.
 - [ ] In Typing Dojo: "Text to type:" and the text, the stage ("Guided", "On your own"), and the next key's hint.
 - [ ] In Letter Rain and the timed games: the score and lives are announced without talking over everything else.
 - [ ] Progress (✓ done, Next up, grades) is read as words, not only shown by colour or symbols.
@@ -66,6 +88,11 @@ Check:
 - [ ] The phone's own larger text (iPhone Settings → Display & Brightness → Text Size, Android font size at
       the largest): text grows and still fits.
 - [ ] Turned sideways (landscape) on a phone: every page works; nothing is locked to one orientation.
+- [ ] On a 320px-wide phone, the floating Report a problem button (a flag) never covers a button you need: scroll
+      to the bottom of a page and everything above it can still be tapped. In lessons and games it's in the bar
+      instead, and the bar still fits on one line.
+- [ ] The Report a problem form fits a phone screen at 200% zoom, scrolling inside itself, with Send report
+      reachable.
 
 ## 4. Colour, contrast and motion
 
@@ -86,7 +113,10 @@ Check:
       control.
 - [ ] On a phone, every button is easy to tap without hitting its neighbour (at least 44 by 44 points), including
       the on-screen keyboard's keys at the smallest screen.
-- [ ] Nothing needs a gesture with two fingers or a precise drag; swiping between letters also has buttons.
+- [ ] Nothing needs a gesture with two fingers or a precise drag; swiping between letters also has buttons, and
+      the introduction's vowel can be put onto ก with a tap as well as a drag.
+- [ ] The introduction and the concept slides never wait for a sound that can't play: with no Thai voice and
+      no recordings, Next is enabled once the questions are answered.
 
 ## When something fails
 
