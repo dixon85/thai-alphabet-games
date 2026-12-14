@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { completeIntroScreen, INTRO_WALK_MS } from './support'
+import { completeIntroScreen, completeSlide, hydrated, INTRO_WALK_MS } from './support'
 import { expect, test, type Page } from '@playwright/test'
 import { keyForChar } from '../../app/utils/kedmanee'
 
@@ -24,10 +24,7 @@ async function expectNoViolations(page: Page, where: string) {
 async function open(page: Page, path: string) {
   await page.goto(path)
   await page.waitForLoadState('networkidle')
-  await page.waitForFunction(() => {
-    const app = (document.querySelector('#__nuxt') as { __vue_app__?: { config: { globalProperties: { $nuxt?: { isHydrating?: boolean } } } } } | null)?.__vue_app__
-    return app?.config.globalProperties.$nuxt?.isHydrating === false
-  })
+  await hydrated(page)
 }
 
 // One page of each kind. A new kind of page belongs here.
@@ -64,8 +61,13 @@ for (const scheme of ['light', 'dark'] as const) {
     })
 
     test('a concept slide\'s rule card and questions have no axe violations', async ({ page }) => {
+      test.setTimeout(90_000)
       await open(page, '/lessons/concept-1/tone_rules')
-      for (let i = 0; i < 3; i++) await page.getByRole('button', { name: /^Next/ }).click()
+      // Each slide's examples heard first (Next waits for them).
+      for (let i = 0; i < 3; i++) {
+        await completeSlide(page)
+        await page.getByRole('button', { name: /^Next/ }).click()
+      }
       await expectNoViolations(page, 'the rule card')
       await page.getByRole('button', { name: /^Next/ }).click()
       await page.locator('.slides__option').first().click()

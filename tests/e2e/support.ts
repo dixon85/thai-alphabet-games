@@ -136,3 +136,31 @@ export async function completeIntroScreen(page: Page, n: number) {
 
 /** A walk through the whole introduction, with real recordings and axe checks between screens. */
 export const INTRO_WALK_MS = 150_000
+
+/**
+ * Does what a concept slide asks, so its Next (or Practise it, or Continue) is ready (Stage 6.4.4: Next waits for
+ * the slide's examples to be heard and its questions answered). Works with recordings, a voice, or neither.
+ */
+export async function completeSlide(page: Page) {
+  // A click on the prerendered HTML before Vue hydrates it does nothing.
+  await hydrated(page)
+  const main = page.locator('main')
+  const playAll = main.getByRole('button', { name: /Play all/ })
+  if (await playAll.count()) {
+    await playAll.click()
+    await expect(main.getByRole('button', { name: /Play all/ })).toBeVisible({ timeout: 20_000 })
+  }
+  else if (await main.locator('.slides__examples button').count()) await main.locator('.slides__examples button').first().click()
+  const questions = main.locator('.slides__question')
+  for (let i = 0; i < await questions.count(); i++) await questions.nth(i).getByRole('button').first().click()
+  const next = main.getByRole('button', { name: /^(Next|Practise it|Continue)/ })
+  await expect.poll(async () => (await next.isEnabled()) ? 'ready' : await main.locator('#slides-wait').innerText().catch(() => '?'), { timeout: 20_000 }).toBe('ready')
+}
+
+/** Waits until Vue has hydrated the page: a click on prerendered HTML before then does nothing. */
+export async function hydrated(page: Page) {
+  await page.waitForFunction(() => {
+    const app = (document.querySelector('#__nuxt') as { __vue_app__?: { config: { globalProperties: { $nuxt?: { isHydrating?: boolean } } } } } | null)?.__vue_app__
+    return app?.config.globalProperties.$nuxt?.isHydrating === false
+  })
+}

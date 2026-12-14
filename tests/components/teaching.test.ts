@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { lessonById } from '#content/curriculum'
 import { letterById } from '#content/letters'
@@ -13,6 +13,10 @@ import { validateSavedProgress } from '~/utils/progressFile'
 
 // Stage 6.4: the deeper concept lessons, words you can read now, sound-alike families and
 // the romanisation suggestion.
+
+// No recordings, whatever the checkout holds, and (in happy-dom) no Thai voice: nothing can play, so a slide's
+// Next doesn't wait to be heard (that wait is tests/components/slidesWait.test.ts).
+vi.mock('#content/recordedItems', () => ({ recordedItems: new Set<string>() }))
 
 const nextButton = (w: { findAll: (s: string) => { text: () => string, trigger: (e: string) => Promise<void> }[] }) =>
   w.findAll('button').find(b => /^(Next|Practise it|Continue)/.test(b.text()))!
