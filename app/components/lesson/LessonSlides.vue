@@ -69,6 +69,7 @@ const allFingers = (['left', 'right'] as const).flatMap(hand => (['pinky', 'ring
 const last = computed(() => index.value >= slides.value.length - 1)
 
 function next() {
+  if (!ready.value) return false
   if (last.value) emit('done')
   else index.value += 1
 }
@@ -85,11 +86,28 @@ watch(index, () => void nextTick(() => title.value?.focus()))
 const audio = useAudio()
 const exampleSounds = computed(() => (slide.value?.examples ?? []).map(ex => ({ id: itemIdFor(ex.thai), text: ex.thai })))
 const playingAll = computed(() => audio.playingInTurn.value)
-function playAll() {
+async function playAll() {
   if (!exampleSounds.value.length) return false
   if (playingAll.value) return audio.stop()
-  void audio.playAll(exampleSounds.value)
+  const sounds = exampleSounds.value
+  if (await audio.playAll(sounds)) markHeard(sounds.map(x => x.id))
 }
+
+// Next waits until every example on the slide has been heard to its end (its 🔊, or Play all), every Work one out
+// question is answered, and nothing is still playing (Stage 6.4.4: the rule the introduction has, and the cards'
+// Continue). A sound the device can't play counts as heard. Keyboard basics slides have neither, so never wait.
+const heard = ref<Set<string>>(new Set())
+const markHeard = (ids: readonly string[]) => (heard.value = new Set([...heard.value, ...ids]))
+const counted = (id: string) => heard.value.has(id) || (audio.voicesLoaded.value && !audio.canPlay(id))
+const examplesHeard = computed(() => exampleSounds.value.every(x => counted(x.id)))
+const questionsAnswered = computed(() => (slide.value?.questions ?? []).every((_, n) => !!pickedOf(n)))
+const busy = computed(() => audio.nowPlaying.value !== null || audio.playingInTurn.value)
+const ready = computed(() => examplesHeard.value && questionsAnswered.value && !busy.value)
+const waitLine = computed(() => {
+  if (!examplesHeard.value) return t(questionsAnswered.value ? 'lessonSlides.wait.examples' : 'lessonSlides.wait.both')
+  if (!questionsAnswered.value) return t('lessonSlides.wait.questions')
+  return t('lessonSlides.wait.sound')
+})
 // Enter waits a moment after the slides open, so the press that ended the step before can't skip the first.
 const shownAt = useShownAt(() => true)
 const guarded = (fn: () => unknown) => () => {
@@ -109,7 +127,7 @@ useShortcuts({ enter: guarded(next), next: guarded(next), previous, play: playAl
         <ThaiText class="slides__thai">{{ ex.thai }}</ThaiText>
         <span>{{ ex.roman }}</span>
         <span v-if="ex.note" class="slides__note">{{ ex.note }}</span>
-        <PlayButton icon :item-id="itemIdFor(ex.thai)" :text="ex.thai" :label="t('gameUi.hearAnswer', { name: ex.roman })" :show-note="false" />
+        <PlayButton icon :item-id="itemIdFor(ex.thai)" :text="ex.thai" :label="t('gameUi.hearAnswer', { name: ex.roman })" :show-note="false" @played="source => source !== 'none' && markHeard([itemIdFor(ex.thai)])" />
       </li>
     </ul>
     <p v-if="slide.examples.length > 1" class="slides__all">
@@ -162,10 +180,11 @@ useShortcuts({ enter: guarded(next), next: guarded(next), previous, play: playAl
     <KeyboardKedmanee v-else-if="visual === 'reach'" :interactive="false" next="ร" fingers />
     <p class="game__actions">
       <button v-if="index > 0" type="button" class="btn" aria-keyshortcuts="ArrowLeft" @click="previous">{{ t('lesson.back') }}<KeyHint k="←" /></button>
-      <button type="button" class="btn btn--primary" aria-keyshortcuts="Enter ArrowRight" @click="next">
+      <button type="button" class="btn btn--primary" :disabled="!ready" :aria-describedby="!ready ? 'slides-wait' : undefined" aria-keyshortcuts="Enter ArrowRight" @click="next">
         {{ last ? (practiceNext ? t('lesson.slidesDone') : t('lesson.continue')) : t('gameUi.next') }}<KeyHint k="Enter" />
       </button>
     </p>
+    <p v-if="!ready" id="slides-wait" class="slides__note slides__wait">{{ waitLine }}</p>
   </div>
 </template>
 
@@ -269,6 +288,10 @@ useShortcuts({ enter: guarded(next), next: guarded(next), previous, play: playAl
 
   &__option--wrong {
     border-color: var(--bad);
+  }
+
+  &__wait {
+    margin: 0;
   }
 
   &__verdict {

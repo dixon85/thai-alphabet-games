@@ -141,7 +141,10 @@ for (const scheme of ['light', 'dark'] as const) {
         // for the typing steps (or anything else, to see whether it moves).
         const next = main.getByRole('button', { name: /^(Continue|Practise it|Start typing|Skip warm-up|Next|Next lesson)$/ }).first()
         const hear = main.getByRole('button', { name: /^Hear/ }).first()
-        if (await next.count() && await next.isEnabled()) await next.click()
+        // The card tips: through to Got it (Continue waits for it: Stage 6.4.4).
+        const tip = page.getByRole('dialog').getByRole('button', { name: /^(Next tip|Got it)/ })
+        if (await tip.count()) await tip.click()
+        else if (await next.count() && await next.isEnabled()) await next.click()
         // With a recording or a Thai voice, Continue waits until the card has been heard; without a click first,
         // the browser blocks the sound playing by itself.
         else if (await next.count() && await hear.count()) await hear.click()

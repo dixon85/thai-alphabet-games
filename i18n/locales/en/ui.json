@@ -248,7 +248,7 @@
     "class": "Class",
     "start": "Start sound",
     "end": "End sound",
-    "key": "Keyboard",
+    "key": "Keyboard key",
     "silent": "Silent at the start: it carries the vowel.",
     "noFinal": "Never ends a syllable.",
     "partOfVowel": "At the end it becomes part of the vowel sound.",
@@ -988,7 +988,9 @@
     "backTo": "Back to {unit}",
     "cardKeys": "R to listen · Enter to continue",
     "findKeyAnyKey": "or press any key",
-    "findKeyThumbs": "Type with both thumbs, each on its own half of the keyboard."
+    "findKeyThumbs": "Type with both thumbs, each on its own half of the keyboard.",
+    "tipsFirst": "Finish the tips first (Got it), or turn them off.",
+    "tipsAndPlayFirst": "Finish the tips (Got it, or turn them off), and play the name."
   },
   "practice": {
     "title": "{unit} practice",
@@ -1501,7 +1503,13 @@
     },
     "right": "Right: {answer}.",
     "wrong": "Not quite: it's {answer}.",
-    "answerLabel": "{word}: {answer}"
+    "answerLabel": "{word}: {answer}",
+    "wait": {
+      "examples": "Hear each example first: tap 🔊, or Play all.",
+      "questions": "Answer each question first.",
+      "both": "Hear each example and answer each question first.",
+      "sound": "Next is ready when the sound ends."
+    }
   },
   "clipReview": {
     "crumb": "Voice clips",

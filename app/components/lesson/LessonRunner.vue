@@ -161,7 +161,13 @@ function practised(attempts: Attempt[]) {
 }
 
 // The card from the keyboard: R plays it (the card's own shortcut), Enter continues once it may.
-const canContinue = computed(() => cardPlayed.value || listeningUnavailable.value)
+const heardCard = computed(() => cardPlayed.value || listeningUnavailable.value)
+// While the card's tips are showing, Continue waits for Got it or Don't show tips again (Stage 6.4.4).
+const canContinue = computed(() => heardCard.value && !showTips.value)
+const cardWait = computed(() => {
+  if (showTips.value) return heardCard.value ? t('lesson.tipsFirst') : t('lesson.tipsAndPlayFirst')
+  return t('lesson.playFirst')
+})
 useShortcuts({ enter: () => (canContinue.value ? advance() : false) }, () => step.value?.kind === 'card')
 
 // Tips on reading the card (drawn with the card, not loaded after it: a tip panel painted later became the
@@ -245,7 +251,7 @@ const setLetters = unit.letters
         <button type="button" class="btn btn--primary" :disabled="!canContinue" :aria-describedby="!canContinue ? 'card-hint' : undefined" aria-keyshortcuts="Enter" @click="advance">
           {{ t('lesson.continue') }}<KeyHint k="Enter" />
         </button>
-        <span v-if="!canContinue" id="card-hint" class="lesson__hint">{{ t('lesson.playFirst') }}</span>
+        <span v-if="!canContinue" id="card-hint" class="lesson__hint">{{ cardWait }}</span>
         <KeysOnly class="lesson__hint">{{ t('lesson.cardKeys') }}</KeysOnly>
         <!-- In the Continue block, 4 px under the hints: as a line of its own it made ก's card 6 px too tall for
              an iPhone SE (Stage 6.4.2). A live region kept in place, so it's announced when it appears. -->

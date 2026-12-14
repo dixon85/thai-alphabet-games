@@ -146,8 +146,10 @@ export function lessonSteps(lesson: LessonRef, ctx: StepContext): LessonStep[] {
     warmup()
     steps.push({ kind: 'slides' })
     if (lesson.item === 'final_sounds') {
+      // Only with letters to ask about (Stage 6.4.4: opened before any were learned, an empty quiz ended at once,
+      // after a last slide that had said Practise it).
       const finals = before.letters.filter(id => letterById.get(id)?.final)
-      steps.push({ kind: 'quiz', format: 'finalSound', items: finals, count: 6 })
+      if (finals.length) steps.push({ kind: 'quiz', format: 'finalSound', items: finals, count: 6 })
     }
     // Live and dead, and hidden vowels, teach no tone rule of their own: their slides' questions are the practice.
     else if (!CONCEPTS_WITHOUT_GAME.includes(lesson.item)) {

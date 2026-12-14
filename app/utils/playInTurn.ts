@@ -2,6 +2,7 @@
 export interface InTurnSound { id: string, text?: string }
 
 export interface InTurnDeps {
+  /** Resolves to 'none' when the sound couldn't play. */
   play: (sound: InTurnSound) => Promise<unknown>
   /** Resolves when the sound just started has finished. */
   finished: () => Promise<void>
@@ -18,10 +19,13 @@ export const IN_TURN_GAP_MS = 400
  * vowel card's Play all, or R). Resolves true if every sound played.
  */
 export async function playInTurn(sounds: readonly InTurnSound[], deps: InTurnDeps, gapMs = IN_TURN_GAP_MS): Promise<boolean> {
-  for (const [i, sound] of sounds.entries()) {
-    if (i > 0) await deps.wait(gapMs)
+  let sounded = false
+  for (const sound of sounds) {
+    // The pause is only between sounds heard: after one that couldn't play (no voice, no recording) there is
+    // nothing to separate (Stage 6.4.4).
+    if (sounded) await deps.wait(gapMs)
     if (deps.cancelled()) return false
-    await deps.play(sound)
+    sounded = (await deps.play(sound)) !== 'none'
     if (deps.cancelled()) return false
     await deps.finished()
   }

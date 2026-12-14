@@ -187,8 +187,13 @@ describe('playInTurn', () => {
   })
   it('waits between sounds', async () => {
     const wait = vi.fn(async () => {})
-    await playInTurn([{ id: 'a' }, { id: 'b' }], { play: async () => {}, finished: async () => {}, wait, cancelled: () => false }, 250)
+    await playInTurn([{ id: 'a' }, { id: 'b' }], { play: async () => 'voice', finished: async () => {}, wait, cancelled: () => false }, 250)
     expect(wait).toHaveBeenCalledExactlyOnceWith(250)
+  })
+  it('doesn\'t pause after a sound that couldn\'t play', async () => {
+    const wait = vi.fn(async () => {})
+    await playInTurn([{ id: 'a' }, { id: 'b' }, { id: 'c' }], { play: async () => 'none', finished: async () => {}, wait, cancelled: () => false }, 250)
+    expect(wait).not.toHaveBeenCalled()
   })
 })
 

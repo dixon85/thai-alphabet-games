@@ -92,6 +92,8 @@ describe('lessons', () => {
   })
   it('gives concept lessons slides and practice', () => {
     expect(lessonSteps(lessonById.get('concept-1/final_sounds')!, { mastery: {}, now, listening: false }).map(s => s.kind)).toEqual(['warmup', 'slides', 'quiz', 'complete'])
+    // Opened before any letter is learned: nothing to ask, so no quiz (Stage 6.4.4), and the slides end with Continue.
+    expect(lessonSteps(lessonById.get('concept-1/final_sounds')!, { mastery: {}, now, listening: false, learned: new Set() }).map(s => s.kind)).toEqual(['slides', 'complete'])
     expect(lessonSteps(lessonById.get('keyboard/home-position')!, { mastery: {}, now, listening: false }).map(s => s.kind)).toEqual(['slides', 'typing', 'complete'])
   })
   it('drills a new key in three stages whose help fades, in syllable-shaped groups, then real words', () => {
