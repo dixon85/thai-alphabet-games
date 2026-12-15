@@ -16,6 +16,9 @@ function seed(lessons: Record<string, unknown>) {
 }
 
 test('a progress file saved in one browser loads in another', async ({ browser }) => {
+  // Two browsers, a download and an upload in one test: more than the default 30 s when several test browsers
+  // share the machine (Stage 6.5.1: Firefox's download and WebKit's save both ran out of time).
+  test.slow()
   // The first device: two lessons done.
   const first = await browser.newContext({ acceptDownloads: true })
   const { progress, file } = seed({ 'set-1/ko_kai': lesson(T0), 'set-1/kho_khai': lesson(T0 + 1) })

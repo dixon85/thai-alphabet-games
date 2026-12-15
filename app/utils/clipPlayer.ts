@@ -1,3 +1,4 @@
+import { SOUND_BACKSTOP_MS } from './playInTurn'
 /**
  * Plays recorded clips through the Web Audio API, from clips decoded in advance.
  *
@@ -103,14 +104,21 @@ function getContext(): Ctx | null {
 async function decode(id: string): Promise<Decoded | null> {
   const d = getDecoder()
   if (!d) return null
-  try {
+  // A fetch or decode that never settles counts as failed after SOUND_BACKSTOP_MS (Stage 6.5.1), so it isn't kept
+  // as a clip that's always loading: load() forgets a failed clip, and it's tried again next time.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const giveUp = new Promise<null>(resolve => (timer = setTimeout(() => resolve(null), SOUND_BACKSTOP_MS)))
+  const work = (async () => {
     const res = await fetch(clipUrl(id))
     if (!res.ok) return null
     const buffer = await d.decodeAudioData(await res.arrayBuffer())
     return { buffer, start: voiceStart(buffer) }
+  })().catch(() => null)
+  try {
+    return await Promise.race([work, giveUp])
   }
-  catch {
-    return null
+  finally {
+    clearTimeout(timer)
   }
 }
 

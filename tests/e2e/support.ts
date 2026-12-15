@@ -138,13 +138,13 @@ export async function completeIntroScreen(page: Page, n: number) {
 }
 
 /**
- * The most Play all of `sounds` can take: each sound is waited for at most SOUND_BACKSTOP_MS, the app's own
- * limit, plus the gaps. Usually far less: real clips end in a second or two, but under load (several test
- * workers at once) headless Chromium can hold a clip's end back until that limit (Stage 6.5.1: three name clips
- * took over 20 s). Waiting this long tests what the app promises, Play all always finishes, without failing
- * on a slow machine.
+ * The most Play all of `sounds` can take: each sound may take SOUND_BACKSTOP_MS to start (a fetch or decode that
+ * stalls is then given up) and SOUND_BACKSTOP_MS to end, plus the gaps. Usually far less, but under load
+ * (several test browsers at once) a clip's decode can stall in headless Chromium, as it can on a busy phone; the
+ * app gives up on it at the limit (Stage 6.5.1). Waiting this long tests what the app promises, Play all always
+ * finishes, without failing on a slow machine.
  */
-export const playAllMs = (sounds: number) => sounds * (SOUND_BACKSTOP_MS + 400) + 5_000
+export const playAllMs = (sounds: number) => sounds * (2 * SOUND_BACKSTOP_MS + 400) + 5_000
 
 /** How many sounds each introduction screen's Play all plays (IntroLesson's screenSounds). */
 const INTRO_SCREEN_SOUNDS: Record<number, number> = { 1: introNameLetters.length, 2: introSoundAlikes.length, 4: introTones.length, 5: introClassPair.length }

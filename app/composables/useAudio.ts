@@ -109,6 +109,11 @@ async function playRecording(itemId: string): Promise<boolean> {
   }
 }
 
+/** `promise`'s value, or undefined if it hasn't settled within SOUND_BACKSTOP_MS. */
+function withinBackstop<T>(promise: Promise<T>): Promise<T | undefined> {
+  return Promise.race([promise, new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), SOUND_BACKSTOP_MS))])
+}
+
 /** Counts play requests, so a sound overtaken while waiting for the speakers to wake is dropped. */
 let playCount = 0
 /** Counts "play in turn" runs: any other sound, or Stop, ends the run in progress. */
@@ -162,20 +167,32 @@ export function useAudio() {
     // Only the latest sound plays after the wake-up wait (typing fast in the first second), as each new
     // sound cuts off the last one anyway.
     const mine = ++playCount
+    // Marked from the moment it's asked for, not once it starts (Stage 6.5.1): while a clip loads the page isn't
+    // quiet, so Next, which waits for quiet, can't be enabled and then ignore the press as the sound begins.
+    nowPlaying.value = itemId
     await keepAwakeReady()
     if (mine !== playCount) return 'none'
     stopAll()
-    nowPlaying.value = null
     let source: AudioSource = 'none'
-    if (recordedItems.has(itemId) && await playRecording(itemId)) source = 'recording'
-    else {
+    if (recordedItems.has(itemId)) {
+      // Starting is bounded too (Stage 6.5.1): fetching, decoding and waking the audio can stall (a slow
+      // connection, a busy phone), and the 8 s limit below only began once a sound was playing, so a stalled
+      // start held Play all, and what waits for it, for good. Past the limit the clip is given up (stopAll drops
+      // a late start) and the device voice, if any, says it instead.
+      const started = await withinBackstop(playRecording(itemId))
+      if (started) source = 'recording'
+      else if (started === undefined && mine === playCount) stopAll()
+    }
+    // Overtaken while the clip was starting (another sound, or Stop): the voice mustn't speak over it.
+    if (source === 'none' && mine !== playCount) return 'none'
+    if (source === 'none') {
       const spoken = text ?? spokenText(itemId)
       if (spoken && speak(spoken, settings.settings.voiceName, settings.settings.speechRate)) source = 'voice'
     }
+    if (source === 'none' && mine === playCount) nowPlaying.value = null
     if (source !== 'none' && mine === playCount) {
       // Marked until it finishes, or another sound (or Stop) takes over; 8 s at most, as for Play all, so a sound
       // that never reports its end can't hold up what waits for it (the introduction's Next: Stage 6.4.2).
-      nowPlaying.value = itemId
       void Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, SOUND_BACKSTOP_MS))]).then(() => {
         if (mine === playCount) nowPlaying.value = null
       })

@@ -47,6 +47,9 @@ for (const size of [{ width: 375, height: 548 }, { width: 384, height: 667 }, { 
     test.use({ viewport: size, hasTouch: true, isMobile: true })
 
     test('every card tip points at a part that is on screen and clear of the panel, which switches sides', async ({ page }) => {
+      // Two lessons and nine tips, each waiting for its scroll to settle (at least 600 ms): about 15 s alone, so
+      // more than the default 30 s when several test browsers share the machine (Stage 6.5.1).
+      test.slow()
       await fakeThaiVoice(page)
       await seed(page, {})
       await page.goto('/lessons/set-1/ko_kai')

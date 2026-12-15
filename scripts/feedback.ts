@@ -7,7 +7,9 @@
 //                               (the privacy notice promises this). Asks first. Local copies stay until you delete
 //                               the folder.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import type { FeedbackReport } from '../shared/utils/feedback'
 
@@ -15,7 +17,12 @@ const DIR = 'feedback-reports'
 const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
 
 function wrangler(args: string[]): Buffer {
-  return execFileSync('pnpm', ['exec', 'wrangler', 'kv', ...args, '--binding', 'FEEDBACK', '--remote'], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] })
+  // No banner each time (Stage 6.5.1: one "cf 1.0" notice per key deleted).
+  return execFileSync('pnpm', ['exec', 'wrangler', 'kv', ...args, '--binding', 'FEEDBACK', '--remote'], {
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'inherit'],
+    env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' },
+  })
 }
 
 function list(prefix: string): string[] {
@@ -52,7 +59,17 @@ async function deleteAll() {
   const answer = await rl.question(`Delete all ${keys.length} report and screenshot keys from Cloudflare? Type "delete" to go on: `)
   rl.close()
   if (answer.trim() !== 'delete') return console.log('Nothing deleted.')
-  for (const key of keys) wrangler(['key', 'delete', key])
+  if (!keys.length) return console.log('Nothing to delete.')
+  // One request for them all, not one per key.
+  const dir = mkdtempSync(join(tmpdir(), 'feedback-'))
+  const file = join(dir, 'keys.json')
+  writeFileSync(file, JSON.stringify(keys))
+  try {
+    wrangler(['bulk', 'delete', file, '--force'])
+  }
+  finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
   console.log(`Deleted ${keys.length} keys.`)
 }
 
