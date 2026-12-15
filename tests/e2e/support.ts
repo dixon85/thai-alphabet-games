@@ -1,3 +1,5 @@
+import { introClassPair, introNameLetters, introSoundAlikes, introTones } from '../../content/intro'
+import { SOUND_BACKSTOP_MS } from '../../app/utils/playInTurn'
 import { expect, type Page } from '@playwright/test'
 
 // Shared by the end-to-end tests: a stand-in Thai voice, and saved progress and settings as a returning
@@ -109,9 +111,10 @@ export async function seed(page: Page, opts: { lessons?: string[], at?: number, 
 export async function completeIntroScreen(page: Page, n: number) {
   const main = page.locator('main')
   const playAll = main.getByRole('button', { name: /Play all/ })
-  if ([1, 2, 4, 5].includes(n)) {
+  const sounds = INTRO_SCREEN_SOUNDS[n] ?? 0
+  if (sounds) {
     await playAll.click()
-    await expect(main.getByRole('button', { name: /Play all/ }), `screen ${n}: Play all didn't finish`).toBeVisible({ timeout: 20_000 })
+    await expect(main.getByRole('button', { name: /Play all/ }), `screen ${n}: Play all didn't finish`).toBeVisible({ timeout: playAllMs(sounds) })
   }
   if (n === 2) await main.locator('.intro__options button').nth(1).click()
   if (n === 3) {
@@ -131,11 +134,24 @@ export async function completeIntroScreen(page: Page, n: number) {
   }
   // On a failure, the message says which screen and what it was still waiting for (the line under Next).
   const next = main.getByRole('button', { name: /^(Next|Continue)/ })
-  await expect.poll(async () => (await next.isEnabled()) ? 'ready' : `screen ${n}: ${await main.locator('#intro-wait').innerText().catch(() => '?')}`, { timeout: 20_000 }).toBe('ready')
+  await expect.poll(async () => (await next.isEnabled()) ? 'ready' : `screen ${n}: ${await main.locator('#intro-wait').innerText().catch(() => '?')}`, { timeout: playAllMs(2) }).toBe('ready')
 }
 
-/** A walk through the whole introduction, with real recordings and axe checks between screens. */
-export const INTRO_WALK_MS = 150_000
+/**
+ * The most Play all of `sounds` can take: each sound is waited for at most SOUND_BACKSTOP_MS, the app's own
+ * limit, plus the gaps. Usually far less: real clips end in a second or two, but under load (several test
+ * workers at once) headless Chromium can hold a clip's end back until that limit (Stage 6.5.1: three name clips
+ * took over 20 s). Waiting this long tests what the app promises, Play all always finishes, without failing
+ * on a slow machine.
+ */
+export const playAllMs = (sounds: number) => sounds * (SOUND_BACKSTOP_MS + 400) + 5_000
+
+/** How many sounds each introduction screen's Play all plays (IntroLesson's screenSounds). */
+const INTRO_SCREEN_SOUNDS: Record<number, number> = { 1: introNameLetters.length, 2: introSoundAlikes.length, 4: introTones.length, 5: introClassPair.length }
+
+/** A walk through the whole introduction, with real recordings and axe checks between screens: every Play all at
+ * its longest, with time over for the axe checks. */
+export const INTRO_WALK_MS = Object.values(INTRO_SCREEN_SOUNDS).reduce((ms, n) => ms + playAllMs(n), 0) + 6 * playAllMs(2) + 60_000
 
 /**
  * Does what a concept slide asks, so its Next (or Practise it, or Continue) is ready (Stage 6.4.4: Next waits for
@@ -146,15 +162,16 @@ export async function completeSlide(page: Page) {
   await hydrated(page)
   const main = page.locator('main')
   const playAll = main.getByRole('button', { name: /Play all/ })
+  const examples = await main.locator('.slides__examples button').count()
   if (await playAll.count()) {
     await playAll.click()
-    await expect(main.getByRole('button', { name: /Play all/ })).toBeVisible({ timeout: 20_000 })
+    await expect(main.getByRole('button', { name: /Play all/ }), 'Play all didn\'t finish').toBeVisible({ timeout: playAllMs(examples) })
   }
   else if (await main.locator('.slides__examples button').count()) await main.locator('.slides__examples button').first().click()
   const questions = main.locator('.slides__question')
   for (let i = 0; i < await questions.count(); i++) await questions.nth(i).getByRole('button').first().click()
   const next = main.getByRole('button', { name: /^(Next|Practise it|Continue)/ })
-  await expect.poll(async () => (await next.isEnabled()) ? 'ready' : await main.locator('#slides-wait').innerText().catch(() => '?'), { timeout: 20_000 }).toBe('ready')
+  await expect.poll(async () => (await next.isEnabled()) ? 'ready' : await main.locator('#slides-wait').innerText().catch(() => '?'), { timeout: playAllMs(Math.max(examples, 2)) }).toBe('ready')
 }
 
 /** Waits until Vue has hydrated the page: a click on prerendered HTML before then does nothing. */
@@ -164,3 +181,6 @@ export async function hydrated(page: Page) {
     return app?.config.globalProperties.$nuxt?.isHydrating === false
   })
 }
+
+/** A walk through a concept lesson's slides (three, with their examples): each Play all at its longest. */
+export const SLIDES_WALK_MS = 3 * playAllMs(6) + 30_000

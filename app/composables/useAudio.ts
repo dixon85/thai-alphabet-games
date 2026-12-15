@@ -1,5 +1,6 @@
 import { spokenText } from '#content/audio'
 import { recordedItems } from '#content/recordedItems'
+import { SOUND_BACKSTOP_MS } from '~/utils/playInTurn'
 import { clipFinished, clipUrl, playClip, preloadClips, stopClip, unlockClipsOnInput } from '~/utils/clipPlayer'
 import { playInTurn, type InTurnSound } from '~/utils/playInTurn'
 import { holdKeepAwake, keepAwakeReady, setKeepAwakeEnabled } from '~/utils/keepAwake'
@@ -175,7 +176,7 @@ export function useAudio() {
       // Marked until it finishes, or another sound (or Stop) takes over; 8 s at most, as for Play all, so a sound
       // that never reports its end can't hold up what waits for it (the introduction's Next: Stage 6.4.2).
       nowPlaying.value = itemId
-      void Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, 8000))]).then(() => {
+      void Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, SOUND_BACKSTOP_MS))]).then(() => {
         if (mine === playCount) nowPlaying.value = null
       })
     }
@@ -188,7 +189,7 @@ export function useAudio() {
    */
   async function playToEnd(itemId: string, text?: string): Promise<AudioSource> {
     const source = await play(itemId, text)
-    if (source !== 'none') await Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, 8000))])
+    if (source !== 'none') await Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, SOUND_BACKSTOP_MS))])
     return source
   }
 
@@ -202,7 +203,7 @@ export function useAudio() {
     const done = await playInTurn(sounds, {
       play: s => playOne(s.id, s.text),
       // A sound that never reports its end (a voice that fails quietly) can't hold up the rest.
-      finished: () => Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, 8000))]),
+      finished: () => Promise.race([finished(), new Promise<void>(resolve => setTimeout(resolve, SOUND_BACKSTOP_MS))]),
       wait: ms => new Promise(resolve => setTimeout(resolve, ms)),
       cancelled: () => run !== inTurnRun,
     })

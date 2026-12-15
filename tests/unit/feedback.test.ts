@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { cleanFeedbackContext, FEEDBACK_LIMITS, handleFeedbackRequest, type FeedbackReport } from '../../shared/utils/feedback'
 import worker from '../../worker/index'
@@ -86,5 +87,23 @@ describe('pnpm feedback', () => {
     expect(md).toContain('- Reference: abcdef12')
     expect(md).toContain('![screenshot](./a.png)')
     expect(md).toContain('- page: /games/letter-rain')
+  })
+})
+
+describe('wrangler.jsonc', () => {
+  // Comments stripped (none of its strings hold //), so it parses as JSON.
+  const config = JSON.parse(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1')) as {
+    main: string, assets: { run_worker_first: string[] }, kv_namespaces: { binding: string, id: string, remote?: boolean }[]
+  }
+
+  it('runs the Worker only for /api/*, so pages and files stay free', () => {
+    expect(config.main).toBe('./worker/index.ts')
+    expect(config.assets.run_worker_first).toEqual(['/api/*'])
+  })
+
+  it('keeps tests off the real report store: no remote bindings', () => {
+    const feedback = config.kv_namespaces.find(k => k.binding === 'FEEDBACK')!
+    expect(feedback.id).toMatch(/^[0-9a-f]{32}$/)
+    expect(feedback.remote, 'remove "remote": true: wrangler dev would write test reports into the real store').toBeUndefined()
   })
 })

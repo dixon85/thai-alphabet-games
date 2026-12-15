@@ -4,34 +4,31 @@
 // feedback), which the free plan allows 100,000 times a day.
 // Workers Builds deploys it on every push to main; other branches get a preview address (DEPLOY.md).
 {
-	"$schema": "./node_modules/wrangler/config-schema.json",
-	// The Cloudflare Worker's name: it must match the Worker in the dashboard. Part of the address:
-	// thai-alphabet-games.<your-subdomain>.workers.dev
-	"name": "thai-alphabet-games",
-	"compatibility_date": "2026-11-29",
-	"main": "./worker/index.ts",
-	"assets": {
-		// The Worker runs first only for these addresses; everything else never reaches it.
-		"run_worker_first": [
-			"/api/*"
-		],
-		"directory": "./.output/public",
-		// /settings serves settings.html; /settings.html redirects to /settings.
-		"html_handling": "auto-trailing-slash",
-		// An address with no file gets 404.html with a 404 status. The app then shows its "page not found" page.
-		"not_found_handling": "404-page"
-	},
-	// Tester reports (Stage 6.5). Create the namespace once with `pnpm exec wrangler kv namespace create FEEDBACK`
-	// and put the id it prints here (an id isn't a secret). Free plan: 1,000 writes a day (a report with a
-	// screenshot takes two) and 1 GB in all.
-	"kv_namespaces": [
-		{
-			"binding": "FEEDBACK",
-			"id": "c994447add8f41af870e8dfc72ece041",
-			"remote": true
-		}
-	],
-	"workers_dev": true,
-	"preview_urls": true,
-	"send_metrics": false
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The Cloudflare Worker's name: it must match the Worker in the dashboard. Part of the address:
+  // thai-alphabet-games.<your-subdomain>.workers.dev
+  "name": "thai-alphabet-games",
+  "compatibility_date": "2026-11-29",
+  "main": "./worker/index.ts",
+  "assets": {
+    // The Worker runs first only for these addresses; everything else never reaches it.
+    "run_worker_first": ["/api/*"],
+    "directory": "./.output/public",
+    // /settings serves settings.html; /settings.html redirects to /settings.
+    "html_handling": "auto-trailing-slash",
+    // An address with no file gets 404.html with a 404 status. The app then shows its "page not found" page.
+    "not_found_handling": "404-page"
+  },
+  // Tester reports (Stage 6.5): the namespace made with `pnpm exec wrangler kv namespace create FEEDBACK` (an id
+  // isn't a secret). Free plan: 1,000 writes a day (a report with a screenshot takes two) and 1 GB in all.
+  // Never "remote": true (which `kv namespace create` adds): wrangler dev, and so the e2e tests and Lighthouse,
+  // would then write test reports into the real store, and need a Cloudflare API token in GitHub Actions. Without
+  // it, wrangler dev uses a local stand-in; deploying uses the real namespace either way. pnpm feedback reads the
+  // real one with --remote. (tests/unit/feedback.test.ts checks this.)
+  "kv_namespaces": [
+    { "binding": "FEEDBACK", "id": "c994447add8f41af870e8dfc72ece041" }
+  ],
+  "workers_dev": true,
+  "preview_urls": true,
+  "send_metrics": false
 }

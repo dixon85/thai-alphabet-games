@@ -221,6 +221,12 @@ export default defineNuxtConfig({
   // `pnpm generate` writes a static site to .output/public for Cloudflare (wrangler.jsonc).
   // modules/static-host adds Cloudflare's _headers file to it.
   nitro: {
+    // Always the static preset. Without it, Nitro picks its Cloudflare preset when it sees Workers Builds
+    // (WORKERS_CI), and writes a redirected Wrangler config (.output/server/wrangler.json) that `wrangler deploy`
+    // then uses instead of wrangler.jsonc: fine while the site was files only, but its paths are relative to
+    // .output/server, so it can't find worker/index.ts (Stage 6.5.1: "entry-point file … was not found").
+    // The same build everywhere: local, GitHub Actions and Workers Builds.
+    preset: 'static',
     prerender: {
       crawlLinks: true,
       routes: ['/', ...browserOnlyRoutes],

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { completeIntroScreen, completeSlide, hydrated, INTRO_WALK_MS } from './support'
+import { completeIntroScreen, completeSlide, SLIDES_WALK_MS, hydrated, INTRO_WALK_MS } from './support'
 import { expect, test, type Page } from '@playwright/test'
 import { keyForChar } from '../../app/utils/kedmanee'
 
@@ -61,7 +61,7 @@ for (const scheme of ['light', 'dark'] as const) {
     })
 
     test('a concept slide\'s rule card and questions have no axe violations', async ({ page }) => {
-      test.setTimeout(90_000)
+      test.setTimeout(SLIDES_WALK_MS)
       await open(page, '/lessons/concept-1/tone_rules')
       // Each slide's examples heard first (Next waits for them).
       for (let i = 0; i < 3; i++) {

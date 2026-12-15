@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { completeIntroScreen, completeSlide, fakeThaiVoice, INTRO_WALK_MS, seed } from './support'
+import { completeIntroScreen, completeSlide, SLIDES_WALK_MS, fakeThaiVoice, INTRO_WALK_MS, seed } from './support'
 
 // Stage 6.4: the introduction (How Thai writing works) on the path, by touch, and the new concept screens at
 // phone sizes.
@@ -70,7 +70,7 @@ for (const size of [{ width: 320, height: 640 }, { width: 375, height: 548 }]) {
     })
 
     test('the tone rule card and its questions fit across', async ({ page }) => {
-      test.setTimeout(90_000)
+      test.setTimeout(SLIDES_WALK_MS)
       await page.goto('/lessons/concept-1/tone_rules')
       for (let i = 0; i < 3; i++) {
         await completeSlide(page)

@@ -1,3 +1,10 @@
+/**
+ * The longest a single sound is waited for (Stage 6.4.3): a clip whose end never arrives (a stalled speaker or
+ * browser) is treated as finished after this, so nothing that waits for a sound can wait for ever. The tests use
+ * it too, as the most a sound can take.
+ */
+export const SOUND_BACKSTOP_MS = 8000
+
 /** One sound in a "play in turn" run: a recorded item, or text for the device voice to read. */
 export interface InTurnSound { id: string, text?: string }
 
