@@ -29,6 +29,15 @@ export default defineConfig({
     trace: 'on-first-retry',
     // Each test starts without the service worker (it would cache the whole site first); offline.spec.ts allows it.
     serviceWorkers: 'block',
+    launchOptions: {
+      // The test browsers never use the computer's sound server (Stage 6.5.3). On WSL that's WSLg's PulseAudio,
+      // which relays sound to Windows over Remote Desktop and can take many seconds to answer when a page creates
+      // or starts its audio; the page waits for the answer, so its timers, key presses and sounds all stopped
+      // (Play all stuck on Stop, Enter not taken for 20 s). An address with no server makes each browser give up
+      // at once and play to a silent stand-in output, as on GitHub's runners, which have no sound server.
+      // Proved on Ben's PC: the failing specs all passed with this set, and failed without it.
+      env: { ...process.env, PULSE_SERVER: 'unix:/nonexistent' },
+    },
   },
   webServer: {
     command: `pnpm exec wrangler dev --port ${port}`,

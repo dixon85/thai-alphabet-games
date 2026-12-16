@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import { defineVitestProject } from '@nuxt/test-utils/config'
-import { recordedIdsPlugin } from './modules/recorded-ids/plugin'
+// With its extension: Vite's native config loader (to be the default) needs it (Stage 6.5.3).
+import { recordedIdsPlugin } from './modules/recorded-ids/plugin.ts'
 
 const alias = {
   '#content': fileURLToPath(new URL('./content', import.meta.url)),
