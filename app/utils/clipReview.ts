@@ -13,6 +13,10 @@ export type ReviewPage = 'voices' | 'clips'
 export interface ClipReviewState {
   /** Keyed by clipKey(). */
   marks: Record<string, ClipMark>
+  /** The reviewer's name, sent with each review (Stage 6.5.4). */
+  reviewer: string
+  /** When each page last sent its marks (ISO), and the reference it got. */
+  lastSent: Partial<Record<ReviewPage, { at: string, ref: string }>>
   /** The audition voice the checker likes best (short name, e.g. 'Kore'). */
   favourite: string | null
   /** Anything else they want to say, per page. */
@@ -24,7 +28,7 @@ export const REVIEW_STORAGE_KEY = 'clip-review'
 export const REVIEW_STORAGE_VERSION = 1
 
 export function emptyReview(): ClipReviewState {
-  return { marks: {}, favourite: null, comments: {} }
+  return { marks: {}, reviewer: '', lastSent: {}, favourite: null, comments: {} }
 }
 
 /**
@@ -49,6 +53,13 @@ export function parseReview(data: unknown): ClipReviewState {
     }
   }
   if (typeof d.favourite === 'string') state.favourite = d.favourite
+  if (typeof d.reviewer === 'string') state.reviewer = d.reviewer.slice(0, 100)
+  if (d.lastSent && typeof d.lastSent === 'object') {
+    for (const page of ['voices', 'clips'] as const) {
+      const sent = (d.lastSent as Record<string, { at?: unknown, ref?: unknown } | undefined>)[page]
+      if (typeof sent?.at === 'string' && typeof sent.ref === 'string') state.lastSent[page] = { at: sent.at, ref: sent.ref }
+    }
+  }
   if (d.comments && typeof d.comments === 'object') {
     for (const page of ['voices', 'clips'] as const) {
       const c = (d.comments as Record<string, unknown>)[page]
@@ -112,4 +123,52 @@ export function reviewNotes(audition: readonly NotesClip[], clips: readonly Note
   }
   if (comment.trim()) out.push('', `${labels.comment}:`, comment.trim())
   return out.join('\n')
+}
+
+/**
+ * Earlier reviews (Stage 6.5.4): content/reviewed.json, written by `pnpm reports` from every review sent and
+ * committed with the code. For each clip key (its id and fingerprint), the newest verdict anyone sent. A clip
+ * marked OK is approved and not shown again until it changes (a new recording has a new hash, so a new key); one
+ * marked wrong stays, with the note, until it's fixed or someone marks it OK. Reviewers' names aren't kept here:
+ * the repository is public.
+ */
+export interface ReviewedMark {
+  verdict: Verdict
+  note: string
+  /** When it was sent (ISO). */
+  at: string
+}
+
+export interface ReviewedFile {
+  marks: Record<string, ReviewedMark>
+}
+
+export type ReviewStatus = 'approved' | 'disputed' | 'new'
+
+export function reviewStatus(key: string, reviewed: ReviewedFile | null): ReviewStatus {
+  const mark = reviewed?.marks[key]
+  return !mark ? 'new' : mark.verdict === 'ok' ? 'approved' : 'disputed'
+}
+
+/** Reads content/reviewed.json, keeping only well-formed entries. */
+export function parseReviewed(data: unknown): ReviewedFile {
+  const out: ReviewedFile = { marks: {} }
+  const marks = (data as { marks?: unknown } | null)?.marks
+  if (!marks || typeof marks !== 'object') return out
+  for (const [key, mark] of Object.entries(marks as Record<string, Partial<ReviewedMark> | null>)) {
+    if ((mark?.verdict === 'ok' || mark?.verdict === 'wrong') && typeof mark.at === 'string') {
+      out.marks[key] = { verdict: mark.verdict, note: typeof mark.note === 'string' ? mark.note : '', at: mark.at }
+    }
+  }
+  return out
+}
+
+/** A send's marks folded into the record: per key, the newest verdict wins. Returns a new record. */
+export function mergeReviewed(reviewed: ReviewedFile, marks: readonly { key: string, verdict: Verdict, note: string }[], at: string): ReviewedFile {
+  const out: ReviewedFile = { marks: { ...reviewed.marks } }
+  for (const m of marks) {
+    const current = out.marks[m.key]
+    if (!current || current.at <= at) out.marks[m.key] = { verdict: m.verdict, note: m.note, at }
+  }
+  return out
 }

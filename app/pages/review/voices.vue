@@ -26,8 +26,12 @@ const groups = (audition?.voices ?? []).map(v => ({
   }),
 }))
 const clips = groups.flatMap(g => g.clips)
+// Only clips not yet approved, unless Show everything is on (Stage 6.5.4).
+const { showAll, approved, keep } = useReviewFilter(clips)
+const shownGroups = computed(() => groups.map(g => ({ ...g, clips: g.clips.filter(keep) })))
+const shown = computed(() => shownGroups.value.flatMap(g => g.clips))
 
-const notes = computed(() => reviewNotes(clips, [], state.value, reviewLabels(t, t('clipReview.voices.notesTitle', { date: today() })), state.value.comments.voices))
+const notes = computed(() => reviewNotes(shown.value, [], state.value, reviewLabels(t, t('clipReview.voices.notesTitle', { date: today() })), state.value.comments.voices))
 </script>
 
 <template>
@@ -49,7 +53,8 @@ const notes = computed(() => reviewNotes(clips, [], state.value, reviewLabels(t,
       <section class="clip-review__part" aria-labelledby="audition-title">
         <h2 id="audition-title">{{ t('clipReview.audition.heading') }}</h2>
         <p>{{ t('clipReview.audition.intro', { count: groups.length }) }}</p>
-        <details v-for="(group, i) in groups" :key="group.voice" class="clip-review__voice" :open="i === 0">
+        <ReviewShown v-model="showAll" :approved="approved" :shown="shown.length" />
+        <details v-for="(group, i) in shownGroups" :key="group.voice" class="clip-review__voice" :open="i === 0">
           <summary>
             {{ t('clipReview.audition.voice', { voice: group.voice }) }}
             <span v-if="state.favourite === group.voice" class="clip-review__badge">{{ t('clipReview.audition.favouriteBadge') }}</span>
@@ -65,7 +70,7 @@ const notes = computed(() => reviewNotes(clips, [], state.value, reviewLabels(t,
         </details>
       </section>
 
-      <ReviewSend page="voices" :notes="notes" :keys="clips.map(clipKey)" :step="2" />
+      <ReviewSend page="voices" :notes="notes" :keys="shown.map(clipKey)" :step="2" />
     </template>
     <p v-else class="notice">{{ t('clipReview.voices.none') }}</p>
   </article>

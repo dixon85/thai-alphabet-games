@@ -33,5 +33,7 @@ voice-try
 *.log
 .lighthouseci
 
-# Tester reports downloaded by pnpm feedback (Stage 6.5): testers' words and screenshots, never committed.
-feedback-reports
+# Reports downloaded by pnpm reports (Stage 6.5.4): testers' and reviewers' words and screenshots, never
+# committed. (content/reviewed.json, made from them, is: it holds verdicts and notes, no names.)
+/reports/
+/feedback-reports/

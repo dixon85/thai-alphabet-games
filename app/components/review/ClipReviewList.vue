@@ -12,7 +12,9 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { markOf, setVerdict, setNote } = useClipReview()
+const { markOf, setVerdict, setNote, earlierOf } = useClipReview()
+const { locale } = useI18n()
+const day = (iso: string) => new Date(iso).toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric' })
 const { playing, playingList, play, playAll, stop } = useClipPlayer()
 
 const onlyUnchecked = ref(false)
@@ -70,6 +72,11 @@ const noteId = (clip: ReviewClip) => `${props.listId}-${clip.id}-note`
             <span aria-hidden="true">✗</span> {{ t('clipReview.wrong') }}
           </button>
         </span>
+        <!-- An earlier review (Stage 6.5.4): marked wrong and not changed since, or approved (Show everything). -->
+        <span v-if="earlierOf(clip)" class="clip__earlier">
+          <template v-if="earlierOf(clip)!.verdict === 'wrong'">{{ t('clipReview.shown.earlierWrong', { date: day(earlierOf(clip)!.at), note: earlierOf(clip)!.note || t('clipReview.notes.noNote') }) }}</template>
+          <template v-else>{{ t('clipReview.shown.earlierOk', { date: day(earlierOf(clip)!.at) }) }}</template>
+        </span>
         <span v-if="markOf(clip)?.verdict === 'wrong'" class="clip__note">
           <label :for="noteId(clip)">{{ t('clipReview.whatsWrong') }}</label>
           <input
@@ -87,6 +94,12 @@ const noteId = (clip: ReviewClip) => `${props.listId}-${clip.id}-note`
 </template>
 
 <style scoped lang="scss">
+.clip__earlier {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: $text-sm;
+}
+
 .clips {
   display: grid;
   gap: $space-3;

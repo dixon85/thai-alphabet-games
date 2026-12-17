@@ -1527,7 +1527,7 @@
     "steps": {
       "listen": "Play a clip with ▶, or use Play all to hear a whole list.",
       "mark": "Mark each clip OK or Wrong. For a wrong one, say what you heard or how it should sound.",
-      "send": "When you're done, or want to stop for now, press Copy my notes and paste them into a message to me."
+      "send": "When you're done, or want to stop for now, write your name and press Send. Your marks reach me directly, and stay saved here so you can carry on."
     },
     "saved": "Your marks are saved in this browser as you go, so you can stop and come back later on the same device.",
     "checkedCount": "{checked} of {total} checked",
@@ -1562,15 +1562,25 @@
       "chant": "Class chants"
     },
     "send": {
-      "heading": "{n}. Send your notes",
+      "heading": "{n}. Send your marks",
       "comment": "Anything else? (optional)",
-      "preview": "Your notes",
+      "preview": "Your marks as text",
       "copy": "Copy my notes",
       "copied": "Copied. Paste them into a message to me.",
       "copyFailed": "Couldn't copy automatically. The notes are selected: copy them with a long press, or Ctrl+C.",
       "clear": "Clear all my marks",
       "clearConfirm": "Yes, clear them",
-      "clearWarning": "This removes every mark and note on this device. Press again to confirm."
+      "clearWarning": "This removes every mark and note on this device. Press again to confirm.",
+      "name": "Your name, sent with your marks",
+      "send": "Send my marks",
+      "sendSoFar": "Send what I've done so far",
+      "sending": "Sending…",
+      "progress": "{marked} of {total} marked.",
+      "sent": "Sent {when}, reference {ref}. You can carry on and send again: every send reaches me, and the newest mark for each clip counts.",
+      "needName": "Write your name first, so I know whose marks these are.",
+      "failed": "Your marks couldn't be sent just now. They're still saved here: try again later, or copy or email your notes instead.",
+      "email": "Email them",
+      "mailSubject": "@:{'site.name'}: review notes"
     },
     "notes": {
       "title": "Voice clip notes, {date}",
@@ -1596,6 +1606,13 @@
       },
       "none": "The voices to compare aren't ready yet.",
       "notesTitle": "Voice choice notes, {date}"
+    },
+    "shown": {
+      "approved": "{n} clips were approved in earlier reviews and are hidden until they change.",
+      "showAll": "Show everything",
+      "nothingNew": "Nothing new to check: every clip here has been approved.",
+      "earlierWrong": "Marked wrong on {date}: “{note}”. Not changed since.",
+      "earlierOk": "Approved on {date}."
     }
   },
   "progressFile": {

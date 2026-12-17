@@ -180,7 +180,10 @@ describe('clip review notes', () => {
   it('reads stored marks defensively', () => {
     expect(parseReview(null)).toEqual(emptyReview())
     expect(parseReview({ marks: { a: { verdict: 'ok', note: '' }, b: { verdict: 'maybe' }, c: null }, favourite: 'Kore', comments: { voices: 7, clips: 'ok' } }))
-      .toEqual({ marks: { a: { verdict: 'ok', note: '' } }, favourite: 'Kore', comments: { clips: 'ok' } })
+      .toEqual({ ...emptyReview(), marks: { a: { verdict: 'ok', note: '' } }, favourite: 'Kore', comments: { clips: 'ok' } })
+    // Stage 6.5.4: the reviewer's name and when each page last sent.
+    expect(parseReview({ reviewer: 'Nok', lastSent: { clips: { at: '2026-12-16T10:00:00Z', ref: 'a1b2c3d4' }, voices: { at: 3 } } }))
+      .toMatchObject({ reviewer: 'Nok', lastSent: { clips: { at: '2026-12-16T10:00:00Z', ref: 'a1b2c3d4' } } })
   })
 
   it('keeps the one comment from before the pages were split, as the clips page\'s', () => {

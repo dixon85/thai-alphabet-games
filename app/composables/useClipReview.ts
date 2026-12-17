@@ -1,5 +1,5 @@
 import {
-  clipKey, emptyReview, parseReview, REVIEW_STORAGE_KEY, REVIEW_STORAGE_VERSION,
+  clipKey, emptyReview, parseReview, parseReviewed, REVIEW_STORAGE_KEY, REVIEW_STORAGE_VERSION, reviewStatus,
   type ClipMark, type ClipReviewState, type NotesLabels, type ReviewPage, type Verdict,
 } from '~/utils/clipReview'
 import { loadStored, saveStored } from '~/utils/storage'
@@ -18,6 +18,11 @@ export interface ReviewClip {
 }
 
 const state = ref<ClipReviewState>(emptyReview())
+
+// Earlier reviews (content/reviewed.json, from pnpm reports), read at build time; none yet means nothing is
+// approved. Only the review pages load this file.
+const reviewedFile = import.meta.glob<unknown>('../../content/reviewed.json', { eager: true, import: 'default' })
+const reviewed = parseReviewed(Object.values(reviewedFile)[0] ?? null)
 let loaded = false
 
 /**
@@ -52,6 +57,7 @@ export function useClipReview() {
   function clear(page: ReviewPage, keys: readonly string[]) {
     const drop = new Set(keys)
     state.value = {
+      ...state.value,
       marks: Object.fromEntries(Object.entries(state.value.marks).filter(([k]) => !drop.has(k))),
       favourite: page === 'voices' ? null : state.value.favourite,
       comments: { ...state.value.comments, [page]: '' },
@@ -62,7 +68,22 @@ export function useClipReview() {
     state.value.comments = { ...state.value.comments, [page]: text }
   }
 
-  return { state, markOf, setVerdict, setNote, setComment, clear }
+  /** The clip's standing from earlier reviews: approved (OK, unchanged since), disputed (marked wrong) or new. */
+  const statusOf = (clip: ReviewClip) => reviewStatus(clipKey(clip), reviewed)
+  const earlierOf = (clip: ReviewClip) => reviewed.marks[clipKey(clip)]
+
+  return { state, markOf, setVerdict, setNote, setComment, clear, statusOf, earlierOf }
+}
+
+/**
+ * Which clips a page shows (Stage 6.5.4): only new, changed or disputed ones, unless Show everything is on.
+ */
+export function useReviewFilter(clips: readonly ReviewClip[]) {
+  const { statusOf } = useClipReview()
+  const showAll = ref(false)
+  const approved = clips.filter(c => statusOf(c) === 'approved').length
+  const keep = (clip: ReviewClip) => showAll.value || statusOf(clip) !== 'approved'
+  return { showAll, approved, keep }
 }
 
 const playing = ref<string | null>(null)

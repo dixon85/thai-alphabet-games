@@ -3,7 +3,7 @@
  *
  * The site is static, so the only code that runs on Cloudflare is worker/index.ts, and only for /api/* addresses
  * (wrangler.jsonc, run_worker_first): every page and file is still served free from the static assets. A report
- * is saved in Workers KV, with its screenshot (if any) under a key of its own; `pnpm feedback` downloads them.
+ * is saved in Workers KV, with its screenshot (if any) under a key of its own; `pnpm reports` downloads them.
  * Everything here is checked again on the server: a browser's checks are a convenience, not a guarantee.
  */
 
@@ -62,7 +62,17 @@ export function cleanFeedbackContext(raw: unknown): FeedbackContext {
   return out
 }
 
-const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
+/**
+ * Every kind of report, each saved under its own label (Stage 6.5.4): problem reports, the two review pages,
+ * and later the curriculum review and automatic error reports. `pnpm reports` puts each kind in its own folder.
+ */
+export const REPORT_KINDS = ['problem', 'voices', 'clips'] as const
+export type ReportKind = (typeof REPORT_KINDS)[number]
+
+/** A report's KV key: its kind, then the time it came in (so keys sort by time), then its id. */
+export const reportKey = (kind: ReportKind, receivedAt: string, id: string) => `${kind}:${receivedAt}:${id}`
+
+export const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
   status,
   headers: {
     'content-type': 'application/json; charset=utf-8',
@@ -75,14 +85,22 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
  * Handles one request to /api/feedback. Answers 201 with the report's id, or an error with a short reason the
  * form maps to its own wording: method, origin, too-large, invalid, unavailable.
  */
-export async function handleFeedbackRequest(request: Request, store: FeedbackStore | undefined, now = new Date()): Promise<Response> {
+/**
+ * The checks every report request passes first: POST, from this site's own pages (a browser always sends Origin
+ * with a POST from a page), not over `maxBytes`, and storage set up. Null when it may go on.
+ */
+export function refuseReportRequest(request: Request, store: FeedbackStore | undefined, maxBytes: number): Response | null {
   const url = new URL(request.url)
-  if (url.pathname !== '/api/feedback') return json(404, { error: 'not-found' })
   if (request.method !== 'POST') return json(405, { error: 'method' })
-  // Only this site's own pages may send reports: a browser always sends Origin with a POST from a page.
   if (request.headers.get('origin') !== url.origin) return json(403, { error: 'origin' })
-  if (Number(request.headers.get('content-length') ?? 0) > FEEDBACK_LIMITS.request) return json(413, { error: 'too-large' })
+  if (Number(request.headers.get('content-length') ?? 0) > maxBytes) return json(413, { error: 'too-large' })
   if (!store) return json(503, { error: 'unavailable' })
+  return null
+}
+
+export async function handleFeedbackRequest(request: Request, store: FeedbackStore | undefined, now = new Date()): Promise<Response> {
+  const refused = refuseReportRequest(request, store, FEEDBACK_LIMITS.request)
+  if (refused || !store) return refused ?? json(503, { error: 'unavailable' })
 
   let form: FormData
   try {
@@ -134,8 +152,7 @@ export async function handleFeedbackRequest(request: Request, store: FeedbackSto
   }
   try {
     if (shot && shotKey) await store.put(shotKey, shot.bytes, { metadata: { type: shot.type } })
-    // Keys sort by time, so `pnpm feedback` lists the newest last.
-    await store.put(`report:${receivedAt}:${id}`, JSON.stringify(report), { metadata: { type } })
+    await store.put(reportKey('problem', receivedAt, id), JSON.stringify(report), { metadata: { type } })
   }
   catch {
     // Most likely the free plan's 1,000 writes a day: the form offers to copy the report or email it instead.

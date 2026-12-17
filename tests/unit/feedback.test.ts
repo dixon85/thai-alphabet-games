@@ -25,7 +25,7 @@ describe('POST /api/feedback', () => {
     const res = await handleFeedbackRequest(post({ ...valid, contact: 'tester@example.com', screenshot: new File([PNG], 's.png', { type: 'image/png' }) }), store, new Date('2026-12-14T10:00:00Z'))
     expect(res.status).toBe(201)
     const { id } = await res.json() as { id: string }
-    const report = JSON.parse(store.items.get(`report:2026-12-14T10:00:00.000Z:${id}`)!.value as string) as FeedbackReport
+    const report = JSON.parse(store.items.get(`problem:2026-12-14T10:00:00.000Z:${id}`)!.value as string) as FeedbackReport
     expect(report).toMatchObject({ type: 'content', contact: 'tester@example.com', context: { page: '/lessons/set-1/kho_khai', theme: 'dark' }, screenshot: `shot:${id}`, screenshotType: 'image/png' })
     expect(store.items.get(`shot:${id}`)!.metadata).toEqual({ type: 'image/png' })
     expect(res.headers.get('cache-control')).toBe('no-store')
@@ -36,7 +36,7 @@ describe('POST /api/feedback', () => {
     expect((await handleFeedbackRequest(post(valid, { origin: 'https://elsewhere.example' }), store)).status).toBe(403)
     expect((await handleFeedbackRequest(post(valid, {}), store)).status).toBe(403)
     expect((await handleFeedbackRequest(new Request(`${ORIGIN}/api/feedback`), store)).status).toBe(405)
-    expect((await handleFeedbackRequest(new Request(`${ORIGIN}/api/other`, { method: 'POST' }), store)).status).toBe(404)
+    expect((await worker.fetch(new Request(`${ORIGIN}/api/other`, { method: 'POST' }), { FEEDBACK: store })).status).toBe(404)
     expect(store.items.size).toBe(0)
   })
 
@@ -76,17 +76,6 @@ describe('cleanFeedbackContext', () => {
     expect(cleanFeedbackContext({ page: '/x', width: 320, tipsOn: true, nested: { a: 1 }, 'bad key': 'x', long: 'y'.repeat(400), nan: Number.NaN }))
       .toEqual({ page: '/x', width: 320, tipsOn: true, long: 'y'.repeat(300) })
     expect(cleanFeedbackContext([1, 2])).toEqual({})
-  })
-})
-
-describe('pnpm feedback', () => {
-  it('writes a report as a page to read, with its screenshot', async () => {
-    const { reportMarkdown } = await import('../../scripts/feedback')
-    const md = reportMarkdown({ id: 'abcdef12-0000', receivedAt: '2026-12-14T10:00:00.000Z', type: 'bug', message: 'Letter Rain froze\nafter level 3', contact: null, context: { page: '/games/letter-rain' }, screenshot: 'shot:abcdef12-0000', screenshotType: 'image/png' }, 'a.png')
-    expect(md).toContain('# bug: Letter Rain froze')
-    expect(md).toContain('- Reference: abcdef12')
-    expect(md).toContain('![screenshot](./a.png)')
-    expect(md).toContain('- page: /games/letter-rain')
   })
 })
 

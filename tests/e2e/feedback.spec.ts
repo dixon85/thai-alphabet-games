@@ -35,3 +35,19 @@ test('in a lesson the button sits in the bar, not over the lesson', async ({ pag
   await expect(bar.getByRole('button', { name: 'Report a problem' })).toBeVisible()
   await expect(page.locator('.report-fab')).toHaveCount(0)
 })
+
+// Stage 6.5.4: the review pages send their marks to the Worker, as the problem form does.
+test('the clip check sends what is done so far, with the reviewer\'s name', async ({ page }) => {
+  await page.goto('/review/clips')
+  await hydrated(page)
+  test.skip(await page.getByText('There are no clips to check yet.').count() > 0, 'no recordings in this build')
+  await page.locator('.verdict--ok').first().click()
+  await page.getByLabel('Your name, sent with your marks').fill('Test reviewer')
+  await page.getByRole('button', { name: 'Send what I\'ve done so far' }).click()
+  await expect(page.locator('.review-send__status')).toContainText('reference')
+  // Saved on this device too, so a reload keeps the mark, the name and when it was sent.
+  await page.reload()
+  await hydrated(page)
+  await expect(page.locator('.review-send__status')).toContainText('reference')
+  await expect(page.getByLabel('Your name, sent with your marks')).toHaveValue('Test reviewer')
+})

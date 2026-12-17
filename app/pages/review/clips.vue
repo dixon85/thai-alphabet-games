@@ -24,9 +24,13 @@ const groups = KINDS
   }))
   .filter(g => g.clips.length)
 const clips = groups.flatMap(g => g.clips)
+// Only clips not yet approved, unless Show everything is on (Stage 6.5.4).
+const { showAll, approved, keep } = useReviewFilter(clips)
+const shownGroups = computed(() => groups.map(g => ({ ...g, clips: g.clips.filter(keep) })).filter(g => g.clips.length))
+const shown = computed(() => shownGroups.value.flatMap(g => g.clips))
 const voice = recordedClips.voice?.split('-').at(-1) ?? null
 
-const notes = computed(() => reviewNotes([], clips, state.value, {
+const notes = computed(() => reviewNotes([], shown.value, state.value, {
   ...reviewLabels(t, t('clipReview.notes.title', { date: today() })),
   clips: voice ? t('clipReview.notes.clips', { voice }) : t('clipReview.notes.clipsNoVoice'),
 }, state.value.comments.clips))
@@ -50,10 +54,11 @@ const notes = computed(() => reviewNotes([], clips, state.value, {
       <section class="clip-review__part" aria-labelledby="clips-title">
         <h2 id="clips-title">{{ t('clipReview.clips.heading') }}</h2>
         <p>{{ t('clipReview.clips.intro', { count: clips.length, voice }) }}</p>
-        <ClipReviewList v-for="group in groups" :key="group.kind" :list-id="group.kind" :title="t(`clipReview.clips.${group.kind}`)" :clips="group.clips" />
+        <ReviewShown v-model="showAll" :approved="approved" :shown="shown.length" />
+        <ClipReviewList v-for="group in shownGroups" :key="group.kind" :list-id="group.kind" :title="t(`clipReview.clips.${group.kind}`)" :clips="group.clips" />
       </section>
 
-      <ReviewSend page="clips" :notes="notes" :keys="clips.map(clipKey)" :step="2" />
+      <ReviewSend v-if="shown.length" page="clips" :notes="notes" :keys="shown.map(clipKey)" :step="2" />
     </template>
     <p v-else class="notice">{{ t('clipReview.clips.none') }}</p>
   </article>
